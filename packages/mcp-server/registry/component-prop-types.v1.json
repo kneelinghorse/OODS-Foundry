@@ -3656,12 +3656,32 @@
           "type": "ReactNode",
           "optional": false
         },
+        "max": {
+          "type": "string | number",
+          "optional": true
+        },
+        "maxLength": {
+          "type": "number",
+          "optional": true
+        },
+        "min": {
+          "type": "string | number",
+          "optional": true
+        },
+        "minLength": {
+          "type": "number",
+          "optional": true
+        },
         "onUpdate": {
           "type": "((value: string) => void)",
           "optional": true
         },
         "onValueChange": {
           "type": "((value: string) => void)",
+          "optional": true
+        },
+        "pattern": {
+          "type": "string",
           "optional": true
         },
         "placeholder": {
@@ -3678,6 +3698,10 @@
         },
         "requiredIndicator": {
           "type": "ReactNode",
+          "optional": true
+        },
+        "step": {
+          "type": "string | number",
           "optional": true
         },
         "style": {
@@ -3726,8 +3750,16 @@
           "type": "string",
           "optional": true
         },
+        "maxLength": {
+          "type": "number",
+          "optional": true
+        },
         "min": {
           "type": "string",
+          "optional": true
+        },
+        "minLength": {
+          "type": "number",
           "optional": true
         },
         "modelValue": {
@@ -3735,6 +3767,10 @@
           "optional": true
         },
         "name": {
+          "type": "string",
+          "optional": true
+        },
+        "pattern": {
           "type": "string",
           "optional": true
         },
@@ -7510,6 +7546,14 @@
           "type": "ReactNode",
           "optional": false
         },
+        "maxLength": {
+          "type": "number",
+          "optional": true
+        },
+        "minLength": {
+          "type": "number",
+          "optional": true
+        },
         "onUpdate": {
           "type": "((value: string) => void)",
           "optional": true
@@ -7584,8 +7628,16 @@
           "type": "string",
           "optional": true
         },
+        "maxLength": {
+          "type": "number",
+          "optional": true
+        },
         "min": {
           "type": "string",
+          "optional": true
+        },
+        "minLength": {
+          "type": "number",
           "optional": true
         },
         "modelValue": {

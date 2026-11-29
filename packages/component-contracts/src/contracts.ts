@@ -286,7 +286,7 @@ const authoredContracts: Readonly<Record<NucleusComponentId, ComponentContract>>
   Input: {
     id: 'Input', version: COMPONENT_CONTRACT_VERSION,
     requiredProps: ['id', 'label'],
-    props: ['id', 'label', 'type', 'value', 'defaultValue', 'placeholder', 'required', 'disabled', 'readOnly', 'help', 'validation'], slots: ['label', 'help', 'validation'], events: ['input', 'change', 'update'],
+    props: ['id', 'label', 'type', 'value', 'defaultValue', 'placeholder', 'required', 'disabled', 'readOnly', 'help', 'validation', 'minLength', 'maxLength', 'pattern', 'min', 'max', 'step'], slots: ['label', 'help', 'validation'], events: ['input', 'change', 'update'],
     states: ['empty', 'valued', 'disabled', 'readOnly', 'invalid'], tokenRoles: ['input.background', 'input.border', 'input.text', 'input.placeholder', 'input.focus', 'field.message'],
     accessibility: ['Native input semantics', 'Label and help/error descriptions are programmatically associated'],
     compatibility: 'Canonicalizes TextField; TextField remains a non-counting compatibility alias.',
@@ -496,7 +496,7 @@ const authoredContracts: Readonly<Record<NucleusComponentId, ComponentContract>>
   },
   StateTransitionEvent: {"id": "StateTransitionEvent", "version": "1.1.0", "props": ["title", "history", "status", "showActor", "showReason"], "slots": [], "events": [], "states": ["empty", "populated"], "tokenRoles": ["surface.panel", "text.body"], "accessibility": ["Visible text exposes values without relying on color", "Named semantic container or noninteractive span"], "compatibility": "Declared history order, from/to states, actor and reason remain visible; showActor/showReason suppress their respective details. No history is invented; with no history the card renders nothing (s223-m01)."},
   StatusBadge: {
-    id: 'StatusBadge', version: COMPONENT_CONTRACT_VERSION,
+    id: 'StatusBadge', version: '1.2.0',
     props: [
       'status', 'value', 'label', 'content', 'domain', 'tone', 'emphasis', 'showIcon', 'variant',
       'readOnly', 'compact',
@@ -504,7 +504,7 @@ const authoredContracts: Readonly<Record<NucleusComponentId, ComponentContract>>
     directives: ['field', 'statusField', 'domainField'],
     slots: ['default'], events: [], states: ['subtle', 'solid'],
     tokenRoles: ['badge.background', 'badge.text', 'badge.icon'],
-    accessibility: ['Status label is visible', 'Color is not the sole status signal', 'For a default text badge, React and Vue combine its label (or “Status”) with the state in the aria-label. A caller can override that attribute. HTML prefixes the displayed text with “Status”. A span with no role has no accessible name.'],
+    accessibility: ['Status label is visible', 'Color is not the sole status signal', 'React, Vue and HTML expose the visible state text. The default span has no role and no aria-label. A caller-supplied aria-label is passed through.'],
     compatibility: 'Both targets share the lifecycle status-to-tone table.',
   },
   StatusColorLegend: {"id": "StatusColorLegend", "version": "1.1.0", "props": ["title", "colorStates", "value", "showTokenReferences"], "slots": [], "events": [], "states": ["empty", "populated"], "tokenRoles": ["surface.panel", "text.body"], "accessibility": ["Visible text exposes values without relying on color", "Named semantic container or noninteractive span"], "compatibility": "A named section pairs semantic color swatches with visible state names, the current state and optional token references. Meaning is never color alone."},
@@ -596,7 +596,7 @@ const authoredContracts: Readonly<Record<NucleusComponentId, ComponentContract>>
   Textarea: {
     id: 'Textarea', version: COMPONENT_CONTRACT_VERSION,
     requiredProps: ['id', 'label'],
-    props: ['id', 'label', 'value', 'defaultValue', 'rows', 'placeholder', 'required', 'disabled', 'readOnly', 'help', 'validation'], slots: ['label', 'help', 'validation'], events: ['input', 'change', 'update'],
+    props: ['id', 'label', 'value', 'defaultValue', 'rows', 'placeholder', 'required', 'disabled', 'readOnly', 'help', 'validation', 'minLength', 'maxLength'], slots: ['label', 'help', 'validation'], events: ['input', 'change', 'update'],
     states: ['empty', 'valued', 'disabled', 'readOnly', 'invalid'], tokenRoles: ['input.background', 'input.border', 'input.text', 'input.placeholder', 'input.focus', 'field.message'],
     accessibility: ['Native textarea semantics', 'Label and help/error descriptions are programmatically associated'],
     compatibility: 'Shares the canonical field metadata and validation contract.',
@@ -640,5 +640,5 @@ const authoredContracts: Readonly<Record<NucleusComponentId, ComponentContract>>
 // Preserve the established prose and add executable semantics at v1.1.
 export const componentContracts = Object.fromEntries(Object.entries(authoredContracts).map(([id, contract]) => {
   const { role, name, keyboard } = componentBehaviors[id as NucleusComponentId];
-  return [id, { ...contract, version: COMPONENT_CONTRACT_VERSION_1_1, role, name, keyboard }];
+  return [id, { ...contract, version: contract.version === '1.2.0' ? contract.version : COMPONENT_CONTRACT_VERSION_1_1, role, name, keyboard }];
 })) as Readonly<Record<NucleusComponentId, ComponentContract>>;

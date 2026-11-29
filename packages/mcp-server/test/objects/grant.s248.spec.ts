@@ -19,7 +19,7 @@ vi.setConfig({ testTimeout: 180_000 });
 
 import { createRequire } from 'node:module';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { getStatusPresentation, historyAttribution } from '@oods/component-contracts';
+import { listStatuses, getStatusPresentation, historyAttribution } from '@oods/component-contracts';
 import { listObjects, loadObject } from '../../src/objects/object-loader.js';
 import { composeObject } from '../../src/objects/trait-composer.js';
 import { snakeToCamel } from '../../src/codegen/binding-utils.js';
@@ -285,7 +285,7 @@ describe('Grant is the fifteenth public object', () => {
     expect(order).toMatchObject({ requested: ['active', 'declined', 'withdrawn', 'expired'], active: ['paused', 'revoked', 'expired', 'replaced'], paused: ['active', 'revoked', 'expired', 'replaced'] });
     expect(grant.traits[2]!.parameters!.recordedEvents).toEqual(['requested', 'granted', 'paused', 'resumed', 'ended', 'updated']);
     expect(grant.traits[3]!.parameters!.ownerTypes).toEqual(['user', 'team']);
-    for (const state of STATES) expect(getStatusPresentation('lifecycle', state).description, state).not.toMatch(/not found in registry/);
+    for (const state of STATES) expect(listStatuses('lifecycle').find(entry => entry.status === state), state).toBeDefined();
     for (const state of ENDINGS) expect(getStatusPresentation('lifecycle', state).tone, state).not.toBe('success');
     expect(listObjects()).toContain('Grant');
   });

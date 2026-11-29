@@ -1,6 +1,5 @@
 import type { UiSchema } from '../schemas/generated.js';
-import { screenTitle } from './screen-shell.js';
-import { listObjects } from '../objects/object-loader.js';
+import { compositionObject } from './screen-shell.js';
 import { handle as compose } from '../tools/design.compose.js';
 import { seedSchema } from '../compose/workflow-assembler.js';
 import { schemaNodes, seedPreviewModel } from './preview-model.js';
@@ -11,7 +10,7 @@ export async function renderSeed(schema: UiSchema) {
   const screen = schema.screens[0];
   const label = screen?.meta?.label;
   const template = schema.workflow ? 'workflow' : screen?.id.match(/^screen-([a-z]+)-/)?.[1] ?? 'detail';
-  const object = schema.workflow?.object ?? listObjects().find(name => label === screenTitle(name, template));
+  const object = compositionObject(schema);
   // Inline compositions share the list template but have no rows collection.
   const context = template === 'list' && !schemaNodes(schema).some(node => node.collection?.source === 'rows') ? 'inline' : template;
   let workflowSchema = schema.workflow ? schema : object ? await seedSchema({ object }, compose) : undefined;

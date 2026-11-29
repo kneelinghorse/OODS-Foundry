@@ -7,7 +7,7 @@
   "properties": {
     "domains": {
       "type": "array",
-      "description": "Domain identifiers whose statuses this object participates in.",
+      "description": "The domains named in the status table. The shared component table has two domains, subscription and invoice.",
       "minItems": 1,
       "uniqueItems": true,
       "items": {
@@ -19,7 +19,7 @@
     },
     "toneAliases": {
       "type": ["object", "null"],
-      "description": "Custom alias map for inferring tones from token path segments.",
+      "description": "The tone aliases your product uses for status values. OODS Foundry keeps the setting.",
       "additionalProperties": {
         "type": "string",
         "enum": ["neutral", "info", "accent", "success", "warning", "critical"]
@@ -27,7 +27,7 @@
     },
     "defaultTone": {
       "type": "string",
-      "description": "Fallback tone when a status cannot be resolved in the registry.",
+      "description": "The tone your product chooses for an unknown status. OODS Foundry keeps the setting. The shared component table uses neutral.",
       "enum": ["neutral", "info", "accent", "success", "warning", "critical"],
       "default": "neutral"
     }

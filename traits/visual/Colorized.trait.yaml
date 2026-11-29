@@ -1,16 +1,19 @@
 trait:
   name: Colorized
-  version: 2.0.3
-  description: |
-    Maps lifecycle states to semantic color tokens for consistent status theming across the
-    design system. Colorized is the visual bridge between the Stateful trait's data model and
-    the OODS token system's three-tier architecture (ref → theme → system → component).
+  version: 2.0.4
+  description: >-
+    A status's tone and its colour tokens, kept as fields of an object.
 
-    Every object that composes Stateful should also compose Colorized so that status values
-    resolve to a deterministic set of surface, border, text, and icon tokens. The trait
-    encodes WCAG contrast enforcement, color-blind safety via redundant icon+text cues,
-    and theme-aware OKLCH token resolution — ensuring status communication never relies
-    on color alone.
+    colorStates names the tones the object may use, and color_state the tone a record is in. Its components show
+    the tone as a swatch on a list row, a legend on the detail page, a picker on the form and a badge on a card,
+    with visible state labels. A status badge placed by another trait defaults to the tone from the component
+    contracts' shared status table. The table holds a subscription map, an invoice map and the lifecycle table.
+    An unrecognized state defaults to neutral, with no icon. A caller can supply an explicit tone.
+
+    Status text is graded at 4.5:1 and status icons at 3:1 (WCAG AA), on their own surface and on the canvas,
+    raised and subtle panels. The test suite grades the shipped brands in light and dark. brand_read validates a
+    team's brand and brand_create grades it at creation. Foundry does not enforce contrast on an individual
+    screen. AAA is never graded.
   category: visual
   tags:
     - color
@@ -48,11 +51,9 @@ parameters:
   - name: contrastLevel
     type: string
     required: false
-    description: |
-      WCAG contrast compliance target for all color pairings produced by this trait.
-      AA requires 4.5:1 for normal text and 3:1 for large text / UI components.
-      AAA requires 7:1 for normal text and 4.5:1 for large text.
-      Enforced at build time by pnpm tokens:guardrails (OKLCH delta-L >= 10, delta-C <= 0.04).
+    description: >-
+      The contrast target your product sets for this object's status colours, AA or AAA. OODS Foundry keeps the
+      setting. Status colours are graded at AA. AAA is never graded.
     default: AA
     validation:
       enum:
@@ -62,12 +63,9 @@ parameters:
   - name: colorMode
     type: string
     required: false
-    description: |
-      Controls how color_state values resolve to tokens.
-      - semantic: Tones map to the system status token layer (--sys-status-{tone}-*).
-        This is the default and recommended mode for most objects.
-      - custom: Tones map to object-specific component tokens (--cmp-{object}-status-{tone}-*).
-        Use when an object needs domain-specific color semantics (e.g., billing severity).
+    description: >-
+      The token resolution your product chooses for a tone. semantic uses system status tokens and custom uses
+      object-specific component tokens. OODS Foundry keeps the setting.
     default: semantic
     validation:
       enum:
@@ -77,9 +75,9 @@ parameters:
   - name: fallbackTone
     type: string
     required: false
-    description: |
-      Tone applied when a status value cannot be resolved to a known color state.
-      Prevents rendering blank or unstyled badges when status data is missing or unknown.
+    description: >-
+      The tone your product chooses when a status cannot be resolved. OODS Foundry keeps the setting. A status
+      badge placed by another trait falls back to neutral.
     default: neutral
     validation:
       enum:
@@ -94,10 +92,8 @@ schema:
   color_state:
     type: string
     required: true
-    description: |
-      Active semantic tone key derived from the object's current Stateful status.
-      Resolved at runtime by the statusRegistry via tone inference from token references.
-      Must be one of the values defined in the colorStates parameter.
+    description: >-
+      The record's tone, one of colorStates, as the product writes it.
     validation:
       enumFromParameter: colorStates
 
@@ -105,10 +101,9 @@ schema:
     type: object
     required: false
     computed: true
-    description: |
-      Materialized CSS custom property map for the active color_state. Populated at render
-      time by the statusRegistry (src/components/statusables/statusRegistry.ts).
-      Contains surface, border, text, and optional icon token references.
+    description: >-
+      The CSS variables for the tone (surface, border, text and an optional icon), when the product supplies
+      them.
     properties:
       surface:
         type: string
@@ -231,9 +226,7 @@ tokens:
   cmp-banner-text: "var(--sys-text-neutral)"
 
 dependencies:
-  # Colorized requires Stateful: it consumes the status field and maps it to a semantic tone
-  # via statusRegistry TOKEN_TONE_ALIASES (e.g., "active" → success, "pending" → info).
-  # Flow: Stateful.status → TOKEN_TONE_ALIASES → StatusTone → resolved_token_set → CSS vars
+  # StatusBadge resolves state names through the component contracts' shared status table.
   - Stateful
 
 metadata:
@@ -258,47 +251,19 @@ metadata:
       The form’s ColorStatePicker has a labelled native select. Tab moves focus to the enabled control and the arrow keys choose a state.
     screenreader: >-
       The card’s ColorizedBadge shows its label or state as text. The form’s ColorStatePicker exposes a native select labelled “Color state”.
-    colorBlind: |
-      All status badges MUST include both an icon and text label alongside the color indicator.
-      This icon+text redundancy requirement ensures that deuteranopia, protanopia, and
-      tritanopia users can distinguish statuses without relying on hue perception.
-      The fallbackTone parameter provides a safe default when tone inference fails.
-    contrastEnforcement: |
-      WCAG compliance is enforced at two levels:
-        1. Build-time: pnpm tokens:guardrails checks OKLCH delta-L >= 10 and delta-C <= 0.04
-           for all interactive state transitions (hover, focus, active).
-        2. Design-time: All text-on-surface pairings in the status token layer meet the
-           contrast ratio specified by the contrastLevel parameter (4.5:1 for AA, 7:1 for AAA).
-      Dark theme tokens (themes/dark/status.json) use direct OKLCH values tuned to maintain
-      these ratios against dark surfaces.
+    colorBlind: >-
+      A status badge shows the state's label by default. A caller can replace that text by supplying content.
+      The shared status table supplies icons for some states.
+    contrastEnforcement: >-
+      Shipped brands in light and dark and a team's brand at brand_read validation and brand_create are graded
+      for WCAG AA status contrast. The status checks measure 4.5:1 for text and 3:1 for icons on their own
+      surface and on canvas, raised and subtle panels. AAA is never graded. The tokens:guardrails command checks
+      interactive hover and pressed ramps.
   regionsUsed:
     - list
     - detail
     - form
     - card
-  examples:
-    - Incident
-    - Release
-    - Subscription
-    - Invoice
-  stateToToneMapping:
-    description: |
-      Canonical mapping from domain status strings to semantic tones, as implemented
-      in statusRegistry.ts TOKEN_TONE_ALIASES. Objects may define additional aliases
-      in their domain-specific status-map JSON files.
-    mappings:
-      - tone: info
-        aliases: [info, informational, pending]
-      - tone: accent
-        aliases: [accent, highlight]
-      - tone: success
-        aliases: [positive, success, ok, active]
-      - tone: warning
-        aliases: [warning, caution]
-      - tone: critical
-        aliases: [danger, critical, error, negative, terminated]
-      - tone: neutral
-        aliases: [neutral]
   references:
     - "Trait Engine Spec v0.1 section 2"
     - "WCAG 2.1 Success Criterion 1.4.1 — Use of Color"

@@ -5,6 +5,9 @@ import type { CodegenOptions, CodegenResult, Emitter, GeneratedArtifactAction } 
 import { GENERATED_APP_NODE_FLOOR, GENERATED_DEPENDENCY_CATALOG, generatedActionContractDigest, generatedActionSourceDigest, generatedActionTypeSignature } from './artifact-envelope.js';
 import { fieldLabel, fieldHelp } from '../compose/label-generator.js';
 import { enumOptionLabel, isInternalField, isUnavailableField } from '../compose/internal-fields.js';
+import { boundField, statusFieldOf } from '../objects/field-bindings.js';
+import { loadObject } from '../objects/object-loader.js';
+import { javascriptSingleQuotedString } from './emission-safety.js';
 import { cancellationMode } from '../objects/cancellation-mode.js';
 import { workflowDataFiles } from './workflow-data-emitter.js';
 import { displayFieldExpression } from './binding-utils.js';
@@ -14,6 +17,13 @@ import { applicationActionExports, CONFIRM_CSS, reactConfirmation, stateActionIm
 const CONTEXTS = ['list', 'detail', 'form', 'timeline'] as const;
 const nameOf = (context: string) => context[0]!.toUpperCase() + context.slice(1);
 
+interface CancellationFields { reason: string; code: string; periodEnd: string }
+
+function cancellationAccess(target: string, field: string, original: string): string {
+  if (!field) return 'undefined';
+  return field === original ? `${target}.${field}` : `${target}[${javascriptSingleQuotedString(field)}]`;
+}
+
 /** Reuse the regular emitters, then supply their domain actions from a generated app. */
 export function emitWorkflow(schema: UiSchema, options: CodegenOptions, framework: 'react' | 'vue', emitScreen: Emitter): CodegenResult {
   const failure = (message: string): CodegenResult => ({ status: 'error', framework, code: '', fileExtension: '', imports: [], warnings: [], errors: [{ code: 'OODS-N016', message }] });
@@ -21,6 +31,21 @@ export function emitWorkflow(schema: UiSchema, options: CodegenOptions, framewor
   if (!schema.objectSchema || !schema.workflow) return failure('Workflow applications require an object schema and workflow contract.');
   if (!/^[A-Za-z][A-Za-z0-9]*$/.test(schema.workflow.object)) return failure('Workflow object must use a canonical alphanumeric registry name.');
   if (schema.workflow.screens.map((screen) => screen.context).join(',') !== CONTEXTS.join(',')) return failure('Workflow requires list, detail, form and timeline screens in order.');
+  const fields = schema.objectSchema;
+  const statusField = statusFieldOf(fields);
+  const definition = (() => { try { return loadObject(schema.workflow!.object); } catch { return undefined; } })();
+  const hasCancellation = definition?.traits.some(trait => trait.name.split('/').pop() === 'Cancellable');
+  const cancellationField = (field: string) => {
+    const bound = boundField(definition, 'Cancellable', field);
+    if (hasCancellation && !bound) return '';
+    return bound ?? field;
+  };
+  const cancellationFields: CancellationFields = {
+    reason: cancellationField('cancellation_reason'),
+    code: cancellationField('cancellation_reason_code'),
+    periodEnd: cancellationField('cancel_at_period_end'),
+  };
+  const { reason, code, periodEnd } = cancellationFields;
   const theme = options.theme ?? 'light';
   const brand = options.brand ?? 'A';
   // s206-m01: the scope the host mounted the app in wins; the generated scope is only the default. The workflow app used
@@ -41,7 +66,7 @@ export function emitWorkflow(schema: UiSchema, options: CodegenOptions, framewor
     // their resolved lifecycle values; ordinary single-screen output is unchanged.
     const states = schema.workflow!.data.lifecycleStates;
     if (node.component === 'StatusSelector' && node.props?.optionsParameter === 'states' && node.props.options === undefined && !schema.objectSchema![String(node.props.field)]?.enum?.length) node.props.options = states;
-    if (node.collectionControl === 'filter' && schema.objectSchema!.status && Array.isArray(node.props?.options) && node.props.options.length === 1 && states.length) node.props.options = [{ value: '', label: 'All states' }, ...states.map(value => ({ value, label: enumOptionLabel(value, schema.objectSchema!.status?.enumLabels) }))];
+    if (node.collectionControl === 'filter' && fields[statusField] && Array.isArray(node.props?.options) && node.props.options.length === 1 && states.length) node.props.options = [{ value: '', label: 'All states' }, ...states.map(value => ({ value, label: enumOptionLabel(value, fields[statusField]?.enumLabels) }))];
     // The app's header names the record; a screen's own level-one record title becomes level two inside it.
     if (node.component === 'DetailHeader' && node.props?.headingLevel === 1) node.props = { ...node.props, headingLevel: 2 };
     if (context === 'list' && node.component === 'ArchivedRowOverlay') archiveOverlay = node;
@@ -101,7 +126,7 @@ export function emitWorkflow(schema: UiSchema, options: CodegenOptions, framewor
   };
   // s249-m03: an object's declared actions (a grant's Revoke, Pause and Resume) have their handlers here; a saved move on
   // the form that makes one that asks first opens its confirmation instead of saving.
-  const declared = workflowStateActions(schema.workflow.object, schema.workflow.data.traits);
+  const declared = workflowStateActions(schema.workflow.object, schema.workflow.data.traits, fields);
   if (declared) Object.assign(implementations, stateActionImplementations(declared));
   if (declared?.confirm) implementations.handleSubmit = '() => { const pending = store.actionFor(state.draft); if (pending?.confirm) openAction(pending.id, "form"); else void change(() => store.update(state.draft), "detail"); }';
   for (const action of actions) {
@@ -143,7 +168,7 @@ export type Screen = 'list' | 'detail' | 'form' | 'timeline';
 export type UIState = 'loading' | 'empty' | 'error' | 'success';
 export const routes = ${JSON.stringify(Object.fromEntries(schema.workflow.screens.map((screen) => [screen.context, screen.route])))};
 export const cancellable = ${JSON.stringify(schema.workflow.data.traits.some((trait) => trait.split('/').pop() === 'Cancellable'))};
-export const deferredCancellation = ${JSON.stringify(cancellationMode(schema.workflow.data.lifecycleStates) === 'deferred')};
+export const deferredCancellation = ${JSON.stringify(periodEnd !== '' && cancellationMode(schema.workflow.data.lifecycleStates) === 'deferred')};
 export const objectLabel = ${JSON.stringify(schema.workflow.object.toLowerCase())};
 export const statuses = ${JSON.stringify(schema.workflow.data.lifecycleStates)};${declared ? applicationActionExports(declared) : ''}
 export const archivePresentation = ${JSON.stringify({ archivedField: archiveOverlay?.props?.archivedField ?? 'is_archived', showBadge: archiveOverlay?.props?.showBadge ?? true, separateTab: archiveOverlay?.props?.separateTab ?? true, tabLabel: archiveOverlay?.props?.tabLabel ?? 'Archived' })};
@@ -206,7 +231,7 @@ ${actions.map((action) => `    ${action.name}: ${implementations[action.name]},`
     // old controlled value before change reads the keyboard selection in Vue.
     if (target instanceof HTMLSelectElement && event.type === 'input') return;
     let field = target.name;
-    if (target.closest('[data-oods-component="CancellationForm"]')) field = ({ reason: 'cancellation_reason', reasonCode: 'cancellation_reason_code' } as Record<string, string>)[field] ?? field;
+    if (target.closest('[data-oods-component="CancellationForm"]')) field = ({ reason: ${javascriptSingleQuotedString(reason)}, reasonCode: ${javascriptSingleQuotedString(code)} } as Record<string, string>)[field] ?? field;
     let element: HTMLElement | null = target;
     while (!Object.hasOwn(fieldTypes, field) && element) { field = fieldByNodeId[element.id] ?? ''; element = element.parentElement; }
     if (!Object.hasOwn(fieldTypes, field)) return;
@@ -254,7 +279,7 @@ ${collectionEditors.size ? "    // Collection editors dispatch whole domain valu
     snapshot: () => state,
     subscribe(listener: (state: AppState) => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
     navigate, actions, edit, choose,
-    confirmCancellation() { return change(() => store.cancel(state.id, String(value("cancellation_reason") ?? ""), String(value("cancellation_reason_code") ?? ""), Boolean(value("cancel_at_period_end"))), 'detail'); },
+    confirmCancellation() { return change(() => store.cancel(state.id, String(value(${JSON.stringify(reason)}) ?? ""), String(value(${JSON.stringify(code)}) ?? ""), Boolean(value(${JSON.stringify(periodEnd)}))), 'detail'); },
     dismissCancellation() { publish({ cancelOpen: false, error: '' }); },${declared ? workflowActionApi(declared) : ''}
     filter(search: string, status = query.status ?? '') { query = { ...query, search, status, page: 1 }; return refreshList(); },
     sort(descending: boolean) { query = { ...query, sort: sortField, descending }; return refreshList(); },
@@ -270,7 +295,7 @@ ${collectionEditors.size ? "    // Collection editors dispatch whole domain valu
 ` });
   const hasCollectionEditor = collectionEditors.size > 0;
   const titleExpression = `formatRecordLabel(${displayFieldExpression(titleField, schema.objectSchema, name => `state.draft[${JSON.stringify(name)}]`)})`;
-  const app = framework === 'react' ? reactApp(schema.workflow.object, titleExpression, hasCollectionEditor, options.brandStylesheet, related, declared) : vueApp(schema.workflow.object, titleExpression, hasCollectionEditor, options.brandStylesheet, related, declared);
+  const app = framework === 'react' ? reactApp(schema.workflow.object, titleExpression, hasCollectionEditor, cancellationFields, options.brandStylesheet, related, declared) : vueApp(schema.workflow.object, titleExpression, hasCollectionEditor, cancellationFields, options.brandStylesheet, related, declared);
   const extension = framework === 'react' ? '.tsx' : '.vue';
   files.push({ path: `src/App${extension}`, contents: app });
   if (framework === 'react') {
@@ -302,7 +327,7 @@ ${collectionEditors.size ? "    // Collection editors dispatch whole domain valu
   return { status: 'ok', framework, code: app, fileExtension: extension, files, imports: [...imports], actions, warnings };
 }
 
-function reactApp(object: string, titleExpression: string, hasCollectionEditor: boolean, brandStylesheet?: string, related = false, declared?: WorkflowStateActions): string {
+function reactApp(object: string, titleExpression: string, hasCollectionEditor: boolean, { reason, code, periodEnd }: CancellationFields, brandStylesheet?: string, related = false, declared?: WorkflowStateActions): string {
   return `import React from 'react';
 import { ${declared?.confirm ? 'Button, ' : ''}CancellationForm } from '@oods/components-react';
 import { formatRecordLabel } from '@oods/component-contracts';
@@ -335,8 +360,8 @@ export default function App(options: StoreOptions) {
     <section aria-label="${object} screen" className="workflow-content" onChangeCapture={(event) => app.edit(event.nativeEvent)} onClickCapture={(event) => app.choose(event.nativeEvent)} onKeyDownCapture={(event) => app.choose(event.nativeEvent)}>
       {state.uiState === 'success' && state.screen === 'form' && supplementalFields.map((field) => <div className="workflow-field" key={field.name}><label htmlFor={field.name}>{field.label}</label><input id={field.name} name={field.name} aria-describedby={field.name + "-help"} defaultValue={String((state.draft as Record<string, unknown>)[field.name])} /><small id={field.name + "-help"} className="oods-field-help">{field.help}</small></div>)}
       {state.uiState === 'success' && state.screen === 'detail' && cancellable && state.cancelOpen && <section className="workflow-cancel" aria-label={'Cancel ' + objectLabel}>
-        <CancellationForm {...cancellationFormProps} reason={String((state.draft as Record<string, unknown>).cancellation_reason ?? '')} reasonCode={String((state.draft as Record<string, unknown>).cancellation_reason_code ?? '')} />
-        {deferredCancellation && <label className="workflow-checkbox"><input name="cancel_at_period_end" type="checkbox" defaultChecked={Boolean((state.draft as Record<string, unknown>).cancel_at_period_end)} />Cancel at period end</label>}
+        <CancellationForm {...cancellationFormProps} reason={String(${cancellationAccess('(state.draft as Record<string, unknown>)', reason, 'cancellation_reason')} ?? '')} reasonCode={String(${cancellationAccess('(state.draft as Record<string, unknown>)', code, 'cancellation_reason_code')} ?? '')} />
+        {deferredCancellation && <label className="workflow-checkbox"><input name=${periodEnd === 'cancel_at_period_end' ? '"cancel_at_period_end"' : `{${JSON.stringify(periodEnd)}}`} type="checkbox" defaultChecked={Boolean(${cancellationAccess('(state.draft as Record<string, unknown>)', periodEnd, 'cancel_at_period_end')})} />Cancel at period end</label>}
         <button type="button" onClick={() => { void app.confirmCancellation(); }}>Confirm cancellation</button><button type="button" onClick={() => app.dismissCancellation()}>Keep {objectLabel}</button>
       </section>}${declared ? `
       ${reactConfirmation(declared)}
@@ -351,7 +376,7 @@ export default function App(options: StoreOptions) {
 `;
 }
 
-function vueApp(object: string, titleExpression: string, hasCollectionEditor: boolean, brandStylesheet?: string, related = false, declared?: WorkflowStateActions): string {
+function vueApp(object: string, titleExpression: string, hasCollectionEditor: boolean, { reason, code, periodEnd }: CancellationFields, brandStylesheet?: string, related = false, declared?: WorkflowStateActions): string {
   return `<script setup lang="ts">
 import { computed, ${declared?.confirm ? 'nextTick, ' : ''}onMounted, onUnmounted, ${declared?.confirm ? 'ref, ' : ''}shallowRef${declared?.confirm ? ', watch' : ''} } from 'vue';
 import { ${declared?.confirm ? 'Button, ' : ''}CancellationForm } from '@oods/components-vue';
@@ -396,8 +421,8 @@ watch(() => state.value.actionOpen, async (open) => {
     <section aria-label="${object} screen" class="workflow-content" @input.capture="app.edit" @change="app.edit" @click.capture="app.choose" @keydown.capture="app.choose">
       <template v-if="state.uiState === 'success' && state.screen === 'form'"><div v-for="field in supplementalFields" :key="field.name" class="workflow-field"><label :for="field.name">{{ field.label }}</label><input :id="field.name" :name="field.name" :aria-describedby="field.name + '-help'" :value="values[field.name]" /><small :id="field.name + '-help'" class="oods-field-help">{{ field.help }}</small></div></template>
       <section v-if="state.uiState === 'success' && state.screen === 'detail' && cancellable && state.cancelOpen" class="workflow-cancel" :aria-label="'Cancel ' + objectLabel">
-        <CancellationForm v-bind="cancellationFormProps" :reason="String(values.cancellation_reason ?? '')" :reason-code="String(values.cancellation_reason_code ?? '')" />
-        <label v-if="deferredCancellation" class="workflow-checkbox"><input name="cancel_at_period_end" type="checkbox" :checked="Boolean(values.cancel_at_period_end)" />Cancel at period end</label>
+        <CancellationForm v-bind="cancellationFormProps" :reason="String(${cancellationAccess('values', reason, 'cancellation_reason')} ?? '')" :reason-code="String(${cancellationAccess('values', code, 'cancellation_reason_code')} ?? '')" />
+        <label v-if="deferredCancellation" class="workflow-checkbox"><input name="${periodEnd}" type="checkbox" :checked="Boolean(${cancellationAccess('values', periodEnd, 'cancel_at_period_end')})" />Cancel at period end</label>
         <button type="button" @click="app.confirmCancellation()">Confirm cancellation</button><button type="button" @click="app.dismissCancellation()">Keep {{ objectLabel }}</button>
       </section>${declared ? `
       ${vueConfirmation(declared)}

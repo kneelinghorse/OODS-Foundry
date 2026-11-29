@@ -1,6 +1,6 @@
 trait:
   name: Remembered
-  version: 1.0.0
+  version: 1.0.1
   description: |
     What an assistant or an agent keeps about a person, as the product that holds it shows it: what it says, who made it
     and how, the grant it is kept under, and what removing it would leave. A memory is a claim, not a fact: it may be
@@ -13,7 +13,8 @@ trait:
 
     The words appear only where the memory itself is shown, never in another record's kept name or in a history line, and
     a removed memory holds none: no words, no note on its source and no statement from the person. Its page then says who
-    removed it and when, and what your product reports remains. Who it is about and when it was made are the only facts
+    removed it and when, and what your product reports remains. The words are hidden if the record keeps a removal
+    time or its state is removed, forgotten, deleted or erased. Who it is about and when it was made are the only facts
     every memory must hold. An instant is shown in UTC, labelled so.
 
     OODS Foundry models and shows this record. The memory lives in your product's own store: OODS Foundry does not store,

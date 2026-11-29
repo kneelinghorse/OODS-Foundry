@@ -22,7 +22,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { getStatusPresentation, historyAttribution } from '@oods/component-contracts';
+import { listStatuses, getStatusPresentation, historyAttribution } from '@oods/component-contracts';
 import { clearObjectCache, getObjectFilePath, listObjects, loadObject } from '../../src/objects/object-loader.js';
 import { snakeToCamel } from '../../src/codegen/binding-utils.js';
 import { clearTraitCache, listTraits, loadTrait } from '../../src/objects/trait-loader.js';
@@ -142,18 +142,18 @@ describe('every state a task can be in has a tone, in words that read for any ob
   it('the six new states read their own tone and description, never the fallback, and say nothing of agents or tasks', () => {
     for (const state of NEW_TONES) {
       const presentation = getStatusPresentation('lifecycle', state);
-      expect(presentation.description, state).not.toMatch(/not found in registry/);
+      expect(presentation.description, state).toBe(listStatuses('lifecycle').find(entry => entry.status === state)?.description);
       expect(presentation.description, state).not.toMatch(/\bagents?\b|\btasks?\b/i);
     }
     // The doer's word is not a success, and not knowing whether it took is not a failure.
-    expect(getStatusPresentation('lifecycle', 'finished').tone).not.toBe('success');
+    expect(getStatusPresentation('lifecycle', 'finished')).toMatchObject({ tone: 'neutral', iconName: 'icon.status.default' });
     expect(getStatusPresentation('lifecycle', 'outcome_unknown').tone).not.toBe('critical');
     // A wait for a person and a wait for anything else do not look alike.
     expect(getStatusPresentation('lifecycle', 'needs_input').tone).not.toBe(getStatusPresentation('lifecycle', 'waiting').tone);
   });
 
   it('no badge for any of the eleven states reads the fallback description, in HTML, React or Vue', async () => {
-    const schema = { version: '2026.02', screens: [{ id: 'root', component: 'Stack', children: STATES.map((status, index) => ({ id: `badge-${index}`, component: 'StatusBadge', props: { status, tone: 'lifecycle' } })) }] } as UiSchema;
+    const schema = { version: '2026.02', screens: [{ id: 'root', component: 'Stack', children: STATES.map((status, index) => ({ id: `badge-${index}`, component: 'StatusBadge', props: { status, domain: 'lifecycle', tone: 'lifecycle' } })) }] } as UiSchema;
     const pages = [renderTree(schema)];
     for (const framework of ['react', 'vue'] as const) {
       const result = await generate({ schema, framework, profile: 'build', options: { typescript: true } } as never);
@@ -161,7 +161,8 @@ describe('every state a task can be in has a tone, in words that read for any ob
       pages.push(renderGenerated(framework, result.code!, {}, []));
     }
     for (const page of pages) {
-      expect(page).not.toMatch(/not found in registry/);
+      const titles = [...JSDOM.fragment(page).querySelectorAll('.oods-status-badge')].map(badge => badge.getAttribute('title'));
+      for (const state of STATES) expect(titles).toContain(listStatuses('lifecycle').find(entry => entry.status === state)!.description);
       for (const state of STATES) expect(text(page)).toContain(getStatusPresentation('lifecycle', state).label);
     }
   });

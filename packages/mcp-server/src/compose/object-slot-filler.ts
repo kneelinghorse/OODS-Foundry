@@ -1,3 +1,4 @@
+import { boundField } from '../objects/field-bindings.js';
 import { declaredMoney } from './declared-money.js';
 import { endsRecord, stateActionEvent, stateActionHandler, type StateAction } from '../objects/state-actions.js';
 import { enumOptionLabel } from './internal-fields.js';
@@ -507,6 +508,8 @@ export function populateObjectSchema(
   samples?: unknown,
 ): void {
   const objectSchema: Record<string, FieldSchemaEntry> = {};
+  const lifecycle = traits.find(trait => trait.ref.name.split('/').pop() === 'Stateful');
+  const lifecycleField = lifecycle && boundField({ traits: [lifecycle.ref] }, 'Stateful', 'status', fieldSchema);
 
   for (const [fieldName, fieldDef] of Object.entries(fieldSchema)) {
     const entry: FieldSchemaEntry = {
@@ -519,14 +522,31 @@ export function populateObjectSchema(
     // s219-m01: an object that redeclares a trait's field (to author its examples) keeps resolving that trait's
     // parameters, so the refined field has the same enum and default as the field it refines.
     const parameterOwner = owner ?? traits.find(trait => Object.hasOwn(trait.definition.schema ?? {}, fieldName));
+    const parameterValue = (name: string | undefined) => name && parameterOwner
+      ? parameterOwner.ref.parameters?.[name] ?? parameterOwner.definition.parameters.find(parameter => parameter.name === name)?.default
+      : undefined;
+    const required = parameterValue(fieldDef.requiredFromParameter);
+    if (typeof required === 'boolean' && !fieldDef.unavailable) entry.required = required;
+    const validation = fieldDef.validation;
+    const maxLength = validation?.maxLength ?? parameterValue(validation?.maxLengthFromParameter);
+    if (typeof maxLength === 'number' && Number.isFinite(maxLength) && maxLength >= 0) entry.maxLength = Math.floor(maxLength);
+    if (typeof validation?.minLength === 'number' && Number.isFinite(validation.minLength) && validation.minLength >= 0) entry.minLength = Math.ceil(validation.minLength);
+    if (typeof validation?.pattern === 'string') entry.pattern = validation.pattern;
+    let minimum = validation?.minimum;
+    let maximum = validation?.maximum;
+    if (fieldDef.type.replace(/\?$/, '') === 'integer') {
+      if (typeof validation?.exclusiveMinimum === 'number') minimum = Math.max(minimum ?? -Infinity, Math.floor(validation.exclusiveMinimum) + 1);
+      if (typeof validation?.exclusiveMaximum === 'number') maximum = Math.min(maximum ?? Infinity, Math.ceil(validation.exclusiveMaximum) - 1);
+    }
+    if (typeof minimum === 'number' && Number.isFinite(minimum)) entry.minimum = minimum;
+    if (typeof maximum === 'number' && Number.isFinite(maximum)) entry.maximum = maximum;
     const parameter = fieldDef.defaultFromParameter;
     const declaredDefault = parameter && parameterOwner
       ? parameterOwner.ref.parameters?.[parameter] ?? parameterOwner.definition.parameters.find(entry => entry.name === parameter)?.default ?? fieldDef.default
       : fieldDef.default;
     if (declaredDefault !== undefined) entry.default = structuredClone(declaredDefault);
     // Stateful's authored initial state is the sample history origin, not enum order.
-    if ((fieldName === 'status' || traits.some(trait => trait.ref.name.split('/').pop() === 'Stateful' && trait.ref.fieldBindings?.status === fieldName)) && entry.default === undefined) {
-      const lifecycle = traits.find(trait => trait.ref.name.split('/').pop() === 'Stateful');
+    if ((fieldName === 'status' || fieldName === lifecycleField) && entry.default === undefined) {
       const initial = lifecycle?.ref.parameters?.initialState ?? lifecycle?.definition.parameters.find(parameter => parameter.name === 'initialState')?.default;
       if (typeof initial === 'string') entry.default = initial;
     }
@@ -537,8 +557,10 @@ export function populateObjectSchema(
       entry.description = fieldDef.description;
     }
 
-    const enumParameter = fieldDef.validation?.enumFromParameter;
-    const parameterValues = enumParameter && parameterOwner ? parameterOwner.ref.parameters?.[enumParameter] ?? parameterOwner.definition.parameters.find(entry => entry.name === enumParameter)?.default : undefined;
+    // A renamed Stateful field still takes its lifecycle's enum when the object's schema only declares its type.
+    const enumParameter = fieldDef.validation?.enumFromParameter
+      ?? (fieldName !== 'status' && fieldName === lifecycleField ? lifecycle?.definition.schema[fieldName]?.validation?.enumFromParameter : undefined);
+    const parameterValues = parameterValue(enumParameter);
     if (Array.isArray(parameterValues)) entry.enum = parameterValues.map(String);
 
     if (fieldDef.validation?.enum && fieldDef.validation.enum.length > 0) {

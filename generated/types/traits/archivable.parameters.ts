@@ -10,23 +10,23 @@ export type ArchivableTraitParameters1 = {
 
 export interface ArchivableTraitParameters2 {
   /**
-   * Number of days after archival before permanent deletion.
+   * Days your product waits after archival before permanent deletion. OODS Foundry keeps the setting. It purges nothing.
    */
   gracePeriodDays?: number;
   /**
-   * Whether archival retains a readable change history.
+   * Whether your product retains a readable archive history. OODS Foundry keeps the setting.
    */
   retainHistory?: boolean;
   /**
-   * Maximum number of days archived entities can be restored.
+   * Days your product allows an archived record to be restored. OODS Foundry keeps the setting. A generated app can restore at any time.
    */
   restoreWindowDays?: number;
   /**
-   * Days the entity remains in soft-deleted state before automatic hard deletion.
+   * Days your product keeps a soft-deleted record before permanently deleting it. OODS Foundry keeps the setting. It purges nothing.
    */
   softDeleteDuration?: number;
   /**
-   * Whether archived entities can be partially restored.
+   * Whether your product allows partial restoration. OODS Foundry keeps the setting.
    */
   allowPartialRestore?: boolean;
 }

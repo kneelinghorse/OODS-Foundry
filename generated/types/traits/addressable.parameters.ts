@@ -66,11 +66,11 @@ export interface AddressableTraitParameters2 {
         string
       ];
   /**
-   * Role returned when consumers omit a role argument.
+   * The role your product shows first when a record names none. OODS Foundry checks that it is one of roles.
    */
   defaultRole?: string;
   /**
-   * Allow runtime addition of roles that are not predeclared.
+   * Whether your product lets people add roles beyond those declared. OODS Foundry keeps the setting. Its form has no role control.
    */
   allowDynamicRoles?: boolean;
 }

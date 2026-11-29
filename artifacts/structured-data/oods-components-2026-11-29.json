@@ -8,7 +8,7 @@
     "approvedRuntimeCensus": null,
     "classificationStatus": "proposed-awaiting-approval"
   },
-  "generatedAt": "2026-11-28T00:39:13Z",
+  "generatedAt": "2026-11-29T07:57:39Z",
   "stats": {
     "componentCount": 114,
     "traitCount": 56,
@@ -18738,8 +18738,8 @@
   "traits": [
     {
       "name": "Actor",
-      "version": "1.0.2",
-      "description": "The ability to act: an object that composes Actor can be assigned work, hold a role, own a record and appear in\na record's history as the one who made a change. User composes it as a person; Agent composes it as an agent.\n\nAn agent is an actor, not a user. In OODS an object is what its traits make it, so an AI agent that acts\ninside a product is an object of its own, and what it shares with a person's account is this trait. Platforms that\nstored their agents as users did so because their roles and audit logs could point only at users; here the places\nthat name an actor accept any object that composes Actor:\n\n  a history entry   actor_id and actor_kind name who acted (Stateful's state_history, Auditable's audit_log)\n  a membership      actor_id with actor_kind holds a role in an organization (Authable's membership_records)\n  a grant           a Grant's seats (the Mandate trait): who asked for it, gave it, holds it and ended it\n  an owner          Ownerable's owner_id with owner_type\n\nThe kind is a parameter, never a record field: every record of an object is the same kind of actor, so a User's\nrecords and screens are unchanged by composing it. An actor of kind agent is marked \"Agent\" in\nlist, card and detail views, so no one reads an agent's record as a person's. actor_kind on a history entry or a\nmembership uses the same three words.",
+      "version": "1.0.3",
+      "description": "The ability to act: an object that composes Actor can be assigned work, hold a role, own a record and appear in\na record's history as the one who made a change. User composes it as a person; Agent composes it as an agent.\n\nAn agent is an actor, not a user. In OODS an object is what its traits make it, so an AI agent that acts\ninside a product is an object of its own, and what it shares with a person's account is this trait. Platforms that\nstored their agents as users did so because their roles and audit logs could point only at users; here the places\nthat name an actor can name any object that composes Actor. Your product checks which object an id points to:\n\n  a history entry   actor_id and actor_kind name who acted (Stateful's state_history, Auditable's audit_log)\n  a membership      actor_id with actor_kind holds a role in an organization (Authable's membership_records)\n  a grant           a Grant's seats (the Mandate trait): who asked for it, gave it, holds it and ended it\n  an owner          Ownerable's owner_id with owner_type\n\nThe kind is a parameter, never a record field: every record of an object is the same kind of actor, so a User's\nrecords and screens are unchanged by composing it. An actor of kind agent is marked \"Agent\" in\nlist, card and detail views, so no one reads an agent's record as a person's. actor_kind on a history entry or a\nmembership uses the same three words.",
       "category": "core",
       "tags": [
         "actor",
@@ -18802,8 +18802,8 @@
     },
     {
       "name": "Addressable",
-      "version": "1.0.0",
-      "description": "Canonical multi-role address trait with validation metadata, geocoding, and international formatting hooks.\nProvides a single, reusable capability for billing, shipping, warehouse, and office addresses.",
+      "version": "1.0.1",
+      "description": "A record's postal addresses, each kept under a role such as billing or shipping, and the role it shows first. A list row shows that role. The detail page summarizes the addresses. The form has street, city, region and postal code inputs, and your product saves them. Your product or its address provider validates, geocodes and formats addresses. OODS Foundry shows the address as the record holds it.",
       "category": "core",
       "tags": [
         "address",
@@ -18876,7 +18876,7 @@
           "name": "defaultRole",
           "type": "string",
           "required": false,
-          "description": "Preferred role returned when consumers omit a role argument.",
+          "description": "The role your product shows first when a record names none. OODS Foundry checks that it is one of roles.",
           "validation": {
             "enumFromParameter": "roles"
           }
@@ -18885,7 +18885,7 @@
           "name": "allowDynamicRoles",
           "type": "boolean",
           "required": false,
-          "description": "Allow runtime creation of roles that are not pre-declared in roles.",
+          "description": "Whether your product lets people add roles beyond those declared. OODS Foundry keeps the setting. Its form has no role control.",
           "default": false
         }
       ],
@@ -18951,8 +18951,8 @@
         ],
         "maturity": "experimental",
         "accessibility": {
-          "keyboard": "AddressEditor respects standard focus order and announces role changes.",
-          "screenreader": "AddressCollection surfaces headings per role and announces validation status."
+          "keyboard": "AddressEditor's four inputs have labels.",
+          "screenreader": "AddressCollectionPanel has a visible section heading."
         },
         "regionsUsed": [
           "list",
@@ -19197,8 +19197,8 @@
     },
     {
       "name": "Archivable",
-      "version": "2.0.0",
-      "description": "Provides archival lifecycle management with configurable retention, restoration, audit\ntracking, and compliance metadata. Archivable manages the full archive-restore-purge\nlifecycle, including soft-delete with configurable duration before hard deletion,\npartial restoration support, and per-archive compliance tagging.\n\nObjects composing Archivable can be soft-deleted (moved to an \"archived\" state with\nfull data retention), restored within a configurable window, or permanently purged\nafter the retention period expires. The trait tracks who archived the entity, why,\nand through what method (manual, automated, policy) for audit trail completeness.",
+      "version": "2.0.1",
+      "description": "Whether a record is archived, when and why, as the product records it. A list dims archived rows and keeps them on their own Archived tab. A detail page shows the archive date and reason once a record is archived. A card marks an archived record. A generated app's store sets is_archived and archived_at when it archives or restores a record. Your product manages retention, the restore window, partial restore and purging. OODS Foundry keeps those settings, applies none of them and deletes nothing.",
       "category": "lifecycle",
       "tags": [
         "lifecycle",
@@ -19262,7 +19262,7 @@
           "name": "gracePeriodDays",
           "type": "number",
           "required": false,
-          "description": "Number of days after archival before permanent deletion (hard-delete) occurs.",
+          "description": "Days your product waits after archival before permanent deletion. OODS Foundry keeps the setting. It purges nothing.",
           "default": 30,
           "validation": {
             "minimum": 0,
@@ -19273,14 +19273,14 @@
           "name": "retainHistory",
           "type": "boolean",
           "required": false,
-          "description": "Whether archival retains a readable change history that can be restored.",
+          "description": "Whether your product retains a readable archive history. OODS Foundry keeps the setting.",
           "default": true
         },
         {
           "name": "restoreWindowDays",
           "type": "number",
           "required": false,
-          "description": "Maximum number of days archived entities can be restored when history is retained.\nAfter this window, restoration is no longer possible even if the entity hasn't been\nhard-deleted yet.\n",
+          "description": "Days your product allows an archived record to be restored. OODS Foundry keeps the setting. A generated app can restore at any time.",
           "validation": {
             "minimum": 0,
             "maximum": 365
@@ -19290,7 +19290,7 @@
           "name": "softDeleteDuration",
           "type": "number",
           "required": false,
-          "description": "Days the entity remains in soft-deleted state before automatic hard deletion.\nDistinct from gracePeriodDays: gracePeriodDays is the notification/warning window,\nwhile softDeleteDuration is the total retention period. When set, a background\nprocess purges entities where (archived_at + softDeleteDuration) has passed.\n",
+          "description": "Days your product keeps a soft-deleted record before permanently deleting it. OODS Foundry keeps the setting. It purges nothing.",
           "default": 90,
           "validation": {
             "minimum": 0,
@@ -19301,7 +19301,7 @@
           "name": "allowPartialRestore",
           "type": "boolean",
           "required": false,
-          "description": "When true, archived entities can be partially restored — selecting which fields\nor related data to bring back rather than restoring the entire entity. Useful for\nlarge objects where only specific sections need to be recovered (e.g., restoring\na contract's terms but not its expired billing data).\n",
+          "description": "Whether your product allows partial restoration. OODS Foundry keeps the setting.",
           "default": false
         }
       ],
@@ -19424,9 +19424,8 @@
         ],
         "maturity": "stable",
         "accessibility": {
-          "keyboard": "Archive/Restore actions are triggered via buttons that are keyboard-focusable and\nactivated with Enter/Space. Confirmation dialogs trap focus until dismissed.\n",
-          "screenreader": "ArchiveBadge announces \"Archived\" or \"Active\" state. ArchiveSummary announces\narchive date, reason, actor, and remaining restore window. ArchivedRowOverlay\napplies aria-hidden=false to ensure archived rows remain accessible but are\nannounced as \"Archived: [entity name]\" to screen readers.\n",
-          "listPresentation": "Archived items in list view are visually dimmed (opacity: 0.6) and optionally\nmoved to a separate \"Archived\" tab. Both presentations maintain keyboard\nnavigability and screen reader access.\n"
+          "keyboard": "An archived list row keeps its name and content.",
+          "screenreader": "An archived list row is announced as Archived."
         },
         "regionsUsed": [
           "list",
@@ -19434,10 +19433,8 @@
           "card"
         ],
         "examples": [
-          "Contract",
-          "Product Listing",
-          "User Account",
-          "Subscription"
+          "Subscription",
+          "Transaction"
         ],
         "references": [
           "Trait Engine Spec v0.1 section 2",
@@ -20380,8 +20377,8 @@
     },
     {
       "name": "Auditable",
-      "version": "1.4.0",
-      "description": "Compliance-grade audit trail trait that captures state transitions with actor,\nreason, and timestamp metadata. Auditable observes Stateful transitions and\nrecords them as an append-only audit log suitable for compliance review,\ndebugging, and timeline rendering.\n\nAuditable defines the INTERFACE for audit data — the schema shape, parameters,\nand view extensions that match the existing implementation. Advanced compliance\nfeatures (crypto-shredding, KMS integration, tamper-proof hashing) are documented\nin R21.3 research and targeted for future enrichment.\n\nCore concepts:\n- Audit Log: append-only array of AuditEntry records\n- Transition Capture: from_state → to_state with timestamp, actor, and reason\n- Retention Policy: configurable retention period for log entries\n- Actor Tracking: optional actor_id capture for accountability, with the optional names of who\n  acted, who it acted for and who approved it (actor_name, on_behalf_of_name, approved_by_name)\n- Approval Trace: an optional pointer to the approval a change rests on and its level of yes\n  (approval_id, approval_level)\n- Task Trace: an optional pointer to the task a change was made under and the task's name\n  (task_id, task_name)\n- Grant Trace: an optional pointer to the grant a change was made under and the grant's name\n  (grant_id, grant_name)\n- Reason Enforcement: optional requirement for transition justification",
+      "version": "1.4.1",
+      "description": "A product's own audit log of state changes. The detail page shows how many entries there are and summarizes the latest one. The timeline uses supported entry fields such as from, to and at. The generated workflow store appends to state_history where the object has it. Writing audit_log entries is your product's job.",
       "category": "lifecycle",
       "tags": [
         "audit",
@@ -20438,14 +20435,14 @@
           "name": "requireTransitionReason",
           "type": "boolean",
           "required": false,
-          "description": "When true, every state transition must include a reason string.\nEnforces accountability by preventing silent status changes.\n",
+          "description": "When true, your product requires a reason on every entry. OODS Foundry keeps the setting. Your product checks the reason.",
           "default": false
         },
         {
           "name": "trackActorId",
           "type": "boolean",
           "required": false,
-          "description": "When true, actor_id is captured on each transition. Enables\nper-user audit trails and accountability reporting.\n",
+          "description": "When true, your product records who made each change. OODS Foundry keeps the setting. The audit display can show actor_id when the entry has no actor name.",
           "default": true
         }
       ],
@@ -20477,7 +20474,7 @@
                 "type": "string",
                 "required": false,
                 "requiredFromParameter": "trackActorId",
-                "description": "Identifier of the person, agent or system that triggered the transition.\nRequired when trackActorId parameter is true.\n"
+                "description": "Identifier of the person, agent or system that triggered the transition.\nYour product requires it when trackActorId is true.\n"
               },
               "actor_name": {
                 "type": "string",
@@ -20550,7 +20547,7 @@
                 "type": "string",
                 "required": false,
                 "requiredFromParameter": "requireTransitionReason",
-                "description": "Human-readable justification for the transition.\nRequired when requireTransitionReason parameter is true.\n"
+                "description": "Human-readable justification for the transition.\nYour product requires it when requireTransitionReason is true.\n"
               },
               "metadata": {
                 "type": "Record<string, unknown>",
@@ -20638,21 +20635,17 @@
         ],
         "maturity": "experimental",
         "accessibility": {
-          "keyboard": "AuditTimeline entries are not interactive. Summary card expand/collapse\nis keyboard navigable via Enter/Space.\n",
-          "screenreader": "AuditTimeline uses role=\"log\" with aria-label=\"Audit trail\".\nEach entry announces: transition direction (from → to), timestamp,\nactor, and reason as a single description.\nAuditSummaryCard announces total transition count and last activity.\n"
+          "keyboard": "AuditTimeline lists events in order and names an empty history.",
+          "screenreader": "AuditSummaryCard is a named region with summary terms and a machine-readable latest time."
         },
         "regionsUsed": [
           "timeline",
           "detail"
         ],
-        "examples": [
-          "Subscription",
-          "Invoice"
-        ],
         "references": [
           "objects/provenance.v1.json#/references/ref-abca58b6f92b — existing timeline renderer",
           "objects/provenance.v1.json#/references/ref-c373015a9045 — StatusTransitionEvent interface (shared shape)",
-          "R21.3 Canonical Audit Architecture — compliance-grade audit trail research (200+ pages)",
+          "R21.3 Canonical Audit Architecture",
           "traits/lifecycle/Stateful.trait.yaml — required dependency (state transitions)"
         ]
       },
@@ -20661,8 +20654,8 @@
     },
     {
       "name": "Authable",
-      "version": "1.1.0",
-      "description": "Role-based access control extension pack grounded in the R21.2 membership pattern.\nEncodes roles, permissions, memberships, and adjacency edges for tenant-aware RBAC.",
+      "version": "1.1.1",
+      "description": "The roles, permissions and memberships a product keeps for a record, as the product records them. A member can be a user or another actor such as an agent. A list row shows the record's session roles. The detail page can show the record's memberships in a Membership section. The form has a role select and an assignee input and saves nothing. Your product controls access. OODS Foundry checks no permission, enforces no uniqueness and follows no role hierarchy.",
       "category": "core",
       "tags": [
         "authorization",
@@ -20716,7 +20709,7 @@
           "name": "defaultRoleId",
           "type": "string",
           "required": false,
-          "description": "Role identifier applied when tenants are provisioned without an explicit role (R21.2 §2.3).",
+          "description": "The role your product gives a new member when none is chosen. OODS Foundry keeps the setting.",
           "validation": {
             "pattern": "^[0-9a-fA-F-]{32,36}$"
           }
@@ -20725,7 +20718,7 @@
           "name": "hierarchyDepthLimit",
           "type": "number",
           "required": false,
-          "description": "Maximum recursion depth when traversing role hierarchies for derived permissions.",
+          "description": "How deep your product follows role hierarchies when it works out permissions. OODS Foundry keeps the setting.",
           "default": 5,
           "validation": {
             "minimum": 1,
@@ -20829,8 +20822,8 @@
         ],
         "maturity": "experimental",
         "accessibility": {
-          "keyboard": "RoleAssignmentForm keeps add/remove buttons in reading order.",
-          "screenreader": "MembershipPanel announces organization, role, and permission counts per entry."
+          "keyboard": "RoleAssignmentForm has a labelled Role select and Assignee input.",
+          "screenreader": "MembershipPanel has a visible section heading."
         },
         "regionsUsed": [
           "list",
@@ -20839,7 +20832,8 @@
         ],
         "examples": [
           "User",
-          "Organization"
+          "Organization",
+          "Agent"
         ],
         "references": [
           "R21.2 Canonical Data Models for Authorization Systems"
@@ -20854,8 +20848,8 @@
     },
     {
       "name": "Billable",
-      "version": "2.1.0",
-      "description": "Recurring billing mechanics trait that normalizes cycle tracking, payment timing,\nand period management for subscription-based entities. Billable owns the billing\nCYCLE — when payments occur, how periods progress, and what the payment state is.\n\nDISTINCT from Priceable — Priceable handles PRICING (amount, currency, models).\nBillable handles RECURRENCE (cycles, periods, payment timing, proration).\nA Subscription composes both: Priceable for \"how much\" and Billable for \"when/how\".\n\nCore concepts:\n- Billing Cycle: current_period_start → current_period_end with progress tracking\n- Payment Timing: prepaid (charge at period start) vs postpaid (charge at period end)\n- Proration: fractional billing when mid-cycle changes occur, with preview/commit\n  timing (proration_date), a charge-timing policy (prorationBehavior), and\n  billing-anchor-reset disclosure\n- Payment Status: tracks the outcome of the most recent collection attempt\n- Cycle Anchoring: fixed day-of-month for consistent renewal dates\n\nPRORATION SCOPE (trait-split gap): proration semantics live ONLY on this CORE\nfinancial/Billable trait. The saas-billing domain trait SaaSBillingBillable\n(domains/saas-billing/traits/billable.trait.yaml) does NOT expose proration, so a\nSubscription composing only SaaSBillingBillable silently CANNOT prorate. To enable\nproration for a SaaS subscription, compose financial/Billable (as the core\nSubscription object does, alias SubscriptionBilling).",
+      "version": "2.1.1",
+      "description": "The billing cycle of a recurring charge, as the product's billing system records it, including the amount, interval, current period and the latest payment's status. When a generated workflow store restarts an active term, it defaults the next payment to due now and pending and keeps any explicit period edits.\nBillable holds when a recurring charge falls due. Priceable holds a one-off price. Subscription composes Billable and keeps its own amount and currency.\nA generated app's store starts a new period when an active record's amount, currency or interval changes. The period starts now and its payment is due now and pending, whatever paymentTiming says. The billing system handles proration and sets the billing anchor. The proration_amount and proration_date fields hold what it computed. OODS Foundry computes neither. SaaSBillingBillable has no proration fields.",
       "category": "financial",
       "tags": [
         "billing",
@@ -20994,7 +20988,7 @@
           "name": "paymentTiming",
           "type": "string",
           "required": false,
-          "description": "Whether the billing entity charges at the start of the period (prepaid)\nor at the end (postpaid). Affects cycle progress interpretation and\ndunning trigger points.\n",
+          "description": "Whether your billing system charges at the start of the period (prepaid) or at the end (postpaid). OODS Foundry keeps the setting. A generated workflow store defaults the next payment to due now and pending when it restarts an active term.",
           "default": "prepaid",
           "validation": {
             "enum": [
@@ -21007,14 +21001,14 @@
           "name": "supportProration",
           "type": "boolean",
           "required": false,
-          "description": "Whether mid-cycle plan changes generate prorated charges or credits.\nWhen true, proration_amount is computed on plan upgrades/downgrades.\n",
+          "description": "Whether your billing system prorates mid-cycle plan changes and writes proration_amount. OODS Foundry keeps the setting. It computes no proration.",
           "default": false
         },
         {
           "name": "prorationBehavior",
           "type": "string",
           "required": false,
-          "description": "Default policy for how mid-cycle plan changes are billed, mirroring Stripe's\nproration_behavior on subscription updates. Drives charge TIMING, not the\nproration math, and is only meaningful when supportProration is true:\n- create_prorations: generate prorated line items, billed on the next invoice (default)\n- always_invoice: generate prorations AND invoice them immediately\n- none: apply the change with no proration line items / no immediate adjustment\nSource: docs.stripe.com/billing/subscriptions/prorations.\n",
+          "description": "How your billing system bills a mid-cycle change, using Stripe's proration_behavior values when supportProration is true. create_prorations creates prorated line items for the next invoice. always_invoice creates them and invoices immediately. none applies the change without a prorated line item or immediate adjustment. OODS Foundry keeps the setting.",
           "default": "create_prorations",
           "validation": {
             "enum": [
@@ -21028,7 +21022,7 @@
           "name": "cycleAnchorDay",
           "type": "number",
           "required": false,
-          "description": "Day of the month used to anchor renewal dates. When set, all billing\nperiods align to this day regardless of subscription start date.\nValue of 0 means no anchoring (period starts from subscription creation).\n\nBILLING-ANCHOR-RESET DISCLOSURE: changing the billing interval — or otherwise\nresetting the billing cycle anchor (e.g. Stripe billing_cycle_anchor=now) — RESETS\nthe anchor and starts a new billing period immediately. This interacts with\nproration: the reset can itself trigger proration for the current period and shifts\nthe renewal date. Surface this consequence to the user BEFORE applying an interval\nchange. Source: docs.stripe.com/billing/subscriptions/prorations.\n",
+          "description": "The day of the month your product uses to anchor renewals. A value of 0 starts the period at subscription creation. Show what happens before applying an interval change. If it resets the billing anchor, the new period starts immediately, which can shift renewals and trigger proration. OODS Foundry keeps the setting.",
           "default": 0,
           "validation": {
             "minimum": 0,
@@ -21270,8 +21264,7 @@
           "card"
         ],
         "examples": [
-          "Subscription",
-          "Plan"
+          "Subscription"
         ],
         "references": [
           "objects/provenance.v1.json#/references/ref-0d9aaa77f987 — BillableViewData, BillingSummary, PastDueAction",
@@ -21288,7 +21281,7 @@
     },
     {
       "name": "Cancellable",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Adds lifecycle-aware cancellation workflows with policy guardrails and semantic token mappings.",
       "category": "lifecycle",
       "tags": [
@@ -21345,14 +21338,14 @@
           "name": "allowCancellationAfterStart",
           "type": "boolean",
           "required": false,
-          "description": "Whether cancellation may occur after the entity transitions to an active state.",
+          "description": "Whether your product allows cancellation after activation. OODS Foundry keeps the setting. A generated app uses the declared lifecycle order when present, or its fallback state rules otherwise. Archived records cannot be cancelled.",
           "default": true
         },
         {
           "name": "cancellationWindowHours",
           "type": "number",
           "required": false,
-          "description": "Number of hours after activation where cancellation is permitted.",
+          "description": "Hours after activation during which your product permits cancellation. OODS Foundry keeps the setting. A generated app uses the declared lifecycle order when present, or its fallback state rules otherwise. Archived records cannot be cancelled.",
           "validation": {
             "minimum": 0,
             "maximum": 720
@@ -21486,8 +21479,8 @@
     },
     {
       "name": "Classifiable",
-      "version": "1.0.0",
-      "description": "Canonical taxonomy + folksonomy trait supporting taxonomy, tag, and hybrid modes with governance metadata.",
+      "version": "1.0.1",
+      "description": "A record's categories and tags, in taxonomy, tag or hybrid mode, as the product keeps them. A list row shows the primary category. The detail page has a Classification section. The form has a category input, a tags input and a mode select and saves nothing. Your product curates, moderates and limits tags and stores the taxonomy. OODS Foundry keeps those settings without applying them.",
       "category": "core",
       "tags": [
         "taxonomy",
@@ -21560,7 +21553,7 @@
             "closure_table"
           ],
           "default": "materialized_path",
-          "description": "Storage pattern for taxonomy hierarchies. materialized_path assumes ltree for <3ms subtree queries.\n"
+          "description": "How your product stores its category hierarchy. OODS Foundry keeps the setting."
         },
         {
           "name": "tag_policy",
@@ -21572,14 +21565,14 @@
             "open"
           ],
           "default": "moderated",
-          "description": "Controls whether tags are curated only (locked), require moderation, or are open to user generation.\n"
+          "description": "Whether your product curates tags, accepts freeform tags or requires moderation. OODS Foundry keeps the setting."
         },
         {
           "name": "max_tags",
           "type": "number",
           "required": false,
           "default": 10,
-          "description": "Maximum number of canonical tags per object.",
+          "description": "How many tags your product allows on a record. OODS Foundry keeps the setting.",
           "validation": {
             "minimum": 1,
             "maximum": 50
@@ -21590,7 +21583,7 @@
           "type": "boolean",
           "required": false,
           "default": false,
-          "description": "Require at least one primary taxonomy category."
+          "description": "Whether your product requires a primary category. OODS Foundry keeps the setting."
         }
       ],
       "schema": {
@@ -22322,8 +22315,8 @@
     },
     {
       "name": "Colorized",
-      "version": "2.0.3",
-      "description": "Maps lifecycle states to semantic color tokens for consistent status theming across the\ndesign system. Colorized is the visual bridge between the Stateful trait's data model and\nthe OODS token system's three-tier architecture (ref → theme → system → component).\n\nEvery object that composes Stateful should also compose Colorized so that status values\nresolve to a deterministic set of surface, border, text, and icon tokens. The trait\nencodes WCAG contrast enforcement, color-blind safety via redundant icon+text cues,\nand theme-aware OKLCH token resolution — ensuring status communication never relies\non color alone.",
+      "version": "2.0.4",
+      "description": "A status's tone and its colour tokens, kept as fields of an object.\ncolorStates names the tones the object may use, and color_state the tone a record is in. Its components show the tone as a swatch on a list row, a legend on the detail page, a picker on the form and a badge on a card, with visible state labels. A status badge placed by another trait defaults to the tone from the component contracts' shared status table. The table holds a subscription map, an invoice map and the lifecycle table. An unrecognized state defaults to neutral, with no icon. A caller can supply an explicit tone.\nStatus text is graded at 4.5:1 and status icons at 3:1 (WCAG AA), on their own surface and on the canvas, raised and subtle panels. The test suite grades the shipped brands in light and dark. brand_read validates a team's brand and brand_create grades it at creation. Foundry does not enforce contrast on an individual screen. AAA is never graded.",
       "category": "visual",
       "tags": [
         "color",
@@ -22414,7 +22407,7 @@
           "name": "contrastLevel",
           "type": "string",
           "required": false,
-          "description": "WCAG contrast compliance target for all color pairings produced by this trait.\nAA requires 4.5:1 for normal text and 3:1 for large text / UI components.\nAAA requires 7:1 for normal text and 4.5:1 for large text.\nEnforced at build time by pnpm tokens:guardrails (OKLCH delta-L >= 10, delta-C <= 0.04).\n",
+          "description": "The contrast target your product sets for this object's status colours, AA or AAA. OODS Foundry keeps the setting. Status colours are graded at AA. AAA is never graded.",
           "default": "AA",
           "validation": {
             "enum": [
@@ -22427,7 +22420,7 @@
           "name": "colorMode",
           "type": "string",
           "required": false,
-          "description": "Controls how color_state values resolve to tokens.\n- semantic: Tones map to the system status token layer (--sys-status-{tone}-*).\n  This is the default and recommended mode for most objects.\n- custom: Tones map to object-specific component tokens (--cmp-{object}-status-{tone}-*).\n  Use when an object needs domain-specific color semantics (e.g., billing severity).\n",
+          "description": "The token resolution your product chooses for a tone. semantic uses system status tokens and custom uses object-specific component tokens. OODS Foundry keeps the setting.",
           "default": "semantic",
           "validation": {
             "enum": [
@@ -22440,7 +22433,7 @@
           "name": "fallbackTone",
           "type": "string",
           "required": false,
-          "description": "Tone applied when a status value cannot be resolved to a known color state.\nPrevents rendering blank or unstyled badges when status data is missing or unknown.\n",
+          "description": "The tone your product chooses when a status cannot be resolved. OODS Foundry keeps the setting. A status badge placed by another trait falls back to neutral.",
           "default": "neutral",
           "validation": {
             "enum": [
@@ -22458,7 +22451,7 @@
         "color_state": {
           "type": "string",
           "required": true,
-          "description": "Active semantic tone key derived from the object's current Stateful status.\nResolved at runtime by the statusRegistry via tone inference from token references.\nMust be one of the values defined in the colorStates parameter.\n",
+          "description": "The record's tone, one of colorStates, as the product writes it.",
           "validation": {
             "enumFromParameter": "colorStates"
           }
@@ -22467,7 +22460,7 @@
           "type": "object",
           "required": false,
           "computed": true,
-          "description": "Materialized CSS custom property map for the active color_state. Populated at render\ntime by the statusRegistry (src/components/statusables/statusRegistry.ts).\nContains surface, border, text, and optional icon token references.\n",
+          "description": "The CSS variables for the tone (surface, border, text and an optional icon), when the product supplies them.",
           "properties": {
             "surface": {
               "type": "string",
@@ -22575,8 +22568,8 @@
         "accessibility": {
           "keyboard": "The form’s ColorStatePicker has a labelled native select. Tab moves focus to the enabled control and the arrow keys choose a state.",
           "screenreader": "The card’s ColorizedBadge shows its label or state as text. The form’s ColorStatePicker exposes a native select labelled “Color state”.",
-          "colorBlind": "All status badges MUST include both an icon and text label alongside the color indicator.\nThis icon+text redundancy requirement ensures that deuteranopia, protanopia, and\ntritanopia users can distinguish statuses without relying on hue perception.\nThe fallbackTone parameter provides a safe default when tone inference fails.\n",
-          "contrastEnforcement": "WCAG compliance is enforced at two levels:\n  1. Build-time: pnpm tokens:guardrails checks OKLCH delta-L >= 10 and delta-C <= 0.04\n     for all interactive state transitions (hover, focus, active).\n  2. Design-time: All text-on-surface pairings in the status token layer meet the\n     contrast ratio specified by the contrastLevel parameter (4.5:1 for AA, 7:1 for AAA).\nDark theme tokens (themes/dark/status.json) use direct OKLCH values tuned to maintain\nthese ratios against dark surfaces.\n"
+          "colorBlind": "A status badge shows the state's label by default. A caller can replace that text by supplying content. The shared status table supplies icons for some states.",
+          "contrastEnforcement": "Shipped brands in light and dark and a team's brand at brand_read validation and brand_create are graded for WCAG AA status contrast. The status checks measure 4.5:1 for text and 3:1 for icons on their own surface and on canvas, raised and subtle panels. AAA is never graded. The tokens:guardrails command checks interactive hover and pressed ramps."
         },
         "regionsUsed": [
           "list",
@@ -22584,64 +22577,6 @@
           "form",
           "card"
         ],
-        "examples": [
-          "Incident",
-          "Release",
-          "Subscription",
-          "Invoice"
-        ],
-        "stateToToneMapping": {
-          "description": "Canonical mapping from domain status strings to semantic tones, as implemented\nin statusRegistry.ts TOKEN_TONE_ALIASES. Objects may define additional aliases\nin their domain-specific status-map JSON files.\n",
-          "mappings": [
-            {
-              "tone": "info",
-              "aliases": [
-                "info",
-                "informational",
-                "pending"
-              ]
-            },
-            {
-              "tone": "accent",
-              "aliases": [
-                "accent",
-                "highlight"
-              ]
-            },
-            {
-              "tone": "success",
-              "aliases": [
-                "positive",
-                "success",
-                "ok",
-                "active"
-              ]
-            },
-            {
-              "tone": "warning",
-              "aliases": [
-                "warning",
-                "caution"
-              ]
-            },
-            {
-              "tone": "critical",
-              "aliases": [
-                "danger",
-                "critical",
-                "error",
-                "negative",
-                "terminated"
-              ]
-            },
-            {
-              "tone": "neutral",
-              "aliases": [
-                "neutral"
-              ]
-            }
-          ]
-        },
         "references": [
           "Trait Engine Spec v0.1 section 2",
           "WCAG 2.1 Success Criterion 1.4.1 — Use of Color",
@@ -22658,8 +22593,8 @@
     },
     {
       "name": "Communicable",
-      "version": "1.0.0",
-      "description": "Canonical communication trait that unifies multi-channel delivery, template governance,\ndelivery policies, and threaded conversations derived from R20.1/R20.6 research. Provides\norchestration-ready schemas for channels, messages, policies, and conversations with\nPreferenceable/Authable/Classifiable integration points.",
+      "version": "1.0.1",
+      "description": "A record's messaging setup as the product keeps it, including its channels, templates, delivery policies, messages and conversations. A list row shows a message status. The detail page lists the declared channels, templates, policies and conversations. The form's template and channel selects change nothing. Your product or its messaging provider sends, retries, throttles and tracks delivery. OODS Foundry shows the statuses the record holds.",
       "category": "communication",
       "tags": [
         "notification",
@@ -22718,14 +22653,14 @@
             "in_app",
             "webhook"
           ],
-          "description": "Channels enabled for the tenant (R20.1 Part 2.1 multi-channel taxonomy)."
+          "description": "The types of channels your product offers for messages. OODS Foundry keeps the setting."
         },
         {
           "name": "supportConversations",
           "type": "boolean",
           "required": false,
           "default": true,
-          "description": "Toggle for threaded conversations in addition to standalone messages."
+          "description": "Whether your product groups messages into conversations. OODS Foundry keeps the setting."
         }
       ],
       "schema": {
@@ -22888,8 +22823,8 @@
         ],
         "maturity": "experimental",
         "accessibility": {
-          "keyboard": "ChannelGrid keeps linear tab stops and roving focus for template previews.",
-          "screenreader": "MessageEventTimeline announces delivery transitions with ARIA live updates per R20.6 guidance."
+          "keyboard": "TemplatePicker groups labelled Template and Channel selects in a fieldset.",
+          "screenreader": "CommunicationDetailPanel shows the values as text and announces the conversation count politely."
         },
         "regionsUsed": [
           "list",
@@ -25527,7 +25462,7 @@
     },
     {
       "name": "Labelled",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "description": "Canonical label, description, and placeholder copy for authored objects.\nLabelled is a foundational content trait used by Organization, Product,\nRelationship, and other core objects to provide consistent text display\nacross all view contexts.\n\nSupports configurable length constraints, required/optional description,\nand copy variants (e.g., primary, short, formal) for context-sensitive\ntext rendering.",
       "category": "content",
       "tags": [
@@ -25619,7 +25554,7 @@
           "name": "maxLabelLength",
           "type": "number",
           "required": false,
-          "description": "Maximum character length for the label field. Enforced at schema validation and echoed to UI components for truncation.",
+          "description": "Maximum label length in generated text inputs.",
           "default": 80,
           "validation": {
             "minimum": 1,
@@ -25630,7 +25565,7 @@
           "name": "maxDescriptionLength",
           "type": "number",
           "required": false,
-          "description": "Maximum character length for the description field. Controls form input limits and detail view truncation.",
+          "description": "Maximum description length in generated text controls.",
           "default": 160,
           "validation": {
             "minimum": 1,
@@ -25641,7 +25576,7 @@
           "name": "requireDescription",
           "type": "boolean",
           "required": false,
-          "description": "When true, description becomes a required field. Useful for objects\nwhere supporting text is essential (e.g., Knowledge Articles).\n",
+          "description": "When true, generated forms require a description.\n",
           "default": false
         },
         {
@@ -29369,8 +29304,8 @@
     },
     {
       "name": "Ownerable",
-      "version": "1.0.0",
-      "description": "Adds ownership metadata linking entities to their governing account or principal with transfer auditing.",
+      "version": "1.0.1",
+      "description": "Who owns a record, by id, type and role. The ownership summary shows the resolved name or says the owner is unavailable or unresolved.",
       "category": "structural",
       "tags": [
         "ownership",
@@ -29445,7 +29380,7 @@
           "name": "allowTransfer",
           "type": "boolean",
           "required": false,
-          "description": "Whether ownership may be reassigned after initial creation.",
+          "description": "Whether your product allows ownership transfer. OODS Foundry keeps the setting.",
           "default": true
         }
       ],
@@ -29532,8 +29467,9 @@
           "card"
         ],
         "examples": [
-          "Project",
-          "Workspace"
+          "Organization",
+          "Grant",
+          "Task"
         ],
         "references": [
           "Trait Engine Spec v0.1 §2"
@@ -29752,8 +29688,8 @@
     },
     {
       "name": "Preferenceable",
-      "version": "1.0.0",
-      "description": "User preference trait backed by JSONB storage, schema versioning, and registry governance. Encodes namespaces such as theme, notifications, and display with deterministic overrides.",
+      "version": "1.0.1",
+      "description": "A person's or an organization's preference document as the product keeps it, including its namespaces, version and values. A list row shows a preference badge. The detail page has a Preferences section. The form has a namespace select and the document as text and saves nothing. Your product stores preferences, versions their schema and migrates them. OODS Foundry stores no preference and checks a document against no schema.",
       "category": "core",
       "tags": [
         "preferences",
@@ -29827,7 +29763,7 @@
           "name": "schemaVersion",
           "type": "string",
           "required": true,
-          "description": "Current JSON Schema version served by the registry for validation and UI generation.",
+          "description": "The version of your product's preference schema. A record's preference_version defaults to it.",
           "default": "1.0.0",
           "validation": {
             "pattern": "^\\d+\\.\\d+\\.\\d+$"
@@ -29837,14 +29773,14 @@
           "name": "allowUnknownNamespaces",
           "type": "boolean",
           "required": false,
-          "description": "Escape hatch allowing writes outside the declared namespace allow list.",
+          "description": "Whether your product accepts writes outside the declared namespaces. OODS Foundry keeps the setting. It fetches nothing.",
           "default": false
         },
         {
           "name": "registryNamespace",
           "type": "string",
           "required": false,
-          "description": "Registry identifier used to fetch JSON Schema and uiSchema bundles.",
+          "description": "The registry namespace your product uses to find its preference schema and UI schema. OODS Foundry keeps the setting. It fetches nothing.",
           "default": "user-preferences",
           "validation": {
             "pattern": "^[a-z0-9._-]+$"
@@ -29958,8 +29894,8 @@
         ],
         "maturity": "experimental",
         "accessibility": {
-          "keyboard": "PreferenceEditor supports namespace-by-namespace keyboard traversal with aria landmarks.",
-          "screenreader": "PreferencePanel announces namespace and control labels derived from JSON Schema titles."
+          "keyboard": "PreferenceEditor has a labelled namespace select and document text area.",
+          "screenreader": "PreferencePanel has a visible section heading."
         },
         "regionsUsed": [
           "list",
@@ -29968,7 +29904,7 @@
         ],
         "examples": [
           "User",
-          "Subscription"
+          "Organization"
         ],
         "references": [
           "R21.5 Preferenceable Trait Implementation",
@@ -29983,7 +29919,7 @@
     },
     {
       "name": "Priceable",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Introduces monetization metadata with currency handling, pricing models, and billing cadence semantics.",
       "category": "financial",
       "tags": [
@@ -30204,7 +30140,7 @@
         ],
         "examples": [
           "Product",
-          "Subscription"
+          "Transaction"
         ],
         "references": [
           "Trait Engine Spec v0.1 §2"
@@ -30424,8 +30360,8 @@
     },
     {
       "name": "Remembered",
-      "version": "1.0.0",
-      "description": "What an assistant or an agent keeps about a person, as the product that holds it shows it: what it says, who made it\nand how, the grant it is kept under, and what removing it would leave. A memory is a claim, not a fact: it may be\nwhat the person said or what the assistant concluded on its own, and the page says which. Where your product does\nnot say how a memory was made, the page reads \"Not known\", never as something the person said.\n\nOne memory is what its holder can remove by itself, as your product shows it: an entry, a summary or a file. A summary\nis one memory; OODS Foundry never splits it into facts. A memory gives no authority: a habit it records never stands in\nfor a yes.\n\nThe words appear only where the memory itself is shown, never in another record's kept name or in a history line, and\na removed memory holds none: no words, no note on its source and no statement from the person. Its page then says who\nremoved it and when, and what your product reports remains. Who it is about and when it was made are the only facts\nevery memory must hold. An instant is shown in UTC, labelled so.\n\nOODS Foundry models and shows this record. The memory lives in your product's own store: OODS Foundry does not store,\nremove, share or check a memory, and does not work out what removing it leaves. Removing a memory removes the entry,\nnot what it shaped.",
+      "version": "1.0.1",
+      "description": "What an assistant or an agent keeps about a person, as the product that holds it shows it: what it says, who made it\nand how, the grant it is kept under, and what removing it would leave. A memory is a claim, not a fact: it may be\nwhat the person said or what the assistant concluded on its own, and the page says which. Where your product does\nnot say how a memory was made, the page reads \"Not known\", never as something the person said.\n\nOne memory is what its holder can remove by itself, as your product shows it: an entry, a summary or a file. A summary\nis one memory; OODS Foundry never splits it into facts. A memory gives no authority: a habit it records never stands in\nfor a yes.\n\nThe words appear only where the memory itself is shown, never in another record's kept name or in a history line, and\na removed memory holds none: no words, no note on its source and no statement from the person. Its page then says who\nremoved it and when, and what your product reports remains. The words are hidden if the record keeps a removal\ntime or its state is removed, forgotten, deleted or erased. Who it is about and when it was made are the only facts\nevery memory must hold. An instant is shown in UTC, labelled so.\n\nOODS Foundry models and shows this record. The memory lives in your product's own store: OODS Foundry does not store,\nremove, share or check a memory, and does not work out what removing it leaves. Removing a memory removes the entry,\nnot what it shaped.",
       "category": "core",
       "tags": [
         "kept-memory",
@@ -33110,8 +33046,8 @@
     },
     {
       "name": "Stateful",
-      "version": "2.5.1",
-      "description": "Normalizes lifecycle state transitions, exposes canonical status semantics, and provides\noptional transition governance for production workflows. Many objects compose Stateful\n(User, Subscription and Product among them), and it serves as the data source for the\nColorized visual trait.\n\nAt its simplest, Stateful defines an ordered list of valid states and tracks the current\nstatus. With transitionRules, a product also declares which moves between states are allowed,\nfor auditable workflows where arbitrary state jumps are not permitted.\nYour product enforces that order on its own records: it checks each change against it and writes\nallowed_transitions. OODS Foundry keeps the order as data, refuses an order that names a state the\nlifecycle lacks and holds its own shipped samples to it. A generated app keeps the order in its own\nstore: a generated StatusSelector offers the record's state and the moves the order allows from it,\nand the store refuses any other move and any move out of a final state. In generated React and Vue\nscreens, Cancel is offered, and the store accepts it, only from a state the order lets move to where\ncancelling goes. With actions, a lifecycle also names the moves a person makes, such as a grant's\nRevoke, Pause and Resume: each is offered only from the states it moves from, is written as one\nchange to the app's own records, and stops nothing. Every recorded change, with an order or without one,\ncan name who made it and why.",
+      "version": "2.5.2",
+      "description": "Normalizes lifecycle state transitions, exposes canonical status semantics, and provides\noptional transition governance for production workflows.\n\nAt its simplest, Stateful defines an ordered list of valid states and tracks the current\nstatus. With transitionRules, a product also declares which moves between states are allowed,\nfor auditable workflows where arbitrary state jumps are not permitted.\nYour product enforces that order on its own records: it checks each change against it and writes\nallowed_transitions. OODS Foundry keeps the order as data, refuses an order that names a state the\nlifecycle lacks and holds its own shipped samples to it. A generated app keeps the order in its own\nstore: a generated StatusSelector offers the record's state and the moves the order allows from it,\nand the store refuses any other move and any move out of a final state. In generated React and Vue\nscreens, Cancel is offered, and the store accepts it, only from a state the order lets move to where\ncancelling goes. With actions, a lifecycle also names the moves a person makes, such as a grant's\nRevoke, Pause and Resume: each is offered only from the states it moves from, is written as one\nchange to the app's own records, and stops nothing. Every recorded change, with an order or without one,\ncan name who made it and why.",
       "category": "lifecycle",
       "tags": [
         "lifecycle",
@@ -33180,7 +33116,7 @@
           "name": "states",
           "type": "string[]",
           "required": true,
-          "description": "Ordered list of valid lifecycle states exposed to consumers. The order is semantic —\nit represents the typical forward progression (e.g., draft → active → archived).\nAll status values must be one of these states.\n",
+          "description": "Ordered list of valid lifecycle states exposed to consumers. The order is semantic —\nit represents the typical forward progression (e.g., draft → active → archived).\nAll status values must be one of these states. A badge defaults to the tone, icon and label from OODS\nFoundry's status tables. An unrecognized state defaults to its own words and a neutral tone, with no icon.\n",
           "default": [
             "draft",
             "active",
@@ -33209,7 +33145,7 @@
           "name": "actions",
           "type": "object[]",
           "required": false,
-          "description": "Named moves a person makes on a record, each to one state of the declared order: its id, the state it\nmoves to (to), the states it is offered from (from; by default every state whose declared targets include to),\nthe verb a person reads (verb), and the event Timestampable records for it (event). It may also name the field its\noptional note is written to (reasonField), the seat whose _id, _name and _kind fields name who acted when the app\nis told (bySeat), whether it asks once first (confirm), and the records of the same object that make the same move\nwith it (alsoEnds: { via }). Each action needs transitionRules. A generated screen offers an action only from the\nstates it moves from, and a generated app writes it as one change to its own records when a person asks; it stops\nnothing. A record whose object declares an action ending it (to a final state) is ended, never deleted, so its\ndetail offers no Delete.\nExample for a grant:\n  - { id: revoke, to: revoked, verb: Revoke, event: ended, reasonField: ended_reason, bySeat: ended_by, confirm: true, alsoEnds: { via: within_id } }\n  - { id: pause, to: paused, verb: Pause, event: paused }\n  - { id: resume, from: [paused], to: active, verb: Resume, event: resumed }\n",
+          "description": "Named moves a person makes on a record, each to one state of the declared order: its id, the state it\nmoves to (to), the states it is offered from (from; by default every state whose declared targets include to),\nthe verb a person reads (verb), and the event Timestampable records for it (event). It may also name the field its\noptional note is written to (reasonField), the seat whose _id, _name and _kind fields name who acted when the app\nis told (bySeat), whether it asks once first (confirm), and the records of the same object that make the same move\nwith it (alsoEnds: { via }). Each action needs transitionRules. A generated screen offers an action only from the\nstates it moves from, and a generated app writes it as one change to its own records when a person asks; it stops\nnothing. A record whose object declares an action ending it (to a final state) is ended, never deleted, so its\ndetail offers no Delete. A generated standalone detail also offers no Delete while the record is in a final state.\nExample for a grant:\n  - { id: revoke, to: revoked, verb: Revoke, event: ended, reasonField: ended_reason, bySeat: ended_by, confirm: true, alsoEnds: { via: within_id } }\n  - { id: pause, to: paused, verb: Pause, event: paused }\n  - { id: resume, from: [paused], to: active, verb: Resume, event: resumed }\n",
           "default": null
         },
         {
@@ -33287,20 +33223,9 @@
           "Engineering team"
         ],
         "maturity": "stable",
-        "composedBy": {
-          "count": 18,
-          "notable": [
-            "User",
-            "Subscription",
-            "Product",
-            "Order",
-            "Organization",
-            "Article"
-          ]
-        },
         "accessibility": {
           "keyboard": "StatusSelector is a labelled native select: arrow keys move through the states it offers, the\ncurrent state and the moves the declared order allows (every state where none is declared). It\ndisables none.\n",
-          "screenreader": "StatusBadge announces the current state (\"Status: Active\"). StateTransitionEvent entries\nannounce from-state, to-state, actor, and reason.\n"
+          "screenreader": "StatusBadge exposes the state as visible text (\"Active\"). StateTransitionEvent entries\nannounce from-state, to-state, actor, and reason.\n"
         },
         "regionsUsed": [
           "list",
@@ -33310,10 +33235,9 @@
         ],
         "examples": [
           "Subscription",
-          "Project Workflow",
-          "Order",
           "User",
-          "Invoice"
+          "Task",
+          "Grant"
         ],
         "governanceExamples": [
           {
@@ -33400,8 +33324,8 @@
     },
     {
       "name": "Statusable",
-      "version": "1.0.2",
-      "description": "Semantic status presentation layer that maps business statuses to visual tones,\ndesign tokens, and badge/banner rendering. Statusable owns the status registry\npattern: a domain-scoped lookup table that translates raw status strings into\nconsistent visual output (tone, label, icon, token sets).\n\nDISTINCT from Stateful — Stateful governs state machine transitions and guards;\nStatusable governs how status LOOKS. Statusable is the bridge between data-layer\nstate and the component layer (Badge, Banner, StatusBadge).\n\nCore concepts:\n- Status Registry: Map<domain, Map<status, StatusPresentation>>\n- Tone System: Six semantic tones (neutral, info, accent, success, warning, critical)\n- Token Resolution: --cmp-status-{tone}-{surface|border|text} CSS variables\n- Domain Scoping: Each domain (subscription, invoice, ticket, etc.) has its own status map\n- Emphasis Variants: badge.subtle / badge.solid, banner.subtle / banner.solid",
+      "version": "1.0.3",
+      "description": "Describes the status table a badge reads, with each domain's statuses, tones, labels and token sets. The working table ships in the component contracts. It includes a subscription map, an invoice map and a shared lifecycle table keyed by state name. A status badge defaults to the table's tone, label and icon. An unrecognized state defaults to neutral, with no icon. A caller can supply a tone or label.",
       "category": "visual",
       "tags": [
         "status",
@@ -33487,7 +33411,7 @@
           "name": "domains",
           "type": "string[]",
           "required": true,
-          "description": "Domain identifiers whose statuses this object participates in.\nEach domain resolves to a scoped status map in the registry\n(e.g., \"subscription\", \"invoice\", \"ticket\", \"user\").\n",
+          "description": "The domains named in the status table. The shared component table has two domains, subscription and invoice.",
           "default": [
             "subscription"
           ]
@@ -33496,14 +33420,14 @@
           "name": "toneAliases",
           "type": "Record<string, StatusTone>",
           "required": false,
-          "description": "Custom alias map for inferring tones from token path segments.\nMerged with built-in aliases (info, positive→success, danger→critical, etc.).\nKeys are token path segments; values are canonical StatusTone values.\n",
+          "description": "The tone aliases your product uses for status values. OODS Foundry keeps the setting.",
           "default": {}
         },
         {
           "name": "defaultTone",
           "type": "StatusTone",
           "required": false,
-          "description": "Fallback tone applied when a status is not found in the registry\nor when tone inference from token paths yields no match.\n",
+          "description": "The tone your product chooses for an unknown status. OODS Foundry keeps the setting. The shared component table uses neutral.",
           "default": "neutral",
           "validation": {
             "enum": [
@@ -33665,12 +33589,6 @@
           "form",
           "timeline"
         ],
-        "examples": [
-          "Subscription",
-          "Invoice",
-          "Ticket",
-          "User"
-        ],
         "references": [
           "objects/provenance.v1.json#/references/ref-ca663a7c5731 — StatusPresentation, StatusTone, tone inference, domain maps",
           "objects/provenance.v1.json#/references/ref-24923e661958 — 7 sub-stories across 5 domains",
@@ -33684,8 +33602,8 @@
     },
     {
       "name": "Supersedable",
-      "version": "1.0.0",
-      "description": "Records that one record replaces another of the same kind, and which of them still stands.\n\nSupersession is a self-referencing lineage, not a workflow: a record does not move through\nsupersession, it is replaced by a later record, and the pair stays readable afterwards. That is\nwhy it is its own trait rather than a Stateful state set — Stateful governs transitions between\nstates of one record, while Supersedable relates two records and keeps both.\n\nTwo stores already hold that shape and they record it from opposite ends. A decision store writes\nthe forward pointer (`superseded_by`, the replacement's id) beside a status of\nactive | superseded | archived | stale. OODS Foundry's own composition acceptances write the\nbackward pointer (`supersedes`, the acceptance this one replaced, with the time it was accepted)\nand leave the standing acceptance implicit. The trait therefore declares both pointers and a\n`recordedDirection` parameter naming which one the source of truth actually writes; the other is\nderived where the store can derive it and left absent where it cannot. An absent pointer means\nunknown, never \"nothing was superseded\".\n\nThe field is `supersession_status`, not `status`, so an object can carry its own lifecycle\nthrough Stateful and its supersession through this trait without the two colliding.",
+      "version": "1.0.1",
+      "description": "Records that one record replaces another of the same kind, and which of them still stands.\n\nSupersession is a self-referencing lineage, not a workflow: a record does not move through\nsupersession, it is replaced by a later record, and the pair stays readable afterwards. That is\nwhy it is its own trait rather than a Stateful state set — Stateful governs transitions between\nstates of one record, while Supersedable relates two records and keeps both.\n\nTwo stores already hold that shape and they record it from opposite ends. A decision store writes\nthe forward pointer (`superseded_by`, the replacement's id) beside a status of\nactive | superseded | archived | stale. OODS Foundry's own composition acceptances write the\nbackward pointer (`supersedes`, the acceptance this one replaced, with the time it was accepted)\nand leave the standing acceptance implicit. The trait therefore declares both pointers and a\n`recordedDirection` parameter naming which one the source of truth actually writes; the other is\nderived where the store can derive it and left absent where it cannot. An absent pointer reads Not recorded.\n\nThe field is `supersession_status`, not `status`, so an object can carry its own lifecycle\nthrough Stateful and its supersession through this trait without the two colliding.",
       "category": "lifecycle",
       "tags": [
         "lifecycle",
@@ -33788,7 +33706,7 @@
           "name": "recordedDirection",
           "type": "string",
           "required": true,
-          "description": "Which pointer the source of truth writes: `forward` stores `superseded_by` on the record that\nwas replaced (a decision store), `backward` stores `supersedes` on the record that replaced it (OODS Foundry's\ncomposition acceptances), `both` stores each. The pointer that is not recorded is derived only\nwhen the store can derive it, and is otherwise absent — the screen says unknown rather than\nclaiming the record supersedes nothing.\n",
+          "description": "Which pointer the source of truth writes. forward stores superseded_by on the record that was replaced. backward stores supersedes on the record that replaced it. both stores each. The store may derive the other. An absent pointer reads Not recorded.",
           "default": "forward",
           "validation": {
             "enum": [
@@ -33802,7 +33720,7 @@
           "name": "supersededLabel",
           "type": "string",
           "required": false,
-          "description": "Visible wording for a record that has been replaced, so the screen never relies on colour alone.",
+          "description": "The wording your product uses for a record that has been replaced. OODS Foundry keeps the setting. The badge shows the state's name.",
           "default": "Superseded"
         }
       ],
@@ -38133,7 +38051,7 @@
     },
     {
       "name": "Subscription",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "domain": "core.billing",
       "description": "Canonical subscription record composing lifecycle, billing, and cancellation semantics.",
       "tags": [
@@ -38156,7 +38074,41 @@
               "unpaid",
               "terminated"
             ],
-            "initialState": "future"
+            "initialState": "future",
+            "transitionRules": {
+              "future": [
+                "trialing",
+                "active",
+                "terminated"
+              ],
+              "trialing": [
+                "active",
+                "terminated"
+              ],
+              "active": [
+                "paused",
+                "pending_cancellation",
+                "past_due",
+                "terminated"
+              ],
+              "paused": [
+                "active",
+                "terminated"
+              ],
+              "pending_cancellation": [
+                "active",
+                "terminated"
+              ],
+              "past_due": [
+                "active",
+                "unpaid",
+                "terminated"
+              ],
+              "unpaid": [
+                "terminated"
+              ],
+              "terminated": []
+            }
           }
         },
         {
@@ -38350,6 +38302,11 @@
         "steward": "Design team",
         "maturity": "beta",
         "changelog": [
+          {
+            "version": "2.2.0",
+            "date": "2026-11-28",
+            "description": "Declares the billing lifecycle order. Cancel moves an active subscription to pending cancellation."
+          },
           {
             "version": "2.1.0",
             "date": "2026-11-22",
@@ -38619,7 +38576,7 @@
     },
     {
       "name": "Transaction",
-      "version": "1.4.1",
+      "version": "1.5.0",
       "domain": "core.commerce",
       "description": "Canonical transaction record tracking monetary movement, lifecycle, and audit metadata.",
       "tags": [
@@ -38640,7 +38597,26 @@
               "refunded",
               "cancelled"
             ],
-            "initialState": "pending"
+            "initialState": "pending",
+            "transitionRules": {
+              "pending": [
+                "authorized",
+                "failed",
+                "cancelled"
+              ],
+              "authorized": [
+                "settled",
+                "failed"
+              ],
+              "settled": [
+                "refunded"
+              ],
+              "failed": [
+                "pending"
+              ],
+              "refunded": [],
+              "cancelled": []
+            }
           }
         },
         {
@@ -38876,6 +38852,11 @@
           }
         ],
         "changelog": [
+          {
+            "version": "1.5.0",
+            "date": "2026-11-28",
+            "description": "Declares the payment lifecycle order. Only a pending payment can be cancelled. Refunded and cancelled are final."
+          },
           {
             "version": "1.4.1",
             "date": "2026-11-22",

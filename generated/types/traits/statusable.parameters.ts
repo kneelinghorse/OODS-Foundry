@@ -5,19 +5,19 @@
  */
 export interface StatusableTraitParameters {
   /**
-   * Domain identifiers whose statuses this object participates in.
+   * The domains named in the status table. The shared component table has two domains, subscription and invoice.
    *
    * @minItems 1
    */
   domains: [string, ...string[]];
   /**
-   * Custom alias map for inferring tones from token path segments.
+   * The tone aliases your product uses for status values. OODS Foundry keeps the setting.
    */
   toneAliases?: {
     [k: string]: 'neutral' | 'info' | 'accent' | 'success' | 'warning' | 'critical';
   } | null;
   /**
-   * Fallback tone when a status cannot be resolved in the registry.
+   * The tone your product chooses for an unknown status. OODS Foundry keeps the setting. The shared component table uses neutral.
    */
   defaultTone?: 'neutral' | 'info' | 'accent' | 'success' | 'warning' | 'critical';
 }

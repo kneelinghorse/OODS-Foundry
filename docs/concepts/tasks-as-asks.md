@@ -34,7 +34,7 @@ A to-do is a task whose asker, doer and the one who answers for it are one perso
 | Seat | Who can sit in it |
 |---|---|
 | **Asked by** | A person, an agent handing work on, or an agent that started the work itself. |
-| **For** | The person or organization the work is done for. Never an agent. It stays the same down a chain of helpers. |
+| **For** | Your product's rule names the person or organization the work is for, never an agent, and keeps that party the same down a chain of helpers. OODS Foundry's samples follow the rule. Your product checks your team's tasks. |
 | **Doing it** | One actor, a person or an agent, written once. |
 | **Answers for it** | A person or a team. Never an agent. |
 
@@ -121,7 +121,7 @@ None of these undoes a change already made.
 
 ## Where limits live
 
-What the doer may touch is on its grant and its own rules (see [Agents as actors](agents-as-actors.md)). A task narrows that by naming one thing; it never widens it. A deadline belongs on the task, as its due date. A budget on a grant is the money the grant may move, a limit per use and per period; the cost of the work itself is not modelled anywhere yet.
+What the doer may touch is on its grant and its own rules (see [Agents as actors](agents-as-actors.md)). A task names one thing to do and holds no authority field. Your product compares what the doer did with what was asked. A deadline belongs on the task, as its due date. A budget on a grant is the money the grant may move, a limit per use and per period; the cost of the work itself is not modelled anywhere yet.
 
 ## Bringing your own records of work
 
@@ -131,7 +131,7 @@ What the doer may touch is on its grant and its own rules (see [Agents as actors
 
 It models and renders. It does not run, retry, pause or expire work, and its Cancel action records that a person asked to stop: it stops nothing. A generated app keeps the declared order in its own store, and your product enforces it on its records. Beyond that:
 
-- Cancel follows the declared order in generated React and Vue screens only. Cancel is not a declared action, so an HTML screen offers it whatever the state, where it offers a grant's Revoke only from the states Revoke moves from.
+- Generated React, Vue and HTML screens offer Cancel only where the declared order allows it. Standalone details leave Delete off a final record.
 - A task's form also offers fields a person would not edit there: the owner's id, type, name and role. It does not offer the task's own id, when it was created or last changed, or its last event.
 - A payment or article lists the tasks that name it. A task lists the tasks made from it. A person's page lists the tasks waiting for their answer, and an agent's page the tasks, approvals, payments and grants whose lines name it as the one who acted; there is no signed-in person, so no page says "waiting for you".
 - The try count, what a task waits on, the first ask's name and who answers are kept by your product and checked by nothing.

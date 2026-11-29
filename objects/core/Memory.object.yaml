@@ -13,8 +13,8 @@ object:
 # removing it would leave. A memory is a claim, not a fact: it may be what the person said or what the assistant
 # concluded on its own, and the page says which, or that it is not known. One memory is what its holder can remove by
 # itself, as your product shows it: an entry, a summary or a file. A memory gives no authority: a habit it records never
-# stands in for a yes. An agent keeps a memory for a party only under a grant whose lines name keeping notes, and taking
-# the grant back ends the yes, not the memory.
+# stands in for a yes. Your product checks whether a grant allows the agent to keep a memory for a party. The samples
+# follow that rule. Taking back the grant ends the permission to keep notes. The page still shows the recorded memory.
 #
 # Its facts are the Remembered trait's. Its lines are its history: each names who acted and when, never the words, old
 # or new. A correction, the person's own statement and a rewrite by a model that no one asked for are lines that keep
@@ -122,8 +122,7 @@ metadata:
       description: Initial Memory object, the seventeenth public reference object; a memory is a claim, not a fact.
 
 # Eight memories, about Ruth Adeyemi and Mei Chen of Tidewater Co-op, kept by the Billing Agent under the Tidewater grant,
-# and about Tomas Lindqvist, kept by the Inventory Agent for him under no grant, since an agent acting for its own sponsor
-# acts under none. Between them they rest in every state, are made in every way and one way not known, and show a
+# and about Tomas Lindqvist, kept by the Inventory Agent for its own sponsor under no grant. Between them they rest in every state, are made in every way and one way not known, and show a
 # summary and a file, a correction, a replaced pair, a removal with what remains, a person's own statement, an expiry
 # and a rewrite no one asked for. No line carries a memory's words, and a name is never its words. Times are UTC.
 samples:

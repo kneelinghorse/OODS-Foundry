@@ -19,6 +19,9 @@
  * OODS Foundry models and renders these: a generated app changes its own records when a person asks, and stops nothing
  * outside them.
  */
+import { boundField, statusFieldOf } from '../objects/field-bindings.js';
+import type { FieldSchemaEntry } from '../schemas/generated.js';
+import { javascriptSingleQuotedString } from './emission-safety.js';
 import { loadObject } from '../objects/object-loader.js';
 import { declaredActions, declaredOrder, declaredStates, endsRecord, stateActionHandler, type StateAction } from '../objects/state-actions.js';
 import { enumOptionLabel } from '../compose/internal-fields.js';
@@ -33,6 +36,8 @@ export interface WorkflowStateActions {
   /** The object as a person reads it ("grant"). */
   noun: string;
   mandate: boolean;
+  statusField: string;
+  partyFields: string[];
   /** Each action's result, with `{name}` for the record's name. */
   results: Record<string, string>;
   /** A rule shown beside an action that is offered (Resume's), with `{party}` for the party's name. */
@@ -44,7 +49,7 @@ const NOT_RECALLED = 'Revoking changes this app\'s records and nothing else. Cre
 const NOT_ENDED = 'Asked for and not yet answered, so it does not end with this one. Answer it on its own page.';
 
 /** The object's declared actions and their words, or undefined when it declares none. */
-export function workflowStateActions(objectName: string, traits: readonly string[]): WorkflowStateActions | undefined {
+export function workflowStateActions(objectName: string, traits: readonly string[], fields: Record<string, FieldSchemaEntry>): WorkflowStateActions | undefined {
   let definition: ReturnType<typeof loadObject>;
   try { definition = loadObject(objectName); } catch { return undefined; }
   const order = declaredOrder(definition);
@@ -58,6 +63,10 @@ export function workflowStateActions(objectName: string, traits: readonly string
   const lifter = (action: StateAction) => actions.find(other => mutual(action, other) && rank(other.to) < rank(action.to));
   const lifts = (action: StateAction) => actions.some(other => mutual(action, other) && rank(action.to) < rank(other.to));
   const mandate = traits.some(trait => trait.split('/').pop() === 'Mandate');
+  const partyFields = ['granted_for_name', 'granted_for_id'].flatMap(field => {
+    const name = boundField(definition, 'Mandate', field, fields);
+    return name ? [name] : [];
+  });
   const noun = objectName.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase();
   const results = Object.fromEntries(actions.map(action => {
     const undo = !endsRecord(action, order) ? lifter(action) : undefined;
@@ -69,7 +78,7 @@ export function workflowStateActions(objectName: string, traits: readonly string
     `Only someone who may give ${noun}s for {party} should ${action.verb.toLowerCase()} this ${noun}; this app does not check.`])) : {};
   const confirm = actions.find(action => action.confirm);
   const alternative = confirm ? actions.find(action => !action.confirm && !endsRecord(action, order) && lifter(action) !== undefined) : undefined;
-  return { actions, ...(confirm ? { confirm } : {}), confirmEnds: confirm ? endsRecord(confirm, order) : false, ...(alternative ? { alternative } : {}), noun, mandate, results, rules };
+  return { actions, ...(confirm ? { confirm } : {}), confirmEnds: confirm ? endsRecord(confirm, order) : false, ...(alternative ? { alternative } : {}), noun, mandate, statusField: statusFieldOf(fields), partyFields, results, rules };
 }
 
 /** The handlers the app's screens call: one that asks first opens its confirmation, the others are written at once. */
@@ -101,13 +110,16 @@ export const confirmation = ${JSON.stringify({
 
 /** createWorkflow: opening a confirmation, writing an action with its result, and what the open confirmation lists. */
 export function workflowActionFunctions(declared: WorkflowStateActions): string {
+  const { statusField } = declared;
+  const statusAccess = statusField === 'status' ? '.status' : `[${JSON.stringify(statusField)}]`;
+  const draftField = statusField === 'status' ? 'status' : `[${JSON.stringify(statusField)}]: status`;
   return `
   // s249-m03 (Interface 6): an action that asks first opens its confirmation, from its button or from a saved move on the
   // form; any other is written at once. The result is a status message that stays until the person moves on.
   function openAction(id: string, via: 'button' | 'form') { publish({ actionOpen: id, actionVia: via, notice: via === 'form' ? 'Unsaved changes' : '' }); }
-  function returnToForm(status: DomainRecord['status']) {
+  function returnToForm(status: DomainRecord[${javascriptSingleQuotedString(statusField)}]) {
     const saved = store.get(state.id);
-    const draft = { ...state.draft, status };
+    const draft = { ...state.draft, ${draftField} };
     ${declared.confirm?.reasonField ? `const reason = ${JSON.stringify(declared.confirm.reasonField)} as keyof DomainRecord;
     if (Object.hasOwn(saved, reason)) Object.assign(draft, { [reason]: saved[reason] });
     else delete draft[reason];` : ''}
@@ -115,7 +127,7 @@ export function workflowActionFunctions(declared: WorkflowStateActions): string 
     publish({ actionOpen: '', error: '', draft, notice: changed ? 'Unsaved changes' : '', revision: state.revision + 1 });
   }${declared.alternative ? `
   function canOfferAlternative() {
-    return Boolean(state.actionOpen && confirmation.alternative.from.includes(String(store.get(state.id).status)));
+    return Boolean(state.actionOpen && confirmation.alternative.from.includes(String(store.get(state.id)${statusAccess})));
   }
   function chooseAlternative() {
     if (!canOfferAlternative()) return;
@@ -131,6 +143,10 @@ export function workflowActionFunctions(declared: WorkflowStateActions): string 
 
 /** createWorkflow's returned API: the confirmation's facts, confirming it and keeping the record. */
 export function workflowActionApi(declared: WorkflowStateActions): string {
+  const statusAccess = declared.statusField === 'status' ? '.status' : `[${JSON.stringify(declared.statusField)}]`;
+  const party = declared.mandate
+    ? [...declared.partyFields.map(field => `(String(record[${JSON.stringify(field)}] ?? '').trim() || undefined)`), "'the one this grant is for'"].join(' ?? ')
+    : "record.granted_for_name ?? record.granted_for_id ?? ''";
   return `
     /** What the open confirmation lists, worked out from the records here; undefined when none is open. */
     actionPreview() { return state.actionOpen ? store.preview(state.id, state.actionOpen) : undefined; },
@@ -139,11 +155,11 @@ export function workflowActionApi(declared: WorkflowStateActions): string {
     /** Keeps the record as it is, closing the confirmation (its Keep button, or Escape). */
     dismissAction() {
       if (!state.actionOpen) return;
-      if (state.actionVia === 'form') returnToForm(store.get(state.id).status);
+      if (state.actionVia === 'form') returnToForm(store.get(state.id)${statusAccess});
       else publish({ actionOpen: '', error: '' });
     },${declared.alternative ? '\n    canOfferAlternative, chooseAlternative,' : ''}
     /** The rule an offered action shows (Resume's), for the shown record, if any. */
-    actionRule() { const record = state.draft as Record<string, unknown>; const action = stateActions.find((entry) => actionRules[entry.id] && entry.from.includes(String(record.status))); return action ? actionRules[action.id]!.replace('{party}', String(record.granted_for_name ?? record.granted_for_id ?? '')) : ''; },`;
+    actionRule() { const record = state.draft as Record<string, unknown>; const action = stateActions.find((entry) => actionRules[entry.id] && entry.from.includes(String(record${statusAccess}))); return action ? actionRules[action.id]!.replace('{party}', String(${party})) : ''; },`;
 }
 
 const CONFIRM_PARTS = (framework: 'react' | 'vue') => {

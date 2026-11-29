@@ -58,7 +58,7 @@ const whereIs = (fact: Placed, answer: Placed): string => fact.screen !== answer
  * does not keep at all is a warning (OODS-V222, naming it) while the screen composes, so an accepted import never ends
  * with an object whose form cannot be composed. The rule reads the composed screen's structure, never its pixels or a
  * record's values: it cannot see the fold, a scrolled panel or styling that hides a fact, or whether the words are true
- * or enough, and it asks for the same five facts at every level. Only design_compose runs it.
+ * or enough, and it asks for the same five facts at every level. Code generation also applies the refusal for a named, registered object.
  */
 export function enforceApprovalFacts(schema: UiSchema, composed: ComposedObject | undefined): Array<{ code: string; message: string }> {
   const decision = composed?.traits.find(trait => trait.definition.trait.name === 'Decision');

@@ -1,0 +1,16 @@
+enum Stage {
+ draft
+ live
+ retired
+}
+model Gadget {
+ id Int @id @default(autoincrement())
+ title String?
+ sku String? @db.VarChar(32)
+ stage Stage?
+ price Decimal? @db.Decimal(10, 2)
+ stock Int?
+ launchedAt DateTime?
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+}

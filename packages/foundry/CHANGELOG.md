@@ -2,6 +2,27 @@
 
 What changed in each version of OODS Foundry, in the terms you use it in.
 
+## 0.22.0
+
+- Generated record rules follow the field names a team binds. This covers status, cancellation, billing terms, and the parties named in a grant. A memory's words are hidden when its record has a removal time or is in a named removal state. Unknown badges use the state's own label.
+- Subscription 2.2.0 and Transaction 1.5.0 declare their status orders. Status selects offer only the current state and its allowed moves. Cancel is offered and accepted from Active for subscriptions and Pending for transactions.
+- The lifecycle status table 1.0.1 uses a dot for Finished. Stateful 2.5.2 describes the badge fallback and the final-state Delete gate. Remembered 1.0.1 describes when words are hidden.
+- Generated stores refuse changes to read-only fields and no longer export `save`. In standalone details, final records offer no Delete. History lines can name who acted for whom and under which grant when given that information.
+- When a screen description names a registered object through its workflow or through a screen id and label of the kind compose writes, such as `screen-form-1` labelled “Approval form,” `code_generate` now refuses an approval answer missing the facts its record keeps beside it (OODS-V221), a breach of the result-state rule (OODS-V211), or a control on a fact its form only shows (OODS-V223). It hides a removed memory's words wherever the screen binds them. Other screen descriptions get the existing structural and field checks.
+
+- Accepting Remembered returns a successful reply including its supported card context. Imported nullable display fields compile under strict TypeScript, and a team’s `Users` list uses its own sample records.
+- Re-import reports what an overwrite would replace, gives the options that retain compatible accepted traits, lists and currencies, and preserves the prior YAML for a team overwrite.
+- Generated forms carry supported lengths, patterns and numeric limits into native text fields and number inputs. Labelled 2.0.1 describes these form checks.
+
+- The public guides now date the component theme measurements, distinguish documented clients from recorded runs, and describe what the local listeners expose.
+- Addressable 1.0.1, Authable 1.1.1, Classifiable 1.0.1, Communicable 1.0.1, Preferenceable 1.0.1, Billable 2.1.1, Archivable 2.0.1 and Auditable 1.4.1 describe what the screens show and which operations the product owns.
+- Colorized 2.0.4 and Statusable 1.0.3 describe the shared status table and the AA contrast grades. Supersedable 1.0.1 describes missing pointers and Ownerable 1.0.1 describes unresolved owners. Actor 1.0.3 and Cancellable 1.0.1 name who checks actor IDs and what governs cancellation. Stateful 2.5.2 and Priceable 1.0.1 update their example objects.
+
+- The launcher uses a private system temp folder if the OODS Foundry home cannot hold the runtime. When unpacking fails, it keeps the connection open, answers the recorded setup requests and explains the cause and fix on each tool call. Saved work remains under the OODS Foundry home.
+- Chart accuracy checks count applicable rules. With none evaluated, the accuracy pillar is unchecked and the notes explain which inputs were absent. Cartesian conformance keeps its existing fold.
+- StatusBadge 1.2.0 exposes the visible state text and omits the default aria-label. Caller-supplied labels still pass through.
+- The release check runs axe on all 276 React and Vue apps generated from shipped objects for WCAG 2.0, 2.1 and 2.2 A and AA violations. It checks light, dark and high contrast at two widths, with additional checks on list states, detail tabs and workflow states. The HTML checks also include WCAG 2.2.
+
 ## 0.21.0
 
 A memory is a claim, not a fact. A product can now show what an assistant or an agent keeps about a person, as the product that holds it reports it: whether the person said it or the assistant concluded it, who keeps it and under which grant, and what removing it leaves. OODS Foundry shows these records; your product's store writes them. The importer also reads foreign keys as teams write them by hand, and proposes the new trait from a team's own memory store. See [Memories as claims](https://github.com/kneelinghorse/OODS-Foundry/blob/v0.21.0/docs/concepts/memories-as-claims.md).

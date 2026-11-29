@@ -86,12 +86,13 @@ describe('Sprint 185 component breadth contracts', () => {
       .filter(({ version }) => version === COMPONENT_CONTRACT_VERSION_1_1)
       .map(({ id }) => id)
       .sort();
-    expect(amended).toEqual([...NUCLEUS_COMPONENT_IDS].sort());
+    expect(amended).toEqual(NUCLEUS_COMPONENT_IDS.filter((id) => id !== 'StatusBadge').sort());
+    expect(componentContracts.StatusBadge.version).toBe('1.2.0');
     const original = Object.values(componentContracts)
       .filter(({ version }) => version === '1.0.0')
       .map(({ id }) => id)
       .sort();
-    expect(original).toEqual([...NUCLEUS_COMPONENT_IDS].filter((id) => !amended.includes(id)).sort());
+    expect(original).toEqual([...NUCLEUS_COMPONENT_IDS].filter((id) => !amended.includes(id) && id !== 'StatusBadge').sort());
     expect(componentContracts.Card.compatibility).toContain('CardHeader');
     expect(componentContracts.Card.version).toBe(COMPONENT_CONTRACT_VERSION);
     expect(componentContracts.Card.props).toEqual(['elevated', 'as']);

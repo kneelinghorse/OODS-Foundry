@@ -19,19 +19,19 @@ export interface BillableTraitParameters {
    */
   minorUnits?: number;
   /**
-   * Whether billing charges at period start (prepaid) or end (postpaid).
+   * Whether your billing system charges at the start of the period (prepaid) or at the end (postpaid). OODS Foundry keeps the setting. A generated workflow store defaults the next payment to due now and pending when it restarts an active term.
    */
   paymentTiming?: 'prepaid' | 'postpaid';
   /**
-   * Whether mid-cycle plan changes generate prorated charges or credits.
+   * Whether your billing system prorates mid-cycle plan changes and writes proration_amount. OODS Foundry keeps the setting. It computes no proration.
    */
   supportProration?: boolean;
   /**
-   * Default policy for billing mid-cycle changes (mirrors Stripe proration_behavior): create_prorations (default), always_invoice, or none. Drives charge timing; only meaningful when supportProration is true.
+   * How your billing system bills a mid-cycle change, using Stripe's proration_behavior values when supportProration is true. create_prorations creates prorated line items for the next invoice. always_invoice creates them and invoices immediately. none applies the change without a prorated line item or immediate adjustment. OODS Foundry keeps the setting.
    */
   prorationBehavior?: 'create_prorations' | 'always_invoice' | 'none';
   /**
-   * Day of the month for renewal anchoring. 0 means no anchoring.
+   * The day of the month your product uses to anchor renewals. A value of 0 starts the period at subscription creation. Show what happens before applying an interval change. If it resets the billing anchor, the new period starts immediately, which can shift renewals and trigger proration. OODS Foundry keeps the setting.
    */
   cycleAnchorDay?: number;
 }

@@ -1,6 +1,6 @@
 trait:
   name: Labelled
-  version: 2.0.0
+  version: 2.0.1
   description: |
     Canonical label, description, and placeholder copy for authored objects.
     Labelled is a foundational content trait used by Organization, Product,
@@ -22,7 +22,7 @@ parameters:
   - name: maxLabelLength
     type: number
     required: false
-    description: Maximum character length for the label field. Enforced at schema validation and echoed to UI components for truncation.
+    description: Maximum label length in generated text inputs.
     default: 80
     validation:
       minimum: 1
@@ -30,7 +30,7 @@ parameters:
   - name: maxDescriptionLength
     type: number
     required: false
-    description: Maximum character length for the description field. Controls form input limits and detail view truncation.
+    description: Maximum description length in generated text controls.
     default: 160
     validation:
       minimum: 1
@@ -39,8 +39,7 @@ parameters:
     type: boolean
     required: false
     description: |
-      When true, description becomes a required field. Useful for objects
-      where supporting text is essential (e.g., Knowledge Articles).
+      When true, generated forms require a description.
     default: false
   - name: copyVariants
     type: string[]

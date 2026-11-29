@@ -46,6 +46,9 @@ const INPUT_HTML_ATTRS = new Set([
   'min',
   'max',
   'step',
+  'maxlength',
+  'minlength',
+  'pattern',
   'autocomplete',
   'title',
 ]);
@@ -142,7 +145,9 @@ function buildAttributes(node: UiElement, options: BuildAttrOptions): string {
 
   for (const [rawKey, rawValue] of Object.entries(props)) {
     if (rawValue === undefined || rawValue === null) continue;
-    const normalizedKey = rawKey === 'className' ? 'class' : rawKey;
+    const normalizedKey = rawKey === 'className' ? 'class'
+      : rawKey === 'maxLength' || rawKey === 'minLength' ? rawKey.toLowerCase()
+      : rawKey;
     // buildAttributes already emitted the public id (or the stable node id).
     if (rawKey === 'id') continue;
     if (consumedProps.has(rawKey) || consumedProps.has(normalizedKey)) continue;
@@ -913,7 +918,7 @@ function renderStatusBadge(node: UiElement, childrenHtml = ''): string {
   const attrs = buildAttributes(node, {
     allowedHtmlAttrs: GENERIC_HTML_ATTRS,
     consumedProps: new Set(['label', 'text', 'content', 'status', 'state', 'value', 'domain', 'tone', 'emphasis', 'variant', 'intent', 'color', 'showIcon', 'field', 'statusField', 'domainField', 'readOnly', 'compact']),
-    htmlOverrides: { class: 'oods-badge oods-status-badge', title: presentation.description, 'aria-label': `Status: ${label}` },
+    htmlOverrides: { class: 'oods-badge oods-status-badge', title: presentation.description },
     dataOverrides: {
       'data-badge-status': status,
       'data-badge-variant': firstSerialized(props, ['variant', 'tone', 'intent']) ?? 'status',

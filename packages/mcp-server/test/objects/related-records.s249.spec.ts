@@ -281,9 +281,9 @@ describe('the resolver returns, for every sample of the four objects, the rows t
   it('reads each row against its source\'s declared order: final, not final, or not known where the source declares none', () => {
     const rows = list('Grant', 'Tidewater invoices and payments', 'recorded').rows;
     expect(Object.fromEntries(rows.map(row => [row.title, row.finality]))).toEqual({
-      'Get INV-2026-0155 paid': 'not_final', 'Approve the resend of PAY-2026-0429': 'final', 'PAY-2026-0429': 'not_known', 'Resend returned transfers': 'not_final',
+      'Get INV-2026-0155 paid': 'not_final', 'Approve the resend of PAY-2026-0429': 'final', 'PAY-2026-0429': 'not_final', 'Resend returned transfers': 'not_final',
     });
-    // Under way leaves out only what is final; the payment, whose object declares no order, is not known, so it stays.
+    // Under way leaves out only what is final; the pending payment is not final, so it stays.
     expect(list('Grant', 'Tidewater invoices and payments', 'under-way').rows.map(row => row.title)).toEqual(['Get INV-2026-0155 paid', 'PAY-2026-0429', 'Resend returned transfers']);
     expect(list('Grant', 'Kestrel overdue invoices', 'under-way').rows).toEqual([]);
   });

@@ -18,6 +18,12 @@
 // already, and relays both ways. With MCP_EXTRA_TOOLS set, or in a package without that file, the first start waits
 // for the unpack before it answers.
 //
+// s256: a start that cannot unpack stays up. The runtime is a copy of this package's archive, so when the home folder
+// cannot hold it (it cannot be written, or it runs out of space) it is unpacked into this user's own folder in the OS
+// temp folder instead; what you make stays in the home folder. When no folder can hold it, or tar cannot run, the start
+// goes on answering initialize, ping and the lists from the recorded answers, and answers every other request, each tool
+// call among them, with why the runtime could not be unpacked and how to fix that, until the client stops it.
+//
 // What you make (compositions, saved schemas, file-mode output) is kept in ~/.oods-foundry too, so it survives
 // upgrades. Set MCP_SCHEMA_STORE_ROOT to keep it somewhere else. Your own objects and traits are read from
 // ~/.oods-foundry/objects and ~/.oods-foundry/traits after the shipped ones; set OODS_OBJECTS_DIR and
@@ -41,6 +47,10 @@ const fail = (message) => {
   say(message);
   process.exit(1);
 };
+// How an unpack that could not finish exits: NO_ROOM when its folder cannot hold the runtime, so a start tries the next
+// folder; NO_TAR when tar cannot run, which no other folder changes.
+const NO_ROOM = 2;
+const NO_TAR = 3;
 
 const pkg = JSON.parse(fs.readFileSync(path.join(PACKAGE_DIR, 'package.json'), 'utf8'));
 // The package's Node floor, checked before anything is unpacked. The adapter checks the same floor again
@@ -57,14 +67,35 @@ const manifestFile = fs.existsSync(runtimeFolder) ? fs.readdirSync(runtimeFolder
 if (!manifestFile) fail(`this copy of ${pkg.name} carries no runtime; reinstall it with npx -y ${pkg.name}@${pkg.version}.`);
 const { archive } = JSON.parse(fs.readFileSync(path.join(PACKAGE_DIR, 'runtime', manifestFile), 'utf8'));
 const archivePath = path.join(PACKAGE_DIR, 'runtime', archive.file);
-const target = path.join(HOME, 'runtime', `${pkg.version}-${archive.sha256.slice(0, 12)}`);
-const adapter = path.join(target, 'packages', 'mcp-adapter', 'index.js');
+const runtimeName = `${pkg.version}-${archive.sha256.slice(0, 12)}`;
+// s256: the folders that may hold the runtime, in order: the home folder's, then this user's own folder in the OS temp
+// folder (one per user, made private, as a home folder is).
+const user = typeof process.getuid === 'function' ? String(process.getuid()) : (() => {
+  try { return os.userInfo().username; } catch { return 'user'; }
+})();
+const ownTemp = path.join(os.tmpdir(), `oods-foundry-${user}`);
+const targets = [path.join(HOME, 'runtime', runtimeName), path.join(ownTemp, 'runtime', runtimeName)];
+const inTemp = (target) => target.startsWith(`${ownTemp}${path.sep}`);
+const adapterIn = (target) => path.join(target, 'packages', 'mcp-adapter', 'index.js');
 // The unpack holds <target>.lock and touches it every second; a lock untouched for 10 s was left by an unpack that died.
-const lock = `${target}.lock`;
+const lockOf = (target) => `${target}.lock`;
 const held = (file) => {
   try { return Date.now() - fs.statSync(file).mtimeMs < 10_000; } catch { return false; }
 };
-const unpacked = () => fs.existsSync(path.join(target, MARKER));
+const unpacked = (target) => fs.existsSync(path.join(target, MARKER));
+
+/** Why this user's folder in the OS temp folder may not hold the runtime, or null. It must be this user's alone. */
+function notOwn() {
+  let stat;
+  try { stat = fs.lstatSync(ownTemp); } catch (error) { return error.code === 'ENOENT' ? null : `${ownTemp} could not be read (${error.code})`; }
+  if (!stat.isDirectory()) return `${ownTemp} is not a folder, so it was not used`;
+  if (typeof process.getuid === 'function' && (stat.uid !== process.getuid() || (stat.mode & 0o077) !== 0)) {
+    return `${ownTemp} is not this user's alone, so it was not used`;
+  }
+  return null;
+}
+/** The folder whose runtime is in place already, if one is. */
+const inPlace = () => targets.find((target) => !(inTemp(target) && notOwn()) && unpacked(target));
 
 if (!process.env.MCP_SCHEMA_STORE_ROOT) {
   process.env.MCP_SCHEMA_STORE_ROOT = HOME;
@@ -76,29 +107,48 @@ process.env.OODS_BRANDS_DIR ||= path.join(HOME, 'brands');
 // The legacy MCP_MAPPINGS_PATH file override takes precedence in the store.
 process.env.OODS_MAPPINGS_DIR ||= path.join(HOME, 'mappings');
 
-/** --unpack: the first start's detached unpack, which outlives the client that started it. */
-async function unpack() {
+/** --unpack <folder>: the first start's detached unpack, which outlives the client that started it. */
+async function unpack(target) {
   process.stderr.on('error', () => {}); // the start relaying these sentences may be gone
-  fs.mkdirSync(path.dirname(target), { recursive: true });
-  if (!claim()) return;
-  const beat = setInterval(() => {
-    try { const now = new Date(); fs.utimesSync(lock, now, now); } catch {}
-  }, 1000);
-  let problem = null;
+  const lock = lockOf(target);
+  let outcome = null;
+  let beat = null;
+  let claimed = false;
   try {
-    if (!unpacked()) problem = await extract();
+    if (inTemp(target)) fs.mkdirSync(ownTemp, { recursive: true, mode: 0o700 });
+    const refused = inTemp(target) ? notOwn() : null;
+    if (refused) {
+      outcome = { problem: `${refused}.` };
+    } else {
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      claimed = claim(target);
+      if (claimed) {
+        beat = setInterval(() => {
+          try { const now = new Date(); fs.utimesSync(lock, now, now); } catch {}
+        }, 1000);
+        if (!unpacked(target)) outcome = await extract(target);
+      }
+    }
+  } catch (error) {
+    // The folder could not be made, locked or written: it is not writable, or it is full. (Node's recursive mkdir
+    // reports ENOENT for a folder on a read-only file system, so the code is shown, not read.)
+    outcome = { problem: `could not unpack the runtime into ${path.dirname(target)}: ${['ENOSPC', 'EDQUOT'].includes(error.code) ? 'it has too little free space' : 'it could not be written'} (${error.code ?? error.message}).` };
   } finally {
     clearInterval(beat);
     // Let go of our own lock only: after a long stall another unpack may have taken it over.
-    try { if (fs.readFileSync(lock, 'utf8') === `${process.pid}\n`) fs.rmSync(lock); } catch {}
+    if (claimed) try { if (fs.readFileSync(lock, 'utf8') === `${process.pid}\n`) fs.rmSync(lock); } catch {}
   }
-  if (problem) fail(problem);
-  removeDeadPartials();
+  if (outcome) {
+    say(outcome.problem);
+    process.exit(outcome.code ?? NO_ROOM);
+  }
+  if (claimed) removeDeadPartials(target);
 }
 
 /** Takes the lock; false when the runtime is in place or a live unpack holds it. A dead unpack's lock is taken over. */
-function claim() {
-  for (let attempt = 0; attempt < 2 && !unpacked(); attempt += 1) {
+function claim(target) {
+  const lock = lockOf(target);
+  for (let attempt = 0; attempt < 2 && !unpacked(target); attempt += 1) {
     try {
       const fd = fs.openSync(lock, 'wx');
       fs.writeSync(fd, `${process.pid}\n`);
@@ -114,35 +164,48 @@ function claim() {
 }
 
 /** Unpacks into a staging folder beside the target and renames it into place; returns why it could not, or null. */
-async function extract() {
-  const staging = fs.mkdtempSync(`${target}.partial-`);
-  const tar = await new Promise((resolve) => {
-    const child = spawn('tar', ['-xzf', archivePath, '-C', staging], { stdio: ['ignore', 'ignore', 'pipe'] });
-    let stderr = '';
-    child.stderr.setEncoding('utf8').on('data', (chunk) => { stderr += chunk; });
-    child.on('error', (error) => resolve({ error }));
-    child.on('close', (status) => resolve({ status, stderr }));
-  });
-  if (tar.error || tar.status !== 0) {
-    fs.rmSync(staging, { recursive: true, force: true });
-    return `could not unpack the runtime with tar (${(tar.error?.message ?? tar.stderr).trim()}). The tar command must be on the PATH your MCP client starts with.`;
-  }
-  fs.writeFileSync(path.join(staging, MARKER), `${JSON.stringify({ version: pkg.version, sha256: archive.sha256 }, null, 2)}\n`);
+async function extract(target) {
+  let staging = null;
   try {
-    fs.renameSync(staging, target);
-  } catch (error) {
-    // Another unpack got there first: use its directory.
-    fs.rmSync(staging, { recursive: true, force: true });
-    if (!unpacked()) return `could not move the unpacked runtime into ${target} (${error.message}).`;
+    staging = fs.mkdtempSync(`${target}.partial-`);
+    const tar = await new Promise((resolve) => {
+      const child = spawn('tar', ['-xzf', archivePath, '-C', staging], { stdio: ['ignore', 'ignore', 'pipe'] });
+      let stderr = '';
+      child.stderr.setEncoding('utf8').on('data', (chunk) => { if (stderr.length < 4000) stderr += chunk; });
+      child.on('error', (error) => resolve({ error }));
+      child.on('close', (status) => resolve({ status, stderr }));
+    });
+    if (tar.error) {
+      return { code: NO_TAR, problem: `could not run tar to unpack the runtime into ${path.dirname(target)} (${tar.error.code ?? tar.error.message}). The tar command must be on the PATH your MCP client starts this server with.` };
+    }
+    if (tar.status !== 0) {
+      const lines = tar.stderr.split('\n').map((line) => line.trim()).filter(Boolean);
+      const spaceError = lines.find((line) => /no space left|quota/i.test(line));
+      const said = (spaceError ?? lines[0])?.slice(0, 300) ?? `exit ${tar.status}`;
+      return { problem: `could not unpack the runtime into ${path.dirname(target)}: ${spaceError ? 'it has too little free space' : 'tar stopped'} (tar said "${said}").` };
+    }
+    fs.writeFileSync(path.join(staging, MARKER), `${JSON.stringify({ version: pkg.version, sha256: archive.sha256 }, null, 2)}\n`);
+    // A folder left without its marker (a temp folder's cleaner removes what has not been read for days, the marker
+    // first) is replaced; under the lock, no start runs from it.
+    if (fs.existsSync(target) && !unpacked(target)) fs.rmSync(target, { recursive: true, force: true });
+    try {
+      fs.renameSync(staging, target);
+      staging = null;
+    } catch (error) {
+      // Another unpack got there first: use its directory.
+      if (!unpacked(target)) return { problem: `could not move the unpacked runtime into ${target} (${error.message}).` };
+    }
+    return null;
+  } finally {
+    if (staging) fs.rmSync(staging, { recursive: true, force: true });
   }
-  return null;
 }
 
 /**
  * Removes the folders unpacks left behind: this version's once its runtime is in place, and another version's when
  * nothing holds that version's lock and the folder has not changed for an hour (0.10.1 and earlier kept no lock).
  */
-function removeDeadPartials() {
+function removeDeadPartials(target) {
   const root = path.dirname(target);
   for (const name of fs.readdirSync(root)) {
     const owner = /^(.+)\.partial-/.exec(name)?.[1];
@@ -156,48 +219,94 @@ function removeDeadPartials() {
   }
 }
 
-/** Resolves once the runtime is in place and its unpack has let go of the lock, starting an unpack whenever none runs. */
+/**
+ * Resolves with the folder the runtime is in once it is in place and its unpack has let go of the lock, starting an
+ * unpack whenever none runs, in each folder in turn; or with why none could hold it.
+ */
 async function runtimeReady() {
-  let unpacking = null;
-  while (!unpacked() || held(lock)) {
-    if (!held(lock) && (!unpacking || unpacking.closed)) {
-      if (unpacking?.failed) process.exit(1); // the unpack said why on standard error
-      unpacking = startUnpack();
+  const problems = [];
+  let tar = true;
+  for (const target of targets) {
+    const refused = inTemp(target) ? notOwn() : null;
+    if (refused) {
+      problems.push(`${refused}.`);
+      continue;
     }
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    if (problems.length) say(`unpacking the runtime into ${path.dirname(target)} instead, a folder the system may clean; set OODS_FOUNDRY_HOME to a folder you can write to keep it.`);
+    let unpacking = null;
+    while (!unpacked(target) || held(lockOf(target))) {
+      if (!held(lockOf(target)) && (!unpacking || unpacking.closed)) {
+        if (unpacking?.failed) break;
+        unpacking = startUnpack(target);
+      }
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    if (unpacked(target) && !held(lockOf(target))) return { target };
+    problems.push(unpacking.problem);
+    if (unpacking.code === NO_TAR) {
+      tar = false;
+      break;
+    }
   }
+  return { problems, tar };
 }
 
-function startUnpack() {
-  const state = { closed: false, failed: false };
-  const child = spawn(process.execPath, [fileURLToPath(import.meta.url), '--unpack'], { detached: true, stdio: ['ignore', 'ignore', 'pipe'] });
-  child.stderr.on('data', (chunk) => process.stderr.write(chunk));
-  child.on('error', (error) => say(`could not start unpacking the runtime (${error.message}).`));
+function startUnpack(target) {
+  const state = { closed: false, failed: false, code: null, problem: '' };
+  const child = spawn(process.execPath, [fileURLToPath(import.meta.url), '--unpack', target], { detached: true, stdio: ['ignore', 'ignore', 'pipe'] });
+  let said = '';
+  child.stderr.on('data', (chunk) => {
+    process.stderr.write(chunk);
+    said = `${said}${chunk}`.slice(-4000);
+  });
+  child.on('error', (error) => {
+    say(`could not start unpacking the runtime into ${path.dirname(target)} (${error.message}).`);
+    Object.assign(state, { closed: true, failed: true, problem: `could not start unpacking the runtime into ${path.dirname(target)} (${error.message}).` });
+  });
   child.on('close', (code, signal) => {
     if (signal) say(`unpacking the runtime stopped on ${signal}.`);
-    Object.assign(state, { closed: true, failed: code !== 0 });
+    const last = said.split('\n').filter((line) => line.startsWith('[oods-foundry] ')).pop()?.slice('[oods-foundry] '.length);
+    Object.assign(state, { closed: true, failed: code !== 0, code, problem: last ?? `unpacking the runtime stopped (${signal ?? `exit ${code}`}).` });
   });
   child.unref();
   child.stderr.unref();
   return state;
 }
 
-/** What the server answers before its runtime is in place, for this archive and tool list; null when the start must wait. */
-function firstStartAnswers() {
+/** The answer every request the recorded answers do not cover gets when no folder could hold the runtime. */
+function unavailable({ problems, tar }) {
+  const why = problems.map((problem) => problem.charAt(0).toUpperCase() + problem.slice(1)).join(' ');
+  const fix = tar
+    ? 'set OODS_FOUNDRY_HOME, in this server\'s environment in your MCP client\'s configuration, to a folder this user can write with about 400 MB free'
+    : 'install tar, or add the folder that holds it to the PATH your MCP client starts this server with';
+  return `OODS Foundry ${pkg.version} could not unpack its runtime, so no tool can run until it is fixed. ${why} To fix it, ${fix}, then restart your MCP client.`;
+}
+
+/** The recorded answers that name this package's archive, or null. */
+function recorded() {
   const file = path.join(PACKAGE_DIR, 'runtime', manifestFile.replace(/\.manifest\.json$/, '.first-start.json'));
   const answers = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
+  return answers?.archiveSha256 === archive.sha256 ? answers : null;
+}
+
+/** What the server answers before its runtime is in place, for this archive and tool list; null when the start must wait. */
+function firstStartAnswers(answers) {
   // The adapter lists every tool for MCP_TOOLSET=all and adds MCP_EXTRA_TOOLS to the default list otherwise. Only the
   // default and full lists are recorded.
   const toolset = (process.env.MCP_TOOLSET || 'default').toLowerCase() === 'all' ? 'all'
     : (process.env.MCP_EXTRA_TOOLS || '').split(/[,\s]+/).some(Boolean) ? null : 'default';
-  return toolset && answers?.archiveSha256 === archive.sha256 && answers.variants?.[toolset] && answers.variants[`${toolset}+ui`] ? { ...answers, toolset } : null;
+  return toolset && answers?.variants?.[toolset] && answers.variants[`${toolset}+ui`] ? { ...answers, toolset } : null;
 }
 
-/** Answers what was recorded at once, holds everything else for the server, then relays both ways. */
-function relay(answers) {
+/**
+ * Answers what was recorded at once, holds everything else for the server, then relays both ways. When the runtime
+ * cannot be unpacked (`refusal`, or once runtimeReady says so), every held and later request gets that refusal instead.
+ */
+function relay(answers, refusal = null) {
   const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
   const received = [];
   const answered = new Set();
+  const waiting = [];
   // The adapter offers the preview app to a client that declares the MCP Apps UI extension in its latest initialize,
   // read as sent, or to every client when OODS_MCP_APPS_UI=1 (packages/mcp-adapter/mcp-apps.js).
   const forced = process.env.OODS_MCP_APPS_UI === '1';
@@ -206,9 +315,13 @@ function relay(answers) {
   let pending = Buffer.alloc(0);
   // The MCP SDK's own serialization of a result and of "Method not found", so the bytes match the server's.
   const answer = (id, reply) => {
-    answered.add(id);
+    if (!refusal) answered.add(id);
     process.stdout.write(`${JSON.stringify(reply)}\n`);
   };
+  // A tool call's refusal is a tool result, as the adapter gives one, so the client shows it; anything else is an error.
+  const refuse = ({ id, method }) => (method === 'tools/call'
+    ? answer(id, { result: { content: [{ type: 'text', text: refusal }], isError: true }, jsonrpc: '2.0', id })
+    : answer(id, { jsonrpc: '2.0', id, error: { code: -32603, message: refusal } }));
   // A request the SDK would refuse at the top level is left to the server, which answers it the SDK's way.
   const read = (line) => {
     let message;
@@ -217,7 +330,12 @@ function relay(answers) {
       || Object.keys(message).some((key) => !['jsonrpc', 'id', 'method', 'params'].includes(key))
       || !(message.params === undefined || isObject(message.params))) return;
     const { id, method, params } = message;
-    const { results, errors } = answers.variants[ui ? `${answers.toolset}+ui` : answers.toolset];
+    const variant = answers?.variants[ui ? `${answers.toolset}+ui` : answers.toolset];
+    if (!variant) {
+      refuse({ id, method });
+      return;
+    }
+    const { results, errors } = variant;
     if (method === 'initialize') {
       const capabilities = isObject(params?.capabilities) ? params.capabilities : {};
       ui = Boolean(capabilities.extensions?.['io.modelcontextprotocol/ui'] ?? capabilities.experimental?.['io.modelcontextprotocol/ui']) || forced;
@@ -225,21 +343,26 @@ function relay(answers) {
         && typeof params.clientInfo.name === 'string' && typeof params.clientInfo.version === 'string') {
         const protocolVersion = answers.protocolVersions.includes(params.protocolVersion) ? params.protocolVersion : answers.latestProtocolVersion;
         answer(id, { result: { ...answers.initialize, protocolVersion }, jsonrpc: '2.0', id });
+        return;
       }
     } else if (Object.hasOwn(errors, method)) {
       // A request the server has no handler for is refused before its params are read.
       answer(id, { jsonrpc: '2.0', id, error: errors[method] });
+      return;
     } else if (Object.hasOwn(results, method) && (params?.cursor === undefined || typeof params.cursor === 'string')) {
       // ping, and the lists that are the same in every session of this setup.
       answer(id, { result: results[method], jsonrpc: '2.0', id });
+      return;
     }
+    if (refusal) refuse({ id, method });
+    else waiting.push({ id, method });
   };
   process.stdin.on('data', (chunk) => {
     if (server) {
       server.stdin.write(chunk);
       return;
     }
-    received.push(chunk);
+    if (!refusal) received.push(chunk);
     pending = Buffer.concat([pending, chunk]);
     let newline;
     while ((newline = pending.indexOf(10)) >= 0) {
@@ -253,8 +376,17 @@ function relay(answers) {
   process.once('SIGINT', leave);
   process.once('SIGTERM', leave);
   process.stdout.on('error', () => {});
-  runtimeReady().then(() => {
-    server = spawn(process.execPath, [adapter], { stdio: ['pipe', 'pipe', 'inherit'] });
+  if (refusal) return;
+  runtimeReady().then((ready) => {
+    if (!ready.target) {
+      refusal = unavailable(ready);
+      say(`${refusal} This start stays up and gives that answer to every tool call until your MCP client stops it.`);
+      received.length = 0;
+      answered.clear();
+      for (const request of waiting.splice(0)) refuse(request);
+      return;
+    }
+    server = spawn(process.execPath, [adapterIn(ready.target)], { stdio: ['pipe', 'pipe', 'inherit'] });
     server.stdin.on('error', () => {});
     for (const chunk of received.splice(0)) server.stdin.write(chunk);
     let out = Buffer.alloc(0);
@@ -284,21 +416,33 @@ function relay(answers) {
   });
 }
 
+const installed = inPlace();
 if (process.argv[2] === '--unpack') {
-  await unpack();
-} else if (unpacked()) {
-  await import(pathToFileURL(adapter).href);
+  const target = process.argv[3];
+  if (!targets.includes(target)) fail('internal unpack target does not match this package.');
+  await unpack(target);
+} else if (installed) {
+  await import(pathToFileURL(adapterIn(installed)).href);
 } else {
   const digest = crypto.createHash('sha256').update(fs.readFileSync(archivePath)).digest('hex');
   if (digest !== archive.sha256) {
     fail(`the runtime archive in this package does not match its recorded digest, so it was not unpacked. Reinstall with npx -y ${pkg.name}@${pkg.version}.`);
   }
-  say(held(lock) ? `waiting for the runtime another start is unpacking into ${target}.` : `first start of ${pkg.version}: unpacking the runtime into ${target} (once).`);
-  const answers = firstStartAnswers();
+  say(held(lockOf(targets[0])) ? `waiting for the runtime another start is unpacking into ${targets[0]}.` : `first start of ${pkg.version}: unpacking the runtime into ${targets[0]} (once).`);
+  const record = recorded();
+  const answers = firstStartAnswers(record);
   if (answers) {
     relay(answers);
   } else {
-    await runtimeReady();
-    await import(pathToFileURL(adapter).href);
+    const ready = await runtimeReady();
+    if (ready.target) {
+      await import(pathToFileURL(adapterIn(ready.target)).href);
+    } else {
+      // MCP_EXTRA_TOOLS falls back to the recorded default list when there is no server to provide an extra list.
+      const refusal = unavailable(ready);
+      const fallback = record?.variants?.default && record.variants['default+ui'] ? { ...record, toolset: 'default' } : null;
+      say(`${refusal} This start stays up and gives that answer to every tool call until your MCP client stops it.`);
+      relay(fallback, refusal);
+    }
   }
 }

@@ -70,15 +70,14 @@ keeps its own words until that summary is removed too.
 
 ## Under a grant
 
-- **Keeping notes is an act like any other.** An agent keeps a memory for a party only under a grant whose go-ahead lines
-  name it: the Billing Agent's and the Tidewater grant's read "Keep notes about the people it deals with". Under a
-  grant's rule, anything no line names never happens ([Grants as standing yeses](grants-as-standing-yeses.md)).
+- **Keeping notes is an act like any other.** The sample Billing Agent keeps memories under a grant whose go-ahead lines
+  name keeping notes. Your product decides when a grant is required and checks your team's memories against it. The memory's page shows the grant the record names. See [Grants as standing yeses](grants-as-standing-yeses.md).
 - **Each memory an agent makes under a grant is a use of it.** The Tidewater grant counts the five the Billing Agent made
   among its 11 uses, and its last use can be a memory, read by its name: "6 Oct: kept Memory about Ruth Adeyemi, 6 Oct
   2026, 09:00 UTC". A memory someone else added, or a file copied in, is kept under the grant without being one of its
   uses.
 - **Taking a grant back ends the yes, not the memory.** The grant's page keeps listing what was kept under it.
-- **An agent acting for its own sponsor acts under no grant,** and its memories name none.
+- **The sample Inventory Agent acts for its own sponsor.** Its memories name no grant.
 
 ## Where a person sees it
 

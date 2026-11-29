@@ -211,3 +211,21 @@ export function s255Field<T extends Record<string, unknown>>(object: string, nam
   }
   return declared;
 }
+
+/** The Sprint 188 corpus now exposes its authored validation limits as field metadata. */
+export function s256FieldRules(validation: import('../../src/objects/types.js').FieldDefinition['validation']) {
+  if (!validation) return {};
+  const labelledMaxima = { maxLabelLength: 80, maxDescriptionLength: 160 };
+  const { minLength, maxLength, maxLengthFromParameter, pattern, minimum, maximum } = validation;
+  if (maxLengthFromParameter && !Object.hasOwn(labelledMaxima, maxLengthFromParameter)) {
+    throw new Error(`Unexpected string-limit parameter in the billing census: ${maxLengthFromParameter}`);
+  }
+  const lengthLimit = maxLength ?? labelledMaxima[maxLengthFromParameter as keyof typeof labelledMaxima];
+  return {
+    ...(minLength === undefined ? {} : { minLength }),
+    ...(lengthLimit === undefined ? {} : { maxLength: lengthLimit }),
+    ...(pattern === undefined ? {} : { pattern }),
+    ...(minimum === undefined ? {} : { minimum }),
+    ...(maximum === undefined ? {} : { maximum }),
+  };
+}

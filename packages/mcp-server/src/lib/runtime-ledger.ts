@@ -19,6 +19,7 @@ export const OBJECTS = ['Agent', 'Approval', 'Article', 'CapturedArtifact', 'Clo
 export const CONTEXTS = ['card', 'detail', 'form', 'inline', 'list', 'timeline'] as const;
 export const FRAMEWORKS = ['react', 'vue'] as const;
 export const BROWSER_IMAGE = 'mcr.microsoft.com/playwright@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a';
+export const RUNTIME_AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'] as const;
 export type Context = typeof CONTEXTS[number];
 export type Framework = typeof FRAMEWORKS[number];
 /**
@@ -56,6 +57,8 @@ export type RuntimeCell = {
 export type RuntimeLedger = {
   schemaVersion: '1.0.0'; head: string; runId: string; historicalReceiptsUnioned: false;
   packCount: number; browserImage: string; rows: RuntimeCell[];
+  /** Source sweeps before Sprint 256 predate generated-app axe measurements. */
+  axe?: { tags: readonly string[] };
   /** Repository-relative receipt directory; historical ledgers predate canonical storage. */
   receiptRoot?: string;
   summary: { cells: number; pass: number; typedGap: number; fail: number };
@@ -75,6 +78,7 @@ export function validateRuntimeLedger(ledger: RuntimeLedger, workflows = false, 
   if (!ledger.head || !ledger.runId || ledger.historicalReceiptsUnioned !== false || ledger.rows.some(row => row.head !== ledger.head || row.runId !== ledger.runId)) issues.push('historical or mixed-run receipts are forbidden');
   if (ledger.packCount !== 1) issues.push('exactly one package pack sweep is required');
   if (ledger.browserImage !== BROWSER_IMAGE) issues.push('the pinned Linux browser image is required');
+  if (ledger.axe && JSON.stringify(ledger.axe.tags) !== JSON.stringify(RUNTIME_AXE_TAGS)) issues.push('the declared axe measurement must include all required WCAG tags');
   for (const row of ledger.rows) {
     if (row.status === 'fail') issues.push(`${identity(row)} failed`);
     else if (row.status === 'typed-gap') {
@@ -82,8 +86,17 @@ export function validateRuntimeLedger(ledger: RuntimeLedger, workflows = false, 
     } else if (row.status !== 'pass' || !row.artifactHash || !row.gates.length || row.gates.some(gate => gate.status !== 'pass')) issues.push(`${identity(row)} lacks passing proof`);
     if (row.status === 'pass') {
       for (const name of ['generation', 'fresh-exact-tarball-install', 'strict-typecheck', 'production-build', 'mount', 'accessibility-tree', 'screenshots', 'context-states',
+        ...(ledger.axe ? ['axe'] : []),
         ...(row.context === 'workflow' ? ['server-render', 'hydration', 'shared-css-resolution', 'interaction-evidence'] : [])]) {
         if (row.gates.filter(gate => gate.name === name && gate.status === 'pass').length !== 1) issues.push(`${identity(row)} lacks ${name}`);
+      }
+      if (ledger.axe) {
+        const proof = row.gates.find(gate => gate.name === 'axe')?.detail as { engine?: string; tags?: string[]; counts?: { observations: number; violations: number }; path?: string; hash?: string } | undefined;
+        const minimum = row.context === 'workflow' ? 22 : row.context === 'list' ? 10 : 6;
+        if (!proof?.engine?.startsWith('axe-core ') || JSON.stringify(proof.tags) !== JSON.stringify(RUNTIME_AXE_TAGS)
+          || !proof.counts || proof.counts.observations < minimum || proof.counts.violations !== 0
+          || !proof.path?.endsWith('/axe.json') || proof.path.split('/').includes('..') || path.isAbsolute(proof.path)
+          || !/^sha256:[0-9a-f]{64}$/.test(proof.hash ?? '')) issues.push(`${identity(row)} has incomplete axe evidence`);
       }
       if (row.context === 'workflow') {
         const detail = row.gates.find(gate => gate.name === 'context-states')?.detail as { observations?: Array<{ screen: string; state: string }> } | undefined;

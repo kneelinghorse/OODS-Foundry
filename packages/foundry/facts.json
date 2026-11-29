@@ -1,7 +1,7 @@
 {
   "schema": "oods-foundry-facts/v1",
   "package": "@oods/foundry",
-  "version": "0.21.0",
+  "version": "0.22.0",
   "facts": {
     "objects": {
       "value": 22,
@@ -148,8 +148,8 @@
         ]
       },
       "measuredOn": {
-        "version": "0.11.1",
-        "sourceHead": "5257da5427e6ecfe0d371199a989367d02722905",
+        "version": "0.22.0",
+        "sourceHead": "a4838e886ae5bb45a2b0999f5e9669bbd074609d",
         "archiveSha256": null
       }
     }

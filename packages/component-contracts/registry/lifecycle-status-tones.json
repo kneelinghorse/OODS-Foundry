@@ -1,6 +1,6 @@
 {
   "$comment": "s222-m03 (#2502 ruling 13): the lifecycle status-to-tone table the StatusBadge contract names. A status badge whose own table (subscription, invoice) does not know a status, or whose field names no table, reads its tone, mark and description here. Icons are status icon names (icon.status.<alias>, packages/component-contracts/src/status-icons.ts).",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "states": {
     "active": { "tone": "info", "icon": "icon.status.active", "description": "Active." },
     "available": { "tone": "success", "icon": "icon.status.success", "description": "Available to use." },
@@ -66,7 +66,7 @@
     "working": { "tone": "info", "icon": "icon.status.processing", "description": "Being worked on." },
     "needs_input": { "tone": "warning", "icon": "icon.status.info", "description": "Needs input from a person before it can go on." },
     "outcome_unknown": { "tone": "warning", "icon": "icon.status.warning", "description": "Outcome unknown: the last step was taken, and whether it took is not known." },
-    "finished": { "tone": "neutral", "icon": "icon.status.success", "description": "Finished, by the account of whoever did the work." },
+    "finished": { "tone": "neutral", "icon": "icon.status.default", "description": "Finished, by the account of whoever did the work." },
     "handed_over": { "tone": "neutral", "icon": "icon.status.refunded", "description": "Handed over to someone else to carry on." },
     "requested": { "tone": "info", "icon": "icon.status.pending", "description": "Requested and not yet answered." },
     "revoked": { "tone": "neutral", "icon": "icon.status.canceled", "description": "Revoked: someone ended it." },

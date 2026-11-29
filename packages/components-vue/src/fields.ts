@@ -88,6 +88,7 @@ function renderField(
   ]);
 }
 
+const textLengths = { minLength: Number, maxLength: Number } as const;
 const textFieldProps = {
   id: String,
   label: String,
@@ -114,6 +115,8 @@ export const Input = defineComponent({
   name: 'OodsInput',
   props: {
     ...textFieldProps,
+    ...textLengths,
+    pattern: String,
     type: { type: String, default: 'text' },
     /** A class for the input element itself, as React's inputClassName; the field's own class stays on its frame. */
     inputClass: String,
@@ -146,6 +149,9 @@ export const Input = defineComponent({
       min: props.min,
       max: props.max,
       step: props.step,
+      minlength: props.minLength,
+      maxlength: props.maxLength,
+      pattern: props.pattern,
       'aria-invalid': props.validation?.state === 'error' ? 'true' : undefined,
       'aria-describedby': metadata.describedBy.value,
       'aria-errormessage': props.validation?.state === 'error' ? metadata.validationId.value : undefined,
@@ -183,6 +189,7 @@ export const Textarea = defineComponent({
   name: 'OodsTextarea',
   props: {
     ...textFieldProps,
+    ...textLengths,
     // s248-m01 (next step 1862): four rows, as React's Textarea and every HTML text area.
     rows: { type: Number, default: 4 },
   },
@@ -207,6 +214,8 @@ export const Textarea = defineComponent({
       name: props.name,
       value: currentValue.value,
       rows: props.rows,
+      minlength: props.minLength,
+      maxlength: props.maxLength,
       placeholder: props.placeholder,
       required: props.required,
       disabled: props.disabled,

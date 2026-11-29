@@ -10,8 +10,13 @@ vi.setConfig({ testTimeout: 180_000 });
  * object that declares one; and told who is acting, the store names them. Every renderer offers each action only from the
  * states it moves from, and a grant has no Delete.
  */
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { clearObjectCache } from '../../src/objects/object-loader.js';
+import { statusFieldOf } from '../../src/objects/field-bindings.js';
 import { createRequire } from 'node:module';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { declaredMoveRefusal } from '@oods/component-contracts';
 import { handle as compose } from '../../src/tools/design.compose.js';
 import { handle as generate } from '../../src/tools/code.generate.js';
@@ -33,7 +38,7 @@ const NOW = '2026-11-20T09:00:00.000Z';
 const RUTH = { id: '8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0d02', name: 'Ruth Adeyemi', kind: 'person' };
 const id = (n: number) => `4d7a9c2e-1b3f-4e6a-9c8d-5e2f7a1b3c0${n}`;
 const TIDEWATER = id(1), RESEND = id(2), MARLOW = id(3), BLUE_HARBOR = id(7);
-const ORDERED = ['Approval', 'Task', 'Grant'] as const;
+const ORDERED = ['Approval', 'Task', 'Grant', 'Subscription', 'Transaction', 'Errand'] as const;
 /** The words a page shows, each element's text apart from the next, as a person reads them. */
 const shown = (html: string) => {
   const fragment = JSDOM.fragment(html);
@@ -56,10 +61,16 @@ const file = (artifact: GeneratedArtifact, name: string) => artifact.files.find(
 const grantStore = (script: string) => runGeneratedStore(apps.Grant!.react.files, `const fresh = (options = {}) => store.createStore({ latency: 0, now: () => ${JSON.stringify(NOW)}, ...options });\n${script}`);
 const grantApp = (script: string) => runGeneratedApplication(apps.Grant!.react.files, `const workflow = (options = {}) => app.createWorkflow({ latency: 0, now: () => ${JSON.stringify(NOW)}, ...options });\n${script}`);
 
+const previousObjects = process.env.OODS_OBJECTS_DIR;
+let teamDirectory: string;
 beforeAll(async () => {
+  teamDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'oods-s256-errand-'));
+  fs.copyFileSync(new URL('../fixtures/s256-state/Errand.object.yaml', import.meta.url), path.join(teamDirectory, 'Errand.object.yaml'));
+  process.env.OODS_OBJECTS_DIR = teamDirectory;
+  clearObjectCache();
   for (const object of ORDERED) {
-    const composed = await compose({ object, context: 'workflow', options: { transient: true } } as never) as { status: string; schema: UiSchema };
-    expect(composed.status, object).toBe('ok');
+    const composed = await compose({ object, context: 'workflow', options: { transient: true } } as never) as { status: string; schema: UiSchema; errors?: unknown };
+    expect(composed.status, object + ': ' + JSON.stringify(composed.errors)).toBe('ok');
     workflows[object] = composed.schema;
     apps[object] = {} as Record<'react' | 'vue', GeneratedArtifact>;
     for (const framework of ['react', 'vue'] as const) {
@@ -69,6 +80,12 @@ beforeAll(async () => {
     }
   }
 }, 600_000);
+afterAll(() => {
+  if (previousObjects === undefined) delete process.env.OODS_OBJECTS_DIR;
+  else process.env.OODS_OBJECTS_DIR = previousObjects;
+  clearObjectCache();
+  fs.rmSync(teamDirectory, { recursive: true, force: true });
+});
 
 describe('a declared action is one change the store writes (Interface 6)', () => {
   it('Revoke writes the state, the note only when one is given, a line titled Revoked with it as its reason, and the ended event; told no one, it names no one and never writes ended_as', () => {
@@ -215,15 +232,17 @@ describe('the store keeps the declared order (Interface 10)', () => {
   for (const object of ORDERED) {
     it(`${object}: refuses every move its order does not allow and any move out of a final state, in plain words, and saves the rest`, () => {
       const order = declaredOrder(loadObject(object))!;
+      const field = statusFieldOf(workflows[object]!.objectSchema);
       const words = { object: object.toLowerCase(), labels: Object.fromEntries(Object.keys(order).map(state => [state, enumOptionLabel(state)])) };
       const out = runGeneratedStore(apps[object]!.react.files, `
 const fresh = () => store.createStore({ latency: 0, now: () => ${JSON.stringify(NOW)} });
 const seen = new Set(); const out = [];
+const field = ${JSON.stringify(field)};
 for (const record of fresh().list({ pageSize: 1000 }).records) {
-  if (seen.has(record.status)) continue; seen.add(record.status);
+  if (seen.has(record[field])) continue; seen.add(record[field]);
   for (const status of ${JSON.stringify(Object.keys(order))}) {
-    if (status === record.status) continue;
-    try { out.push({ from: record.status, to: status, saved: fresh().update({ ...record, status }).status }); } catch (error) { out.push({ from: record.status, to: status, refused: error.message }); }
+    if (status === record[field]) continue;
+    try { out.push({ from: record[field], to: status, saved: fresh().update({ ...record, [field]: status })[field] }); } catch (error) { out.push({ from: record[field], to: status, refused: error.message }); }
   }
 }
 process.stdout.write(JSON.stringify(out));`) as Array<{ from: string; to: string; saved?: string; refused?: string }>;
@@ -243,19 +262,20 @@ process.stdout.write(JSON.stringify(out));`) as Array<{ from: string; to: string
       const { schema } = await compose({ object, context: 'form', options: { transient: true } } as never) as { schema: UiSchema };
       const generated = {} as Record<'react' | 'vue', { code: string; artifact: GeneratedArtifact }>;
       for (const framework of ['react', 'vue'] as const) generated[framework] = await generate({ schema, framework, profile: 'build', options: { typescript: true, styling: 'tokens' } } as never) as never;
-      const reached = [...new Map(samples(object).map(sample => [sample.status, sample])).values()];
+      const field = statusFieldOf(schema.objectSchema);
+      const reached = [...new Map(samples(object).map(sample => [sample[field], sample])).values()];
       for (const sample of reached) {
         const established = Object.fromEntries(Object.keys(schema.objectSchema ?? {}).map(field => [snakeToCamel(field), sample[field] ?? null]));
         const model = seedPreviewModel({ schema, context: 'form', object, established });
-        const expected = states.filter(state => state === sample.status || order[sample.status]!.includes(state));
-        expect(statusOptions(renderRecordBody(schema, { objectName: object, sampleModel: model } as never)), `html ${sample.status}`).toEqual(expected);
+        const expected = states.filter(state => state === sample[field] || order[sample[field]]!.includes(state));
+        expect(statusOptions(renderRecordBody(schema, { objectName: object, sampleModel: model } as never)), `html ${sample[field]}`).toEqual(expected);
         for (const framework of ['react', 'vue'] as const) {
-          expect(statusOptions(renderGenerated(framework, generated[framework].code, model, generated[framework].artifact.actions.map(action => action.name))), `${framework} ${sample.status}`).toEqual(expected);
+          expect(statusOptions(renderGenerated(framework, generated[framework].code, model, generated[framework].artifact.actions.map(action => action.name))), `${framework} ${sample[field]}`).toEqual(expected);
           // The generated app's own Form screen, given the record as the app gives it.
           const form = file(apps[object]![framework], `src/screens/Form.${framework === 'react' ? 'tsx' : 'vue'}`);
           const props = { ...Object.fromEntries(Object.entries(sample).map(([key, value]) => [snakeToCamel(key), value])), uiState: 'success' };
           const [page] = renderGeneratedModels(framework, form, [props], apps[object]![framework].actions.map(action => action.name), { entry: `src/screens/Form.${framework === 'react' ? 'tsx' : 'vue'}`, files: apps[object]![framework].files });
-          expect(statusOptions(page!), `app ${framework} ${sample.status}`).toEqual(expected);
+          expect(statusOptions(page!), `app ${framework} ${sample[field]}`).toEqual(expected);
         }
       }
     });

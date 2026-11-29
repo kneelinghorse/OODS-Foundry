@@ -17,17 +17,17 @@ export function withHtmlActions(schema: UiSchema, objectName = compositionObject
     for (const binding of analysis.occurrences.filter(item => item.nodeId === source.id && item.kind === 'domain' && item.scope === 'component')) {
       node.props[['onClick', 'onActivate', 'onSubmit'].includes(binding.event) ? 'data-oods-action' : 'data-oods-change-action'] = binding.handlerName;
     }
+    const gateOf = (event: string) => screenActionGate(event, schema.objectSchema, Boolean(schema.workflow), objectName);
     const actions = orderScreenActions(analysis.occurrences.filter(item => item.nodeId === source.id && item.kind === 'domain' && item.scope === 'screen'
       && !wiredCollectionAction(source, item.event) && !(item.event === 'onSubmit' && nodes([source]).some(child => child.component === 'Button' && child.props?.type === 'submit'))
-      && !(declaredScreenAction(item.event, objectName) && screenActionGate(item.event, schema.objectSchema, false, objectName)?.never)), objectName);
+      && !gateOf(item.event)?.never), objectName);
     if (actions.length) {
       // s249-m03: a declared action (a grant's Revoke) says its verb, and is drawn only for a record whose state it moves
       // from, as in React and Vue: the binder leaves out a button whose `data-oods-statuses` exclude the shown record's.
-      const gateOf = (event: string) => declaredScreenAction(event, objectName) ? screenActionGate(event, schema.objectSchema, false, objectName)?.statuses : undefined;
       const bar: UiElement = { id: `${node.id}-actions`, component: 'Stack', layout: { type: 'inline' }, props: { role: 'group', 'aria-label': 'Screen actions', className: 'oods-action-bar' }, children: actions.map(action => ({ id: `${node.id}-${action.event}`, component: 'Button', props: {
         content: action.event === 'onCancel' ? cancelActionLabel(objectName) : declaredScreenAction(action.event, objectName) ? screenActionLabel(action.event, objectName, false, LABELS) : LABELS[action.event] ?? action.event,
         'data-intent': screenActionIntent(action.event, objectName), 'data-oods-action': action.handlerName,
-        ...(gateOf(action.event) ? { 'data-oods-statuses': gateOf(action.event)!.join(' ') } : {}) } })) };
+        ...(gateOf(action.event)?.statuses ? { 'data-oods-statuses': gateOf(action.event)!.statuses!.join(' ') } : {}) } })) };
       const anchor = nodes(node.children ?? []).find(child => screenActionAnchor(child) === 'summary') ?? nodes(node.children ?? []).find(child => screenActionAnchor(child) === 'title');
       const insert = (parent: UiElement): boolean => {
         const index = parent.children?.findIndex(child => child === anchor) ?? -1;
@@ -49,12 +49,12 @@ export function withHtmlActions(schema: UiSchema, objectName = compositionObject
  * states (any text or number at any depth of the row's record, its history included; never a key name), in the same
  * steps, as `matches`.
  */
-export const HTML_INTERACTIONS = `<script data-oods-runtime="document">(()=>{
+export const htmlInteractions = (formRules: boolean) => `<script data-oods-runtime="document">(()=>{
 const root=document.currentScript.previousElementSibling;if(!root)return;
 const notice=root.querySelector('[data-oods-action-notice]');
 const words=(element)=>((element&&(element.getAttribute('aria-label')||(element.labels&&element.labels[0]&&element.labels[0].textContent)||(element.matches('button,a,[role="button"]')?element.textContent:'')))||'').replace(/\\s+/g,' ').trim()||'This';
 const announce=(element)=>{if(notice)notice.textContent=words(element)+' needs your application to act. Nothing was changed.';};
-root.addEventListener('click',(event)=>{const action=event.target.closest('[data-oods-action]');if(action){event.preventDefault();announce(action);}});
+root.addEventListener('click',(event)=>{const action=event.target.closest('[data-oods-action]');if(action){${formRules ? `if(action.matches('button[type="submit"]')){if(action.closest('form'))return;const screen=action.closest('[data-oods-view-screen],[data-oods-shell]')||root;const invalid=screen.querySelector('input:invalid,select:invalid,textarea:invalid');if(invalid){event.preventDefault();invalid.reportValidity();return;}}` : ''}event.preventDefault();announce(action);}});
 root.addEventListener('change',(event)=>{const action=event.target.closest('[data-oods-change-action]');if(action)announce(action.matches('input,select,textarea')?action:action.querySelector('input,select,textarea')||action);});
 root.addEventListener('submit',(event)=>{event.preventDefault();announce(event.submitter||event.target.querySelector('button[type="submit"]'));});
 const camel=(field)=>field.replace(/_([a-z])/g,(_,letter)=>letter.toUpperCase());
@@ -96,3 +96,5 @@ const screen=root.querySelector('[data-oods-sample-screen]'),state=root.querySel
 const select=()=>root.querySelectorAll('[data-oods-view-state]').forEach(view=>{view.hidden=(screen&&view.dataset.oodsViewScreen!==screen.value)||(state&&view.dataset.oodsViewState!==state.value);});
 screen?.addEventListener('change',select);state?.addEventListener('change',select);select();
 })();</script>`;
+
+export const HTML_INTERACTIONS = htmlInteractions(false);

@@ -6,6 +6,7 @@
 
 import { ToolError } from '../errors/tool-error.js';
 import { cancellationMode } from './cancellation-mode.js';
+import { boundField } from './field-bindings.js';
 import { loadTrait } from './trait-loader.js';
 import type {
   FieldDefinition,
@@ -173,8 +174,8 @@ export function composeObject(objectDef: ObjectDefinition): ComposedObject {
   const cancellation = cancellationMode(Array.isArray(lifecycleStates) ? lifecycleStates : undefined);
   // A period-end flag exists only where a record can cancel at its billing period's end. Everywhere else the object
   // never supplies it: no row, editor or badge shows "Cancel at period end" (s213-m01, Sprint 212 review finding 3).
-  const cancellable = traits.some(trait => trait.name.split('/').pop() === 'Cancellable');
-  if (cancellable && cancellation !== 'deferred') unavailable.add('cancel_at_period_end');
+  const periodEndField = boundField(objectDef, 'Cancellable', 'cancel_at_period_end');
+  if (periodEndField && cancellation !== 'deferred') unavailable.add(periodEndField);
   // A billing interval is a recurring cadence ("when the pricing model is subscription based"). An object whose billing
   // traits declare no recurring interval (Transaction: one_time only) never supplies one: no Interval term repeating its
   // One Time model, no one-option select (s213-m01, finding 3).
@@ -184,7 +185,12 @@ export function composeObject(objectDef: ObjectDefinition): ComposedObject {
     if (declared === undefined) { try { declared = loadTrait(trait.name).parameters.find(parameter => parameter.name === 'billingIntervals')?.default; } catch { declared = undefined; } }
     return Array.isArray(declared) ? declared.map(String) : [];
   });
-  if (billing.length && declaredIntervals.every(intervals => !intervals.some(interval => interval !== 'one_time'))) unavailable.add('billing_interval');
+  if (billing.length && declaredIntervals.every(intervals => !intervals.some(interval => interval !== 'one_time'))) {
+    for (const ref of billing) {
+      const field = boundField({ traits: [ref] }, ref.name.split('/').pop()!, 'billing_interval');
+      if (field) unavailable.add(field);
+    }
+  }
   for (let traitOrder = 0; traitOrder < traits.length; traitOrder++) {
     const ref = traits[traitOrder];
     let traitDef: TraitDefinition;
@@ -231,7 +237,7 @@ export function composeObject(objectDef: ObjectDefinition): ComposedObject {
           labelField: 'cancellation_reason', codeField: 'cancellation_reason_code',
         },
       }], card: (traitDef.view_extensions?.card ?? []).filter(extension => extension.component !== 'CancellationBadge') } };
-      if (cancellation === 'none') warnings.push(`${objectDef.object.name} is Cancellable, but its lifecycle declares neither "cancelled" nor "pending_cancellation", so a cancellation has no state to move to.`);
+      if (cancellation === 'none') warnings.push(`${objectDef.object.name} is Cancellable, but its lifecycle declares none of "cancelled", "canceled" or "pending_cancellation", so a cancellation has no state to move to.`);
     }
     // s244-m01 (#2829): an agent is an actor, not a user. Actor's kind is a parameter and it adds no record field, and no
     // view extension can depend on a parameter, so an agent's mark is placed here: "Agent" beside its name in list, card

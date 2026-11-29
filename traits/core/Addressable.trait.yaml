@@ -1,9 +1,11 @@
 trait:
   name: Addressable
-  version: 1.0.0
-  description: |
-    Canonical multi-role address trait with validation metadata, geocoding, and international formatting hooks.
-    Provides a single, reusable capability for billing, shipping, warehouse, and office addresses.
+  version: 1.0.1
+  description: >-
+    A record's postal addresses, each kept under a role such as billing or shipping, and the role it shows
+    first. A list row shows that role. The detail page summarizes the addresses. The form has street,
+    city, region and postal code inputs, and your product saves them. Your product or its address provider
+    validates, geocodes and formats addresses. OODS Foundry shows the address as the record holds it.
   category: core
   tags:
     - address
@@ -30,13 +32,16 @@ parameters:
   - name: defaultRole
     type: string
     required: false
-    description: Preferred role returned when consumers omit a role argument.
+    description: >-
+      The role your product shows first when a record names none. OODS Foundry checks that it is one of roles.
     validation:
       enumFromParameter: roles
   - name: allowDynamicRoles
     type: boolean
     required: false
-    description: Allow runtime creation of roles that are not pre-declared in roles.
+    description: >-
+      Whether your product lets people add roles beyond those declared. OODS Foundry keeps the setting. Its form
+      has no role control.
     default: false
 
 schema:
@@ -115,8 +120,10 @@ metadata:
     - Platform team
   maturity: experimental
   accessibility:
-    keyboard: "AddressEditor respects standard focus order and announces role changes."
-    screenreader: "AddressCollection surfaces headings per role and announces validation status."
+    keyboard: >-
+      AddressEditor's four inputs have labels.
+    screenreader: >-
+      AddressCollectionPanel has a visible section heading.
   regionsUsed:
     - list
     - detail

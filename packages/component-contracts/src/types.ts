@@ -166,7 +166,7 @@ export type UiWorkflowState = (typeof UI_WORKFLOW_STATES)[number];
 
 export type ComponentContract = {
   id: GovernedComponentId;
-  version: '1.0.0' | '1.1.0';
+  version: '1.0.0' | '1.1.0' | '1.2.0';
   props: readonly string[];
   /**
    * s221-m02 (#2482 ruling 5): saved-schema composition directives the React and Vue components accept, which code

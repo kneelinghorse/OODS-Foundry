@@ -396,7 +396,7 @@ export async function observeFlow(page: Page, url: string, requireBillingViews =
   return rows;
 }
 
-async function observeStates(page: Page, url: string, framework: Framework) {
+async function observeStates(page: Page, url: string, framework: Framework, audit?: (screen: string, state: string) => Promise<void>) {
   const rows: Array<Record<string, unknown>> = [];
   // s206-m01: each screen's 650 ms loading branch is recorded in the page, from document start, the moment it appears.
   // Waiting for it from the harness and then reading its text in a second call raced it on a busy host: Media's list
@@ -416,22 +416,41 @@ async function observeStates(page: Page, url: string, framework: Framework) {
     }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-oods-state'] });
   });
   for (const [mode, expected] of [['', 'success'], ['empty', 'empty'], ['error', 'error']] as const) {
-    await page.goto(`${url}/?mode=${mode}&latency=650`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${url}/?mode=${mode}&latency=${audit && !mode ? 2500 : 650}`, { waitUntil: 'domcontentloaded' });
     for (const context of contexts) {
       if (context !== 'list') await go(page, context);
       if (mode === '') {
         await page.waitForFunction(screen => Boolean((window as unknown as { __oodsLoadingSeen?: Record<string, unknown> }).__oodsLoadingSeen?.[screen]), context, { timeout: 5000 });
         const loading = await page.evaluate(screen => (window as unknown as { __oodsLoadingSeen: Record<string, { marker: string | null; text: string }> }).__oodsLoadingSeen[screen]!, context);
         rows.push({ framework, screen: context, state: 'loading', marker: loading.marker, text: loading.text });
+        if (audit) {
+          await ready(page, context, 'loading');
+          await audit(context, 'loading');
+        }
       }
       await ready(page, context, expected);
       const branch = page.locator(`[data-screen="${context}"] [data-oods-state="${expected}"]`);
       assert.equal(await branch.count(), 1);
       rows.push({ framework, screen: context, state: expected, marker: await branch.getAttribute('data-oods-state'), text: await branch.innerText() });
+      await audit?.(context, expected);
     }
   }
   assert.equal(rows.length, 16);
   return rows;
+}
+
+export async function observeWorkflowAxe(page: Page, url: string, framework: Framework) {
+  const { scanAxe, seededAxe } = await import('./s256-axe.js');
+  await page.goto(url, { waitUntil: 'domcontentloaded' });
+  await ready(page, 'list');
+  const observations = await seededAxe(page);
+  await observeStates(page, url, framework, async (context, state) => {
+    const branch = page.locator(`[data-screen="${context}"][data-ui-state="${state}"]`);
+    assert(await branch.isVisible());
+    observations.push(await scanAxe(page, `dark/1440/${context}:${state}`));
+    assert(await branch.isVisible(), `The ${context}/${state} state must remain mounted during its axe scan`);
+  });
+  return observations;
 }
 
 /** Independently order the declared record titles; realistic names need not follow IDs. */

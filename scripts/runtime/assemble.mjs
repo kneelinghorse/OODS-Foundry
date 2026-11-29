@@ -120,7 +120,8 @@ const TRACKED_BOUNDARY_COUNTS = Object.freeze({
   // The 0.19.0 refresh adds its dated component and token exports.
   // The 0.20.0 refresh adds its dated component and token exports.
   // The 0.21.0 refresh adds its dated component and token exports.
-  "artifacts/structured-data": 87,
+  // The 0.22.0 refresh adds its dated component and token exports.
+  "artifacts/structured-data": 89,
 });
 
 export const ABSOLUTE_PATH_EXEMPTIONS = new Set([
@@ -638,6 +639,7 @@ export function shippedTrackedFiles(files, root = REPO_ROOT) {
   ]);
   return files.filter((file) => !file.startsWith("repository-objects/")
     && !/^objects\/(?:research|delivery|intelligence)\//.test(file)
+    && !/^traits\/(?:examples\/|.*\.trait\.ts$)/.test(file)
     && (!file.startsWith("artifacts/structured-data/") || read.has(file)));
 }
 

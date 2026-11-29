@@ -291,3 +291,134 @@ test("the release check passes on recorded answers and fails on a hand-edited to
   assert.equal(foreign.status, 1);
   assert.match(foreign.stderr, /must name the archive the package carries/);
 });
+
+const UID = String(process.getuid());
+const scratchDir = (t, mode) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "stays-up-"));
+  if (mode !== undefined) fs.chmodSync(dir, mode);
+  t.after(() => { try { fs.chmodSync(dir, 0o700); } catch {} fs.rmSync(dir, { recursive: true, force: true }); });
+  return dir;
+};
+const lockedHome = (t, fx) => {
+  const home = fx.home();
+  fs.chmodSync(home, 0o500); // readable, not writable: ~/.oods-foundry cannot be made
+  t.after(() => { try { fs.chmodSync(home, 0o700); } catch {} });
+  return home;
+};
+// What a client asks while connecting, a tool call, a resource read, a wait, and a ping: the start must answer each and stay up.
+async function stillUp(client) {
+  const early = await connecting(client, false);
+  const call = await client.request(20, "tools/call", { name: "probe", arguments: {} });
+  const read = await client.request(21, "resources/read", { uri: "ui://fixture/app.html" });
+  await new Promise((resolve) => setTimeout(resolve, 1500));
+  const alive = client.child.exitCode === null;
+  const ping = alive ? await client.request(22, "ping") : null;
+  return { early, call, read, alive, ping };
+}
+const refusalOf = (call) => {
+  assert.equal(call.message.result?.isError, true, `a tool call is answered as a tool error: ${call.line}`);
+  return call.message.result.content[0].text;
+};
+
+test("s256: no tar on the PATH: the start stays up, answers what was recorded, and every tool call says why and how to fix it", { timeout: 60_000 }, async (t) => {
+  if (process.getuid() === 0) return t.skip("root ignores folder permissions");
+  const fx = fixture(t);
+  const home = fx.home();
+  const nothing = scratchDir(t);
+  const client = launch(t, fx, home, { env: { PATH: nothing } });
+  const { early, call, read, alive, ping } = await stillUp(client);
+  assert.equal(early[0].message.result.serverInfo.name, "fixture-server");
+  assert.deepEqual(early[1].message.result.tools.map((tool) => tool.name), ["probe"]);
+  assert.deepEqual(early.at(-1).message.error, { code: -32601, message: "Method not found" });
+  assert.match(refusalOf(call), /could not unpack its runtime.*tar.*ENOENT.*install tar/s);
+  assert.equal(read.message.error.code, -32603);
+  assert.equal(alive, true, "still running");
+  assert.deepEqual(ping.message.result, {});
+  assert.equal(await client.close(), 0, "leaves cleanly when the client does");
+  const root = path.dirname(fx.target(home));
+  assert.deepEqual(fs.existsSync(root) ? fs.readdirSync(root) : [], [], "no lock or partial folder left");
+});
+
+test("s256: a home folder that cannot be written: the runtime goes to this user's own folder in the OS temp folder and the session runs from it", { timeout: 60_000 }, async (t) => {
+  if (process.getuid() === 0) return t.skip("root ignores folder permissions");
+  const fx = fixture(t);
+  const home = lockedHome(t, fx);
+  const tmp = scratchDir(t);
+  const client = launch(t, fx, home, { env: { TMPDIR: tmp } });
+  await connecting(client, false);
+  const probe = await client.request(20, "tools/call", { name: "probe", arguments: {} });
+  const own = path.join(tmp, `oods-foundry-${UID}`);
+  const target = path.join(own, "runtime", path.basename(fx.target(home)));
+  assert.equal(fs.realpathSync(fileURLToPath(received(probe).server)), fs.realpathSync(path.join(target, "packages/mcp-adapter/index.js")));
+  assert.equal(fs.statSync(own).mode & 0o777, 0o700, "made private");
+  assert.match(client.stderr, /unpacking the runtime into .* instead/);
+  assert.equal(await client.close(), 0);
+  const warm = launch(t, fx, home, { env: { TMPDIR: tmp } });
+  await warm.request(1, "initialize", INIT(false));
+  assert.deepEqual(received(await warm.request(2, "tools/call", { name: "probe", arguments: {} })).arguments, {});
+  assert.doesNotMatch(warm.stderr, /\[oods-foundry\]/, "the next start runs from it at once");
+  assert.equal(await warm.close(), 0);
+});
+
+test("s256: neither folder can be written: every tool call names both folders and OODS_FOUNDRY_HOME", { timeout: 60_000 }, async (t) => {
+  if (process.getuid() === 0) return t.skip("root ignores folder permissions");
+  const fx = fixture(t);
+  const home = lockedHome(t, fx);
+  const tmp = scratchDir(t, 0o500);
+  const client = launch(t, fx, home, { env: { TMPDIR: tmp } });
+  const { call, alive } = await stillUp(client);
+  const text = refusalOf(call);
+  assert(text.includes(path.join(home, ".oods-foundry/runtime")) && text.includes(path.join(tmp, `oods-foundry-${UID}`)), text);
+  assert.match(text, /OODS_FOUNDRY_HOME/);
+  assert.equal(alive, true);
+  assert.equal(await client.close(), 0);
+});
+
+test("s256: a temp folder that is not this user's alone is not used", { timeout: 60_000 }, async (t) => {
+  if (process.getuid() === 0) return t.skip("root ignores folder permissions");
+  const fx = fixture(t);
+  const home = lockedHome(t, fx);
+  const tmp = scratchDir(t);
+  const own = path.join(tmp, `oods-foundry-${UID}`);
+  fs.mkdirSync(own);
+  fs.chmodSync(own, 0o777);
+  const client = launch(t, fx, home, { env: { TMPDIR: tmp } });
+  const { call, alive } = await stillUp(client);
+  assert.match(refusalOf(call), /is not this user's alone/);
+  assert.deepEqual(fs.readdirSync(own), [], "nothing unpacked into it");
+  assert.equal(alive, true);
+  assert.equal(await client.close(), 0);
+});
+
+test("s256: a disk that fills: one sentence per folder, nothing partial left, and the start stays up", { timeout: 60_000 }, async (t) => {
+  if (process.getuid() === 0) return t.skip("root ignores folder permissions");
+  const fx = fixture(t);
+  const home = fx.home();
+  const tmp = scratchDir(t);
+  const bin = scratchDir(t);
+  // A tar that writes a little, then fails as GNU tar does on a full disk.
+  fs.writeFileSync(path.join(bin, "tar"), `#!/bin/sh\nwhile [ "$1" != "-C" ]; do shift; done\necho partial > "$2/partial-file"\nfor i in 1 2 3; do echo "tar: big.js: Wrote only 6144 of 10240 bytes" >&2; echo "tar: big.js: Cannot write: No space left on device" >&2; done\nexit 2\n`, { mode: 0o755 });
+  const client = launch(t, fx, home, { env: { TMPDIR: tmp, PATH: bin } });
+  const { call, alive } = await stillUp(client);
+  const text = refusalOf(call);
+  assert.equal(text.match(/too little free space/g)?.length, 2, text);
+  assert.equal(alive, true);
+  assert.equal(await client.close(), 0);
+  for (const root of [path.dirname(fx.target(home)), path.join(tmp, `oods-foundry-${UID}`, "runtime")]) {
+    assert.deepEqual(fs.readdirSync(root).filter((name) => name.includes(".partial-") || name.endsWith(".lock")), [], root);
+  }
+});
+
+test("s256: a runtime folder left without its marker (a temp cleaner removes it first) is replaced, not refused", { timeout: 60_000 }, async (t) => {
+  const fx = fixture(t);
+  const home = fx.home();
+  const target = fx.target(home);
+  fs.mkdirSync(path.join(target, "packages"), { recursive: true });
+  fs.writeFileSync(path.join(target, "packages/left.js"), "x");
+  const client = launch(t, fx, home);
+  await connecting(client, false);
+  const probe = await client.request(20, "tools/call", { name: "probe", arguments: {} });
+  assert.equal(probe.message.result?.isError, undefined, probe.line);
+  assert(fs.existsSync(path.join(target, ".unpacked.json")) && !fs.existsSync(path.join(target, "packages/left.js")));
+  assert.equal(await client.close(), 0);
+});

@@ -1,6 +1,6 @@
 trait:
   name: Priceable
-  version: 1.0.0
+  version: 1.0.1
   description: |
     Introduces monetization metadata with currency handling, pricing models, and billing cadence semantics.
   category: financial
@@ -167,6 +167,6 @@ metadata:
     - card
   examples:
     - Product
-    - Subscription
+    - Transaction
   references:
     - "Trait Engine Spec v0.1 §2"

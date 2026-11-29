@@ -32,10 +32,8 @@
 // and the compiled spec it already produced. On the ECHARTS path it evaluates a per-type set
 // (OODS-V154..V159 and OODS-V168..V173) over the `data` operand — the only place those charts' data exists. No
 // scorer, no corpus, no render step — #110 holds on both: the rules read, they never rebuild.
-// `accuracy:'pass'` means none of the rules OFFERED FOR THAT CHART TYPE was positively
-// detected, with accuracySummary.rulesEvaluated reporting how many actually resolved their
-// operand; it is not a claim that the chart is accurate. On the ECharts path 'pass'
-// additionally requires rulesEvaluated > 0.
+// `accuracy:'pass'` means at least one rule resolved its operand and no rule found a distortion.
+// accuracySummary.rulesEvaluated counts those rules. With none evaluated the pillar is unchecked.
 
 import { assertHcSvgPaints } from './hc-svg-paints.js';
 import { canonicalize, sha256 } from '@oods/artifacts';
@@ -606,14 +604,7 @@ async function evaluateEChartsOperand(
       branchData: operand.branchData,
       option: outcome.firstProjected,
     });
-    // 'pass' REQUIRES that at least one rule actually resolved its operand and ran. Zero
-    // resolved rules is 'unchecked', not 'pass' — whether because the type offers none
-    // (force_graph, bubble_map, flow_map) or because every offered rule's precondition was
-    // absent. This is STRICTER than the cartesian path, which reports 'pass' with
-    // rulesEvaluated:0 (the s170 semantics, deliberately untouched here): on that path the
-    // reader is told to read 'pass' together with rulesEvaluated; aligning the two is a
-    // separate item (decision #1453), not the #781 hole s175 m04 closed. On the new path
-    // there was no reason to inherit it.
+    // The pillar is unchecked when the chart offers no rule or every rule lacks its operand.
     //
     // The two 'unchecked' flavours are then told apart by devices, never by silence: NO
     // operand -> no accuracySummary + the operand-absent note; operand present but nothing
@@ -921,14 +912,13 @@ async function certifyAtScope(input: ArtifactCertifyInput, scope: TokenScope): P
     // pillar to 'ungradeable' with a note (s175 m04) — it NEVER turns a valid conformance
     // verdict into a status:error, and it pulls conformant false below. Every finding maps
     // into the EXISTING closed $defs/finding shape; the ruleId is carried by the registered
-    // code, so the shape needs no new field. Both branches overwrite the init, so the
-    // cartesian accuracy pillar never reports 'unchecked'.
+    // code, so the shape needs no new field. A run with no rule subject is unchecked.
     let accuracy: AccuracyVerdict = 'unchecked';
     let accuracySummary: CertifyAccuracySummary | undefined;
     const accuracyNotes: string[] = [];
     try {
       const result = evaluateAccuracyRules(certifySpec, compiled);
-      accuracy = result.findings.length > 0 ? 'fail' : 'pass';
+      accuracy = result.findings.length > 0 ? 'fail' : result.rulesEvaluated > 0 ? 'pass' : 'unchecked';
       accuracySummary = { rulesEvaluated: result.rulesEvaluated, failing: result.findings.length };
       accuracyNotes.push(...result.notes);
       for (const finding of result.findings) {

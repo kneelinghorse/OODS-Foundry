@@ -1,5 +1,5 @@
 {
-  "source": "0.21.0",
+  "source": "0.22.0",
   "definitions": {
     "domains/saas-billing/objects/Invoice.object.yaml": {
       "name": "Invoice",
@@ -113,8 +113,8 @@
     },
     "objects/core/Subscription.object.yaml": {
       "name": "Subscription",
-      "version": "2.1.0",
-      "digest": "48e0b810df91b1bd25b79fd7ce22a990132cd0015044373ff3d8406e33d70736"
+      "version": "2.2.0",
+      "digest": "9c1ae357bbe16ad8fb46431d668fd3da0714167d71009e6a016ec2413a5b0240"
     },
     "objects/core/Task.object.yaml": {
       "name": "Task",
@@ -123,8 +123,8 @@
     },
     "objects/core/Transaction.object.yaml": {
       "name": "Transaction",
-      "version": "1.4.1",
-      "digest": "387959b848f7359f83649362b7b3f44ba8d18604b47c3d8c48267354799999e6"
+      "version": "1.5.0",
+      "digest": "f3565408d4e59b7e7a1f2e8aacce4072c93b33761f53f94c87d5deec2c25b4e5"
     },
     "objects/core/User.object.yaml": {
       "name": "User",
@@ -158,18 +158,18 @@
     },
     "traits/content/Labelled.trait.yaml": {
       "name": "Labelled",
-      "version": "2.0.0",
-      "digest": "6f4f89f27f540ca87bed975af91051022b514d8536d948df88112ab05cbeb91b"
+      "version": "2.0.1",
+      "digest": "e5f2c8144727ab8b57c6c56d2cdf96e1d52cd044bce4a838023c3dee3c0f8810"
     },
     "traits/core/Actor.trait.yaml": {
       "name": "Actor",
-      "version": "1.0.2",
-      "digest": "fccf906ce5dc97f1b2857aecb362ab63ab5c59ed942d3c1f3bcff7568f5104ae"
+      "version": "1.0.3",
+      "digest": "c8b779a0ae5d978e66381271b4de0dc4283fb70659d5d091125cbbb46df609af"
     },
     "traits/core/Addressable.trait.yaml": {
       "name": "Addressable",
-      "version": "1.0.0",
-      "digest": "d102e94e8282048cf6ed878c27f19a2173771e5a7bf7e39820986812b1e176a4"
+      "version": "1.0.1",
+      "digest": "45b8ef6dfe91e78b84931732e7381f594ca3148a04dfc730c01d38707773739a"
     },
     "traits/core/Approvable.trait.yaml": {
       "name": "Approvable",
@@ -188,13 +188,13 @@
     },
     "traits/core/Authable.trait.yaml": {
       "name": "Authable",
-      "version": "1.1.0",
-      "digest": "92c22ec6c4df5a75a78b3f0d79418fb205c301b745073fc24a1234b14a3b52ce"
+      "version": "1.1.1",
+      "digest": "0bab216518fd3be8a1413d82ec777182c4a73edbfdc997a6c1c49fc189a5cf39"
     },
     "traits/core/Classifiable.trait.yaml": {
       "name": "Classifiable",
-      "version": "1.0.0",
-      "digest": "e18630cfa6b11c39f5ec9c62ea2fe4b5d5554499f6a3c138f2bcd358fc3cb897"
+      "version": "1.0.1",
+      "digest": "ab47081bb0a6f2d550c8f6bfb229f276052497859925e8bbcb464fa5e4b43d9e"
     },
     "traits/core/Closeout.trait.yaml": {
       "name": "Closeout",
@@ -203,8 +203,8 @@
     },
     "traits/core/Communicable.trait.yaml": {
       "name": "Communicable",
-      "version": "1.0.0",
-      "digest": "d5d1c54dd772d36364e259e07f7c5919c040ceb9c694f662a59e7e6ceb30c02f"
+      "version": "1.0.1",
+      "digest": "f5023dbbbb724baa8252d2ed45d2a0d8a333ae840fae573d755b37f8150e0eb9"
     },
     "traits/core/Decision.trait.yaml": {
       "name": "Decision",
@@ -218,8 +218,8 @@
     },
     "traits/core/Preferenceable.trait.yaml": {
       "name": "Preferenceable",
-      "version": "1.0.0",
-      "digest": "6f6fa63d2e3b150a352c3c8c75d94e61459c27f430412177bf735e02856b7dd0"
+      "version": "1.0.1",
+      "digest": "63d11f31497c0ffd4f54f77edc3fe2447b28c30ef08d6a221b1e99f487fb5890"
     },
     "traits/core/Provenanced.trait.yaml": {
       "name": "Provenanced",
@@ -228,43 +228,43 @@
     },
     "traits/core/Remembered.trait.yaml": {
       "name": "Remembered",
-      "version": "1.0.0",
-      "digest": "4a88264b083ba3d42e3042f76b02c27c4220a098b6ac6231a7f480ff93918cb9"
+      "version": "1.0.1",
+      "digest": "bdca9ead94e1f3b054f3fe9f3b2302d7cd09f33f50e31ad2f92b3e26935d105c"
     },
     "traits/financial/Billable.trait.yaml": {
       "name": "Billable",
-      "version": "2.1.0",
-      "digest": "fc37b7a3001a942488aab92a500c73ea0bf4e9a5477c7a09c0ee3834d4c67d33"
+      "version": "2.1.1",
+      "digest": "09e892a06b5b088d713bd5f3e9aa5a3249bc32a89516dabde03abfbc9cc4972e"
     },
     "traits/financial/Priceable.trait.yaml": {
       "name": "Priceable",
-      "version": "1.0.0",
-      "digest": "5191f1c3a689f1a3e3e8e3027443230b3d42f224abc016a4cac901ffecd3c3bd"
+      "version": "1.0.1",
+      "digest": "e3c1038c63b830015613decd72fc4faa5ceecf8a7605ced588b28d594497669c"
     },
     "traits/lifecycle/Archivable.trait.yaml": {
       "name": "Archivable",
-      "version": "2.0.0",
-      "digest": "11f0ef44c61b023ec2b207d7d92bf3f5b9cb754b11c74f37d7027703a1c71a41"
+      "version": "2.0.1",
+      "digest": "ca449ce1859cbe9cda713e9d27564d4a370c8e377775d6e47c998845584246cc"
     },
     "traits/lifecycle/Auditable.trait.yaml": {
       "name": "Auditable",
-      "version": "1.4.0",
-      "digest": "330ce74327aa2f9f62f52b7edbc0294e51d9b5974ab12238873c86137fd5ff30"
+      "version": "1.4.1",
+      "digest": "5eef3f3bab8a8801c5967c47aedcf9ce2cd002b1d44aed006746cc7887cd1841"
     },
     "traits/lifecycle/Cancellable.trait.yaml": {
       "name": "Cancellable",
-      "version": "1.0.0",
-      "digest": "9ec5e90520a0da5434cbc8cee8ce1e82f8dd958057bf5ddad6ad286ae98e8e36"
+      "version": "1.0.1",
+      "digest": "ef30e7193f47f8f605d6cef8f99f534af2aedd2fc069a43be4f7ed8555c3982b"
     },
     "traits/lifecycle/Stateful.trait.yaml": {
       "name": "Stateful",
-      "version": "2.5.1",
-      "digest": "84e59510eddb852e9cfd3de9dd587b7db55403d2c097f5c33dcaedb1952d5fd3"
+      "version": "2.5.2",
+      "digest": "6ca51886e6463cda0dd44e30ea692ef7dccf0b0a6230a14506f2d436e10df3c5"
     },
     "traits/lifecycle/Supersedable.trait.yaml": {
       "name": "Supersedable",
-      "version": "1.0.0",
-      "digest": "488ffe84a50406f9011780b2a98e0cba28a5058368581965e6e5209fc435d317"
+      "version": "1.0.1",
+      "digest": "9f375f522d23632397b881dfbb53fd02693195320570b14caa53d4633d159452"
     },
     "traits/lifecycle/Timestampable.trait.yaml": {
       "name": "Timestampable",
@@ -273,18 +273,18 @@
     },
     "traits/structural/Ownerable.trait.yaml": {
       "name": "Ownerable",
-      "version": "1.0.0",
-      "digest": "3de0c9b133d6604617eb1bf10e92b905cbac5d8d2507dc3fa0a2c295aee2b926"
+      "version": "1.0.1",
+      "digest": "6da57d7247176d480366aa134afb463c7f8ac9d3720e947bd3a1ac8645137984"
     },
     "traits/visual/Colorized.trait.yaml": {
       "name": "Colorized",
-      "version": "2.0.3",
-      "digest": "d91d51048f188cfb1488ac610619f547d6ba693d9d6e6e51b20310c4982e3ead"
+      "version": "2.0.4",
+      "digest": "336138319710ac839762c03efdac123a275448f18e44b64847359772f0f2013f"
     },
     "traits/visual/Statusable.trait.yaml": {
       "name": "Statusable",
-      "version": "1.0.2",
-      "digest": "969fe24980e2c21f31caee0e0f274149ff30a29cde1346ffdd6e5be87c567ccc"
+      "version": "1.0.3",
+      "digest": "f0e6128759aa5775af1919735f012c9f1c7958ea04d853cf012618c89f599bec"
     },
     "traits/viz/encoding-color.trait.yaml": {
       "name": "EncodingColor",

@@ -31,6 +31,7 @@ import { parameterProblems } from '../../src/objects/parameter-validation.js';
 import { renderRecordBody } from '../../src/render/record-renderer.js';
 import { handle as compose } from '../../src/tools/design.compose.js';
 import { handle as generate } from '../../src/tools/code.generate.js';
+import { validateDefinition } from '../../src/tools/object.validate.js';
 import { handle as objectTool } from '../../src/tools/object.js';
 import { seedPreviewModel, schemaNodes } from '../../src/codegen/preview-model.js';
 import type { UiSchema } from '../../src/schemas/generated.js';
@@ -64,7 +65,7 @@ describe('core/Remembered is a shipped trait', () => {
     expect(listTraits()).toContain('Remembered');
     expect(listTraits()).toHaveLength(56);
     const trait = loadTrait('core/Remembered');
-    expect(trait.trait).toMatchObject({ name: 'Remembered', version: '1.0.0', category: 'core' });
+    expect(trait.trait).toMatchObject({ name: 'Remembered', version: '1.0.1', category: 'core' });
     expect(Object.keys(trait.schema)).toEqual(FIELDS);
     for (const field of FIELDS.filter(name => name.endsWith('_id'))) expect(trait.schema[field]!.type, field).toBe('string');
     for (const field of INSTANTS) expect(trait.schema[field]!.type, field).toBe('datetime');
@@ -116,8 +117,7 @@ describe('core/Remembered is a shipped trait', () => {
     expect(description).toContain('A memory is a claim, not a fact');
     expect(description).toContain('OODS Foundry does not store, remove, share or check a memory');
     expect(description).toContain('Removing a memory removes the entry, not what it shaped.');
-    // Foundry never says deleted, erased or forgotten in its own voice (settled 6).
-    expect(description).not.toMatch(/\b(?:deleted|erased|forgotten)\b/i);
+    expect(description).toContain('The words are hidden if the record keeps a removal time or its state is removed, forgotten, deleted or erased.');
   });
 });
 
@@ -170,6 +170,13 @@ describe('the record trait composed onto a team\'s own memory record, in every c
       'samples:',
       yamlSample(full), yamlSample(unknown), yamlSample(removed), yamlSample(leaky),
     ].join('\n') + '\n');
+    const note = fs.readFileSync(path.join(home, 'objects', 'Note.object.yaml'), 'utf8');
+    const alternate = note.replace('name: Note', 'name: PurgedNote')
+      .replaceAll(/\bremoved\b/g, 'purged')
+      .replace('name: core/Remembered', 'name: core/Remembered\n    fieldBindings: { removed_at: purge_time }')
+      .replace('schema:\n', 'schema:\n  purge_time: { type: datetime, required: false, description: When the memory was purged. }\n')
+      .replaceAll(/^(\s*)removed_at:/gm, '$1purge_time:');
+    fs.writeFileSync(path.join(home, 'objects', 'PurgedNote.object.yaml'), alternate);
     // A record that points at a memory: it keeps the memory's name, never its words.
     fs.writeFileSync(path.join(home, 'objects', 'Reply.object.yaml'), [
       'object: { name: Reply, version: 1.0.0, domain: test, description: A test reply that names the memory it was shaped by. }',
@@ -307,6 +314,29 @@ describe('the record trait composed onto a team\'s own memory record, in every c
         expect(detail[renderer], renderer).toContain('title="Removed: the product that holds it reports it removed."');
       }
     }
+  });
+
+  it('hides a purged memory everywhere when the product sends the bound removal time', async () => {
+    const { removed_at, ...record } = leaky;
+    const purged = { ...record, status: 'purged', purge_time: removed_at };
+    const stillKept = { ...full, words: 'Memory still kept here.' };
+    for (const context of ['detail', 'card', 'list'] as const) {
+      const page = await pages(context, [purged], 'PurgedNote');
+      const active = await pages(context, [stillKept], 'PurgedNote');
+      for (const renderer of RENDERERS) {
+        expect(shown(page[renderer]), renderer + ' ' + context).toContain(purged.name as string);
+        expect(shown(page[renderer]), renderer + ' ' + context).not.toMatch(/Has two overdue invoices|A chat on 3 Sep|They were paid on 4 Sep|Removing it would leave/);
+        expect(shown(active[renderer]), renderer + ' ' + context).toContain(stillKept.words);
+      }
+    }
+  });
+
+  it('warns when neither the lifecycle nor a kept removal time can hide the words', () => {
+    const yaml = fs.readFileSync(path.join(home, 'objects', 'PurgedNote.object.yaml'), 'utf8');
+    const phrase = 'so a removed memory\'s words would still be drawn';
+    const withoutTime = yaml.replace('removed_at: purge_time', 'removed_at: null');
+    expect(validateDefinition(yaml).warnings.join(' ')).not.toContain(phrase);
+    expect(validateDefinition(withoutTime).warnings.join(' ')).toContain(phrase);
   });
 
   it('keeps the memory\'s name, never its words, on a record that points at it', async () => {

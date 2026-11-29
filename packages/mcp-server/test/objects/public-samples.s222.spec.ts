@@ -12,8 +12,7 @@ import { recordNameField, recordSummaryField } from '../../src/compose/record-la
 import { loadObject } from '../../src/objects/object-loader.js';
 import { composeObject } from '../../src/objects/trait-composer.js';
 import type { FieldSchemaEntry, UiSchema } from '../../src/schemas/generated.js';
-// The live authority for the subscription machine (traits/lifecycle/Stateful.trait.yaml governanceExamples).
-import { SUBSCRIPTION_TRANSITIONS } from '../../../../src/domain/billing/states.js';
+import { declaredOrder } from '../../src/objects/state-actions.js';
 
 type Sample = Record<string, unknown>;
 // s247-m02: Approval joins the list (its eight samples pass as authored) and so does Task, the fourteenth public object.
@@ -77,7 +76,7 @@ describe.each(PUBLIC)('%s samples', name => {
     if (!lifecycle) { expect(fields.state_history).toBeUndefined(); return; }
     const states = lifecycle.states as string[];
     const initial = lifecycle.initialState as string;
-    const governed = name === 'Subscription' ? new Set(SUBSCRIPTION_TRANSITIONS.map(transition => `${transition.from}>${transition.to}`)) : undefined;
+    const governed = declaredOrder(loadObject(name));
     for (const sample of samples) {
       const history = sample.state_history as Array<{ from: string | null; to: string; at: string; reason: string }>;
       expect(history.length).toBeGreaterThanOrEqual(2);
@@ -92,7 +91,7 @@ describe.each(PUBLIC)('%s samples', name => {
         if (index > 0) expect(entry.from, `${String(sample.status)} history continuity`).toBe(history[index - 1]!.to);
         if (entry.from === null) { expect(index).toBe(0); return; }
         expect(entry.to).not.toBe(entry.from);
-        if (governed) expect(governed.has(`${entry.from}>${entry.to}`), `${entry.from} -> ${entry.to}`).toBe(true);
+        if (governed) expect(governed[entry.from]?.includes(entry.to), `${entry.from} -> ${entry.to}`).toBe(true);
       });
       expect(history.at(-1)!.to).toBe(sample.status);
     }

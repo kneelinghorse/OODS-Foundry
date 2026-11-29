@@ -1,3 +1,4 @@
+import { statusFieldOf } from '../objects/field-bindings.js';
 import { listObjects, loadObject } from '../objects/object-loader.js';
 import { declaredActions, declaredOrder, stateActionEvent } from '../objects/state-actions.js';
 import { unitFieldLabel } from '../compose/unit-field-label.js';
@@ -181,7 +182,7 @@ export const STATUS_WHEN_OPENED = 'statusWhenOpened';
 export function orderedStatusSelect(node: UiElement, objectSchema: Record<string, FieldSchemaEntry> | undefined, objectName: string | undefined, options: unknown = node.props?.options): { field: string; options: unknown[]; order: Record<string, string[]> } | undefined {
   if (node.component !== 'StatusSelector' || !objectName) return undefined;
   const field = node.props?.field;
-  if (typeof field !== 'string' || !Array.isArray(options) || ownFieldSchemaEntry(objectSchema, field)?.semanticType !== 'status.state') return undefined;
+  if (typeof field !== 'string' || !Array.isArray(options) || field !== statusFieldOf(objectSchema) || !ownFieldSchemaEntry(objectSchema, field)) return undefined;
   let order: Record<string, string[]> | undefined;
   try { order = declaredOrder(loadObject(objectName)); } catch { return undefined; }
   return order ? { field, options, order } : undefined;
@@ -199,7 +200,7 @@ export const RECORD_STATE_PROPS = [STATUSES_PROP, OPENED_STATUSES_PROP, WHEN_UNS
 
 /** The React and Vue expression that draws a place only where its declared states and unset field allow, if it declares any. */
 export function recordStateCondition(node: UiElement, objectSchema: Record<string, FieldSchemaEntry> | undefined, framework: 'react' | 'vue'): string | undefined {
-  const status = snakeToCamel(Object.keys(objectSchema ?? {}).find(name => objectSchema?.[name]?.semanticType === 'status.state') ?? 'status');
+  const status = snakeToCamel(statusFieldOf(objectSchema));
   const states = (value: unknown) => `[${String(value).split(' ').filter(Boolean).map(javascriptSingleQuotedString).join(', ')}]`;
   const parts: string[] = [];
   if (typeof node.props?.[STATUSES_PROP] === 'string') parts.push(`${states(node.props[STATUSES_PROP])}.includes(String(${status}))`);
@@ -937,6 +938,19 @@ export interface FieldPropEnrichment {
   required?: boolean;
   options?: Array<{ label: string; value: string }>;
   type?: string;
+  minLength?: number;
+  maxLength?: number;
+  pattern?: string;
+  min?: string;
+  max?: string;
+  step?: string;
+}
+
+/** JSON Schema searches within a string. Native pattern checks the entire value under Unicode sets. */
+export function htmlFieldPattern(pattern: string): string | undefined {
+  const wrapped = `[\\s\\S]*(?:${pattern})[\\s\\S]*`;
+  try { new RegExp(wrapped, 'v'); } catch { return undefined; }
+  return wrapped;
 }
 
 /**
@@ -990,6 +1004,23 @@ export function resolveFieldProps(
     if (entry.required && existing.required === undefined) {
       props.required = true;
     }
+  }
+
+  const dataType = entry.type.replace(/\?$/, '');
+  const inputType = existing.type ?? props.type ?? 'text';
+  const textInput = node.component === 'Input' && ['text', 'search', 'url', 'tel', 'email', 'password'].includes(String(inputType));
+  if (textInput || node.component === 'Textarea') {
+    if (entry.minLength !== undefined && existing.minLength === undefined) props.minLength = entry.minLength;
+    if (entry.maxLength !== undefined && existing.maxLength === undefined) props.maxLength = entry.maxLength;
+    if (textInput && entry.pattern !== undefined && existing.pattern === undefined) {
+      const pattern = htmlFieldPattern(entry.pattern);
+      if (pattern !== undefined) props.pattern = pattern;
+    }
+  }
+  if (node.component === 'Input' && inputType === 'number') {
+    if (entry.minimum !== undefined && existing.min === undefined) props.min = String(entry.minimum);
+    if (entry.maximum !== undefined && existing.max === undefined) props.max = String(entry.maximum);
+    if (dataType === 'number' && existing.step === undefined && (props.min !== undefined || props.max !== undefined || existing.min !== undefined || existing.max !== undefined)) props.step = 'any';
   }
 
   // Enum options for Select-like components (s223-m02: SegmentedControl and Combobox take Select's options)
@@ -1062,6 +1093,10 @@ export type FieldContentResolution = {
  * Resolve how a field should be injected into a component's codegen output.
  * Returns null if the component has no field binding or uses strategy 'none'.
  */
+export function nullableDisplayExpression(expression: string, field: FieldSchemaEntry | undefined): string {
+  return field?.type.endsWith('?') ? `(${expression} ?? undefined)` : expression;
+}
+
 export function resolveChildContent(
   node: UiElement,
   objectSchema?: Record<string, FieldSchemaEntry>,
@@ -1095,11 +1130,11 @@ export function resolveChildContent(
       // `field` remains the value that must be rendered. The generated runtime
       // binding therefore replaces that static authoring label.
       if (existing.label !== undefined && node.component !== 'PriceBadge') return null;
-      return { strategy, fieldName, propName: 'label', isChildren: false };
+      return { strategy, fieldName: nullableDisplayExpression(fieldName, objectSchema?.[fieldProp]), propName: 'label', isChildren: false };
     case 'status-prop':
       // Don't override an explicitly set status prop
       if (existing.status !== undefined) return null;
-      return { strategy, fieldName, propName: 'status', isChildren: false };
+      return { strategy, fieldName: nullableDisplayExpression(fieldName, objectSchema?.[fieldProp]), propName: 'status', isChildren: false };
     default:
       return null;
   }
@@ -1445,7 +1480,7 @@ export function resolveFrameworkRecipeProps(
   if (node.component === 'StatusBadge' && props.content === undefined && !node.children?.length) {
     const field = props.statusField ?? props.field;
     if (typeof field === 'string' && ownFieldSchemaEntry(objectSchema, field)?.enum?.length) {
-      bindings.push({ sourceProp: typeof props.statusField === 'string' ? 'statusField' : 'field', targetProp: 'content', expression: displayFieldExpression(field, objectSchema) });
+      bindings.push({ sourceProp: typeof props.statusField === 'string' ? 'statusField' : 'field', targetProp: 'content', expression: nullableDisplayExpression(displayFieldExpression(field, objectSchema), objectSchema?.[field]) });
       boundTargets.add('content');
     }
   }
@@ -1480,10 +1515,18 @@ export function resolveFrameworkRecipeProps(
       ? 'amountCents'
       : defaultTarget;
     if (props[targetProp] !== undefined || boundTargets.has(targetProp)) continue;
+    const named = NAMING_COMPONENTS.has(node.component);
+    const expression = node.component === 'PreferenceEditor' && sourceProp === 'documentField'
+      ? `JSON.stringify(${snakeToCamel(sourceField)} ?? {}, null, 2)`
+      : named && ['titleField', 'labelField'].includes(sourceProp)
+        ? namingFieldExpression(sourceField, objectSchema)
+        : snakeToCamel(sourceField);
     bindings.push({
       sourceProp,
       targetProp,
-      expression: node.component === 'PreferenceEditor' && sourceProp === 'documentField' ? `JSON.stringify(${snakeToCamel(sourceField)} ?? {}, null, 2)` : NAMING_COMPONENTS.has(node.component) && ['titleField', 'labelField'].includes(sourceProp) ? namingFieldExpression(sourceField, objectSchema) : snakeToCamel(sourceField),
+      expression: targetProp === 'status' || (named && ['title', 'subtitle', 'label', 'supporting'].includes(targetProp))
+        ? nullableDisplayExpression(expression, objectSchema?.[sourceField])
+        : expression,
     });
     boundTargets.add(targetProp);
   }

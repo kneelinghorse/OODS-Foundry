@@ -63,7 +63,7 @@
     },
     "accuracySummary": {
       "type": "object",
-      "description": "How the accuracy pillar was reached. Present when rules completed: on Cartesian calls and ECharts calls with data. Absent without an ECharts operand or on an evaluator fault. rulesEvaluated counts resolved rule operands; a rule whose precondition is absent is not counted and explains why in notes. The ECharts operand profile requires at least one evaluated rule and zero failing rules.",
+      "description": "How the accuracy pillar was reached. Present when rules completed: on Cartesian calls and ECharts calls with data. Absent without an ECharts operand or on an evaluator fault. rulesEvaluated counts resolved rule operands. A rule with nothing of its kind to check is excluded and explains why in notes. The ECharts operand profile requires at least one evaluated rule and zero failing rules.",
       "required": [
         "rulesEvaluated",
         "failing"
@@ -71,7 +71,7 @@
       "properties": {
         "rulesEvaluated": {
           "type": "integer",
-          "description": "How many offered rules resolved their operand and ran. Cartesian charts offer four rules; each ECharts-primary type offers one to three. An unresolved precondition is excluded from this count and explained in notes. Always read accuracy pass together with this number."
+          "description": "How many offered rules resolved their operand and ran. Cartesian charts offer four rules; each ECharts-primary type offers one to three. A rule with no applicable subject or an unresolved precondition is excluded and explained in notes."
         },
         "failing": {
           "type": "integer",
@@ -150,7 +150,7 @@
             "ungradeable",
             "unchecked"
           ],
-          "description": "Structural accuracy from the four Cartesian rules or the per-type ECharts data rules. Fail means a registered rule found a distortion; ungradeable means evaluation faulted; unchecked means no operand or no resolved rule. ECharts pass requires at least one evaluated rule with no findings. Its operand profile fails on fail, ungradeable or unchecked. Cartesian zero-rule semantics remain unchanged. Offered rules and evaluated rules are distinct; pass does not claim complete chart accuracy."
+          "description": "Structural accuracy from the four Cartesian rules or the per-type ECharts data rules. Fail means a registered rule found a distortion; ungradeable means evaluation faulted; unchecked means no operand or no resolved rule. On both paths pass needs at least one rule that had something to check and no findings. When no rule applies, accuracy is unchecked. The ECharts operand profile fails on fail, ungradeable or unchecked. Offered rules and evaluated rules are distinct; pass does not claim complete chart accuracy."
         }
       },
       "additionalProperties": false

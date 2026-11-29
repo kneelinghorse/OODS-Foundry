@@ -31,7 +31,7 @@ When someone tells an agent it can keep doing something, what gets saved, and wh
 | `Timestampable` | When it was asked for and last changed, and its latest event (given, paused, resumed, ended or updated) and when. |
 | `Ownerable` | The one who answers for it: a person or a team, never an agent. |
 
-**Its terms are never edited in place.** A change of terms is a new grant that names the one it replaces; the old one ends as replaced and is kept whole. A renewal is a replacement with a later end.
+**Its form shows the terms as facts.** A change of terms is a new grant that names the one it replaces; the old one ends as replaced and is kept whole. A renewal is a replacement with a later end.
 
 ## The seats
 
@@ -39,7 +39,7 @@ When someone tells an agent it can keep doing something, what gets saved, and wh
 |---|---|
 | **Asked for by** | A person, or the agent itself. |
 | **Given by** | A person, with the capacity they gave it in ("Finance manager, Tidewater Co-op"). |
-| **For** | A person or an organization. Never an agent. |
+| **For** | Your product's rule gives this seat to a person or an organization, never an agent. The record keeps their id and name, and the page shows the name. |
 | **Held by** | An agent, or a person standing in for someone. |
 | **Answers for it** | A person or a team. By default, the one who gave it. |
 | **Ended by** | Who ended it, and why. |
@@ -52,15 +52,19 @@ The seats are fields at the top of the record, so a search for a name on the Gra
 
 A grant's terms are:
 - what it covers, in a few words;
-- three lines for this party, in the agent's own convention: what goes ahead with no one asked, what needs a yes first, and what never happens. Anything no line names never happens;
+- three lines for this party, in the agent's own convention: what goes ahead with no one asked, what needs a yes first, and what never happens. Your product treats anything no line names as disallowed;
 - money limits per use and per period, in the currency’s minor units, and a maximum number of uses per period;
 - conditions in words, which are shown and not checked;
 - an end (below).
 
-Three layers apply to an agent acting for a party, each with its own owner, and the stricter always wins:
+OODS Foundry shows the three lines. Your product checks what an agent does against them.
+
+Your product applies three layers to an agent acting for a party. Each has its own owner, and the stricter wins.
 - **The agent's own lines** are its sponsor's ceiling. "Never" is never lifted. "Asks first" means the action needs a yes: asked each time, or given in advance by a standing yes under a grant (below).
-- **The grant** is the party's: it can narrow the agent's lines for that party, never widen them.
+- **The grant** is the party's: your product lets it narrow the agent's lines for that party, never widen them.
 - **The thing's own rule** (`Approvable`, see [Approvals as decisions](approvals-as-decisions.md)) is your product's: which change of a payment or an article needs which level of yes.
+
+OODS Foundry shows each layer as the records hold it. Your product compares the layers. Foundry's samples follow the rule.
 
 **A budget on a grant is the money it may move.** The cost of the agent's work is not on the grant.
 
@@ -100,7 +104,7 @@ Reconfirmation means asking the person who gave a grant whether it should still 
 
 ## "Always allow" is a grant inside a grant
 
-A standing yes for one action is a new grant inside the grant it narrows. It has the same holder and the same party, covers one action, carries its own bounds and end, ends no later than the grant it sits in, and can be ended alone. It is given by someone who may give the first grant, never by its holder; the holder may ask for it. It never names an action the first grant or the holder never allows. Where its action moves money, it carries an amount per use, an amount per period, a count and an end.
+By your product's rule, a standing yes for one action is a new grant inside the grant it narrows. It has the same holder and the same party, covers one action, carries its own bounds and end, ends no later than the grant it sits in, and can be ended alone. It is given by someone who may give the first grant, never by its holder; the holder may ask for it. It never names an action the first grant or the holder never allows. Where its action moves money, it carries an amount per use, an amount per period, a count and an end. OODS Foundry's samples follow these rules. Your product checks your team's records.
 
 ## Taking it back
 
@@ -121,9 +125,9 @@ A change made under a grant can say which grant it was, through two optional fie
 | `grant_id` | the Grant the change was made under |
 | `grant_name` | the grant, as shown |
 
-Every history prints the grant after any approval and before the task: **Billing Agent for Tidewater Co-op · approved by Ruth Adeyemi (level: Approval) · grant: Tidewater invoices and payments · task: Get INV-2026-0155 paid**. A change a standing yes allowed was approved by no one, so its line names the grant and no approver: "Billing Agent for Tidewater Co-op · grant: Resend returned transfers". The grant's id stays in the record's data. It is a pointer, not a link: a generated app holds one object's records, so the line cannot open the grant. In OODS Foundry's samples, every line an agent writes for a party names the grant it acted under.
+Every history prints the grant after any approval and before the task: **Billing Agent for Tidewater Co-op · approved by Ruth Adeyemi (level: Approval) · grant: Tidewater invoices and payments · task: Get INV-2026-0155 paid**. A change a standing yes allowed was approved by no one, so its line names the grant and no approver: "Billing Agent for Tidewater Co-op · grant: Resend returned transfers". The grant's id stays in the record's data. It is a pointer, not a link: a generated app holds one object's records, so the line cannot open the grant. In the samples, an agent acting under a grant names it. The Inventory Agent acts for its sponsor without a grant.
 
-The task still keeps no field for the grant, because a task gives no authority: in OODS Foundry's samples, each line its doer writes for the party names the grant (see [Tasks as asks](tasks-as-asks.md)).
+The task still keeps no field for the grant, because a task gives no authority: when a task change is made under a grant, its history names that grant (see [Tasks as asks](tasks-as-asks.md)).
 
 ## The example
 

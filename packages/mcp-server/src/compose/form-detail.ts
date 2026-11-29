@@ -30,6 +30,7 @@ export const KEPT_BESIDE_PATTERN = 'kept-beside-pattern';
 
 const controls = new Set(['Input', 'Select', 'SegmentedControl', 'Combobox', 'Textarea', 'DatePicker', 'Checkbox', 'Switch', 'Toggle', 'StatusSelector', 'CancellationForm', 'BillingAmountInput', 'BillingIntervalSelector']);
 /** The plain field editors a requested control may stand in for; composite editors (a status selector) keep their place. */
+const isRecordEditor = (component: string) => controls.has(component) || /(?:Editor|Form|Picker|Selector|Input)$/.test(component);
 const fieldControls = new Set(['Input', 'Select', 'SegmentedControl', 'Combobox', 'Textarea', 'DatePicker', 'Checkbox', 'Switch', 'Toggle']);
 /**
  * s223-m02 (#2527 ruling 12): the control a field's semantics ask for (`ui_hints.component`) edits it in a form when it can
@@ -74,6 +75,18 @@ export function formFactFields(composed: ComposedObject | undefined): Set<string
     if (hints?.component === 'CurrencyAmount' && typeof hints.currencyField === 'string' && composed?.schema[hints.currencyField]) facts.add(hints.currencyField);
   }
   return facts;
+}
+
+/** A control editing a displayed form fact anywhere on the supplied screen. */
+export function findFormFactEdit(schema: UiSchema, composed: ComposedObject): { node: UiElement; field: string } | undefined {
+  const facts = formFactFields(composed);
+  if (!facts.size) return undefined;
+  for (const screen of schema.screens) {
+    const node = findNode(screen, node => !node.collectionControl && isRecordEditor(node.component)
+      && boundFields(node.props).some(field => facts.has(field)));
+    if (node) return { node, field: boundFields(node.props).find(field => facts.has(field))! };
+  }
+  return undefined;
 }
 
 /**

@@ -1,30 +1,18 @@
 trait:
   name: Billable
-  version: 2.1.0
-  description: |
-    Recurring billing mechanics trait that normalizes cycle tracking, payment timing,
-    and period management for subscription-based entities. Billable owns the billing
-    CYCLE — when payments occur, how periods progress, and what the payment state is.
+  version: 2.1.1
+  description: >-
+    The billing cycle of a recurring charge, as the product's billing system records it, including the amount,
+    interval, current period and the latest payment's status. When a generated workflow store restarts an
+    active term, it defaults the next payment to due now and pending and keeps any explicit period edits.
 
-    DISTINCT from Priceable — Priceable handles PRICING (amount, currency, models).
-    Billable handles RECURRENCE (cycles, periods, payment timing, proration).
-    A Subscription composes both: Priceable for "how much" and Billable for "when/how".
+    Billable holds when a recurring charge falls due. Priceable holds a one-off price. Subscription composes
+    Billable and keeps its own amount and currency.
 
-    Core concepts:
-    - Billing Cycle: current_period_start → current_period_end with progress tracking
-    - Payment Timing: prepaid (charge at period start) vs postpaid (charge at period end)
-    - Proration: fractional billing when mid-cycle changes occur, with preview/commit
-      timing (proration_date), a charge-timing policy (prorationBehavior), and
-      billing-anchor-reset disclosure
-    - Payment Status: tracks the outcome of the most recent collection attempt
-    - Cycle Anchoring: fixed day-of-month for consistent renewal dates
-
-    PRORATION SCOPE (trait-split gap): proration semantics live ONLY on this CORE
-    financial/Billable trait. The saas-billing domain trait SaaSBillingBillable
-    (domains/saas-billing/traits/billable.trait.yaml) does NOT expose proration, so a
-    Subscription composing only SaaSBillingBillable silently CANNOT prorate. To enable
-    proration for a SaaS subscription, compose financial/Billable (as the core
-    Subscription object does, alias SubscriptionBilling).
+    A generated app's store starts a new period when an active record's amount, currency or interval changes.
+    The period starts now and its payment is due now and pending, whatever paymentTiming says. The billing
+    system handles proration and sets the billing anchor. The proration_amount and proration_date fields hold
+    what it computed. OODS Foundry computes neither. SaaSBillingBillable has no proration fields.
   category: financial
   tags:
     - billing
@@ -60,10 +48,10 @@ parameters:
   - name: paymentTiming
     type: string
     required: false
-    description: |
-      Whether the billing entity charges at the start of the period (prepaid)
-      or at the end (postpaid). Affects cycle progress interpretation and
-      dunning trigger points.
+    description: >-
+      Whether your billing system charges at the start of the period (prepaid) or at the end (postpaid). OODS
+      Foundry keeps the setting. A generated workflow store defaults the next payment to due now and pending
+      when it restarts an active term.
     default: prepaid
     validation:
       enum:
@@ -72,21 +60,18 @@ parameters:
   - name: supportProration
     type: boolean
     required: false
-    description: |
-      Whether mid-cycle plan changes generate prorated charges or credits.
-      When true, proration_amount is computed on plan upgrades/downgrades.
+    description: >-
+      Whether your billing system prorates mid-cycle plan changes and writes proration_amount. OODS Foundry
+      keeps the setting. It computes no proration.
     default: false
   - name: prorationBehavior
     type: string
     required: false
-    description: |
-      Default policy for how mid-cycle plan changes are billed, mirroring Stripe's
-      proration_behavior on subscription updates. Drives charge TIMING, not the
-      proration math, and is only meaningful when supportProration is true:
-      - create_prorations: generate prorated line items, billed on the next invoice (default)
-      - always_invoice: generate prorations AND invoice them immediately
-      - none: apply the change with no proration line items / no immediate adjustment
-      Source: docs.stripe.com/billing/subscriptions/prorations.
+    description: >-
+      How your billing system bills a mid-cycle change, using Stripe's proration_behavior values when
+      supportProration is true. create_prorations creates prorated line items for the next invoice.
+      always_invoice creates them and invoices immediately. none applies the change without a prorated line item
+      or immediate adjustment. OODS Foundry keeps the setting.
     default: create_prorations
     validation:
       enum:
@@ -96,17 +81,10 @@ parameters:
   - name: cycleAnchorDay
     type: number
     required: false
-    description: |
-      Day of the month used to anchor renewal dates. When set, all billing
-      periods align to this day regardless of subscription start date.
-      Value of 0 means no anchoring (period starts from subscription creation).
-
-      BILLING-ANCHOR-RESET DISCLOSURE: changing the billing interval — or otherwise
-      resetting the billing cycle anchor (e.g. Stripe billing_cycle_anchor=now) — RESETS
-      the anchor and starts a new billing period immediately. This interacts with
-      proration: the reset can itself trigger proration for the current period and shifts
-      the renewal date. Surface this consequence to the user BEFORE applying an interval
-      change. Source: docs.stripe.com/billing/subscriptions/prorations.
+    description: >-
+      The day of the month your product uses to anchor renewals. A value of 0 starts the period at subscription
+      creation. Show what happens before applying an interval change. If it resets the billing anchor, the new
+      period starts immediately, which can shift renewals and trigger proration. OODS Foundry keeps the setting.
     default: 0
     validation:
       minimum: 0
@@ -387,7 +365,6 @@ metadata:
     - card
   examples:
     - Subscription
-    - Plan
   references:
     - "objects/provenance.v1.json#/references/ref-0d9aaa77f987 — BillableViewData, BillingSummary, PastDueAction"
     - "objects/provenance.v1.json#/references/ref-374e980524b1 — CanonicalSubscription, BillingInterval, BillingAccount"

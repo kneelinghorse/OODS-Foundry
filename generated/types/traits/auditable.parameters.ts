@@ -9,11 +9,11 @@ export interface AuditableTraitParameters {
    */
   retentionDays?: number;
   /**
-   * When true, every state transition must include a reason string.
+   * When true, your product requires a reason on every entry. OODS Foundry keeps the setting. Your product checks the reason.
    */
   requireTransitionReason?: boolean;
   /**
-   * When true, actor_id is captured on each transition.
+   * When true, your product records who made each change. OODS Foundry keeps the setting. The audit display can show actor_id when the entry has no actor name.
    */
   trackActorId?: boolean;
 }

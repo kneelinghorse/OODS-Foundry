@@ -7,7 +7,6 @@ import {
   ref,
   useId,
   type PropType,
-  Text,
   type Slots,
   type VNode,
   type VNodeChild,
@@ -199,9 +198,7 @@ export const StatusBadge = defineComponent({
       const presentation = getPortedStatusPresentation(props.domain, status);
       const tone = props.tone === 'lifecycle' ? presentation.tone : props.tone ?? presentation.tone;
       const children = slots.default?.();
-      const slotLabel = children?.length && children.every(node => node.type === Text) ? children.map(node => node.children).join('') : undefined;
       const badgeSlots = children ? { ...slots, default: () => children } : slots;
-      const ariaLabel = stringValue(attrs['aria-label']) ?? `${props.label || 'Status'}: ${slotLabel ?? props.content ?? presentation.label}`;
       return h(Badge, {
         ...attrs,
         class: mergedClass('oods-status-badge', attrs.class),
@@ -211,7 +208,6 @@ export const StatusBadge = defineComponent({
         tone,
         emphasis: props.variant === 'solid' ? 'solid' : props.emphasis,
         title: stringValue(attrs.title) ?? presentation.description,
-        'aria-label': ariaLabel,
         'data-oods-component': 'StatusBadge',
       }, props.showIcon && presentation.icon && !slots.icon
         ? { ...badgeSlots, icon: () => statusIcon(presentation.icon!) }

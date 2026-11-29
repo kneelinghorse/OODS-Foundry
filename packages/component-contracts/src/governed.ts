@@ -12,7 +12,7 @@ export const GOVERNED_SURFACES = Object.freeze({
 } as const);
 
 /** The same definition in one sentence, for the documents that use the word. */
-export const GOVERNED_DEFINITION = 'a versioned contract, React and Vue implementations with complete readiness evidence, and verified accessibility and theme evidence';
+export const GOVERNED_DEFINITION = "a versioned contract, React and Vue implementations with complete readiness evidence, an axe check of its shared scenario in every release's tests (colour contrast not included), and theme contrast measured in a browser between 2026-09-11 and 2026-10-01";
 
 export type GovernedLedgerRow = { id: string; surfaces: Record<string, { state: string } | undefined> };
 

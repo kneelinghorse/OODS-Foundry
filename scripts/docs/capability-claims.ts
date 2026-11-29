@@ -121,6 +121,16 @@ export const CAPABILITY_RULES: readonly Rule[] = Object.freeze([
     },
   },
   {
+    id: 'client-run',
+    why: 'A claim that the server runs in a named client needs a run recorded in that client.',
+    flags: (sentence, evidence) => {
+      if (HOST_QUALIFIERS.test(sentence) || /\b(?:documented|configurations?|setups?|install commands?|does not count as)\b/i.test(sentence)) return false;
+      if (!/\b(?:runs?|works?|tested|verified|observed|recorded|supported)\b|\b(?:MCP )?server for\b/i.test(sentence)) return false;
+      return [['Claude Desktop', 'claude-desktop'], ['Cursor', 'cursor']].some(([name, receipt]) =>
+        sentence.includes(name) && !evidence.observedPreviewHosts.some(file => file.toLowerCase().startsWith(receipt)));
+    },
+  },
+  {
     id: 'own-definitions',
     why: "A team's own objects and traits load from its own folders as far as the packed-runtime proof shows (s213-m03): without that receipt no sentence may say they work, and with it a sentence saying they need a source checkout or are unsupported is stale.",
     flags: (sentence, evidence) => {
@@ -217,6 +227,9 @@ export const CAPABILITY_RULES: readonly Rule[] = Object.freeze([
       /certifies what it (produced|made)/i,
       /\ball \d+ tools\b/i,
       /installGuide/,
+      /recorded with both names/i,
+      /Two local HTTP servers are part of the runtime\b/i,
+      /verified accessibility and theme evidence/i,
     ].some(pattern => pattern.test(sentence)),
   },
 ]);

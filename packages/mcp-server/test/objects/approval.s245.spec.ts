@@ -18,7 +18,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { getStatusPresentation, historyAttribution } from '@oods/component-contracts';
+import { listStatuses, historyAttribution } from '@oods/component-contracts';
 import { clearObjectCache, listObjects, loadObject } from '../../src/objects/object-loader.js';
 import { clearTraitCache, listTraits, loadTrait } from '../../src/objects/trait-loader.js';
 import { composeObject } from '../../src/objects/trait-composer.js';
@@ -71,7 +71,7 @@ describe('Approval is the thirteenth public object', () => {
     expect(lifecycle.states).toEqual(['not_yet_asked', 'waiting', 'approved', 'declined', 'out_of_date', 'taken_back', 'expired', 'withdrawn', 'not_needed', 'used']);
     expect(lifecycle.initialState).toBe('not_yet_asked');
     // Every state reads its own tone and description, never the fallback.
-    for (const state of lifecycle.states as string[]) expect(getStatusPresentation('lifecycle', state).description, state).not.toMatch(/not found in registry/);
+    for (const state of lifecycle.states as string[]) expect(listStatuses('lifecycle').find(entry => entry.status === state), state).toBeDefined();
     expect(listObjects()).toContain('Approval');
     expect(listTraits()).toEqual(expect.arrayContaining(['Decision', 'Approvable']));
   });

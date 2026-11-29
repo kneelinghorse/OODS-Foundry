@@ -21,8 +21,7 @@ const ColorizedTrait = {
     name: 'Colorized',
     version: '2.0.3',
     description:
-      'Maps lifecycle states to semantic color tokens for consistent status theming. ' +
-      'Bridges the Stateful trait to the OODS token system via OKLCH-based, WCAG-compliant color resolution.',
+      "A status's tone and its colour tokens, kept as fields of an object.",
     category: 'visual',
     tags: ['color', 'semantic', 'status', 'theming', 'accessibility', 'oklch', 'tokens'],
   },
@@ -43,7 +42,8 @@ const ColorizedTrait = {
       name: 'contrastLevel',
       type: 'string',
       required: false,
-      description: 'WCAG contrast compliance target (AA = 4.5:1 text / 3:1 UI, AAA = 7:1 / 4.5:1).',
+      description:
+        "The contrast target your product sets for this object's status colours, AA or AAA. OODS Foundry keeps the setting. Status colours are graded at AA. AAA is never graded.",
       default: 'AA',
       validation: { enum: ['AA', 'AAA'] },
     },

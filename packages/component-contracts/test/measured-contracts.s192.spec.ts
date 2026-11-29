@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { componentContracts, NUCLEUS_COMPONENT_IDS, sharedScenarios, type ComponentContract, type SharedScenario } from '../src/index.js';
 
 function assertMeasuredContract(contract: ComponentContract, scenario: SharedScenario) {
-  assert.equal(contract.version, '1.1.0');
+  assert.equal(contract.version, contract.id === 'StatusBadge' ? '1.2.0' : '1.1.0');
   assert(contract.role && contract.name?.strategy && contract.name.target && contract.keyboard, `${contract.id}: structured semantics required`);
   assert.equal(scenario.oodsComponentId, contract.id);
   if (scenario.interaction === 'none') {

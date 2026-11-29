@@ -54,18 +54,18 @@ function evaluateScaleRule(
   markType: string,
   markLabel: string,
   skip: (view: CompiledUnitView) => boolean,
+  noSubjectNote: string,
+  code: 'OODS-V150' | 'OODS-V152',
 ): AccuracyRuleOutcome {
   const views = compiledUnitViews(compiled);
   if (views.length === 0) {
     return { evaluated: false, note: UNREADABLE_COMPILED_NOTE };
   }
-  const offenders: Offender[] = [];
-  for (const view of views) {
-    if (unitViewMarkType(view) !== markType || skip(view)) {
-      continue;
-    }
-    offenders.push(...offendersIn(view));
-  }
+  const subjects = views.filter((view) => unitViewMarkType(view) === markType && !skip(view));
+  if (subjects.length === 0) return { evaluated: false, note: noSubjectNote };
+  const gradeable = subjects.filter((view) => valueAxisChannels(view).length > 0);
+  if (gradeable.length === 0) return { evaluated: false, note: `No ${markLabel} has a quantitative value axis for the accuracy rule (${code}) to check.` };
+  const offenders = gradeable.flatMap(offendersIn);
   if (offenders.length === 0) {
     return { evaluated: true };
   }
@@ -79,7 +79,8 @@ function evaluateScaleRule(
  * as a moved baseline).
  */
 export function evaluateNonZeroBarBaseline(_spec: NormalizedVizSpec, compiled: unknown): AccuracyRuleOutcome {
-  return evaluateScaleRule(compiled, 'bar', 'bar mark', () => false);
+  return evaluateScaleRule(compiled, 'bar', 'bar mark', () => false,
+    'The chart has no bar mark, so the bar baseline rule (OODS-V150) had nothing to check.', 'OODS-V150');
 }
 
 /**
@@ -89,5 +90,6 @@ export function evaluateNonZeroBarBaseline(_spec: NormalizedVizSpec, compiled: u
  * facet-target-band) are that exclusion's guards.
  */
 export function evaluateAreaEncodesLinear(_spec: NormalizedVizSpec, compiled: unknown): AccuracyRuleOutcome {
-  return evaluateScaleRule(compiled, 'area', 'area mark', isRangedView);
+  return evaluateScaleRule(compiled, 'area', 'area mark', isRangedView,
+    'The chart has no area filled from a baseline (bands are excluded), so the area linearity rule (OODS-V152) had nothing to check.', 'OODS-V152');
 }

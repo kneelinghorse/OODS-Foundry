@@ -1,6 +1,6 @@
 ---
 name: oods-foundry
-description: Use OODS Foundry when a team wants its screens built from its own objects and design system. Register its objects, traits and brand roles, substitute its components, preview and generate React or Vue, and inspect chart certification and unchecked work.
+description: Use OODS Foundry when a team wants its screens built from its own objects, in its own brand and with its own components wherever it maps them. Register its objects, traits and brand roles, substitute its components, preview and generate React or Vue, and inspect chart certification and unchecked work.
 ---
 
 # Work with OODS Foundry
@@ -43,6 +43,9 @@ again and a chart-only request needs only health, rendering and certification.
 14. `code_generate`, `framework: "react", profile: "build"` — use the saved schema and
     `options: {output: "application", brand, theme, payloadMode: "file"}`.
 15. `code_generate`, `framework: "vue", profile: "build"` — use the same options when Vue is requested or compared.
+
+Pass `options.payloadMode: "inline"` to request inline output explicitly. With the mode unset, the MCP
+server moves results above 100,000 encoded characters to files.
 
 Creation, registration and mapping write user data; perform them for the user's requested integration. Reusing an
 existing brand id is refused. Use `brand_apply` for an intentional change. Do not modify a client's settings merely

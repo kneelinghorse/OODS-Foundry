@@ -21,12 +21,12 @@
     },
     "defaultRole": {
       "type": "string",
-      "description": "Role returned when consumers omit a role argument.",
+      "description": "The role your product shows first when a record names none. OODS Foundry checks that it is one of roles.",
       "pattern": "^[a-z0-9._-]+$"
     },
     "allowDynamicRoles": {
       "type": "boolean",
-      "description": "Allow runtime addition of roles that are not predeclared.",
+      "description": "Whether your product lets people add roles beyond those declared. OODS Foundry keeps the setting. Its form has no role control.",
       "default": false
     }
   },

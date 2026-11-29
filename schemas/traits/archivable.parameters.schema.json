@@ -7,32 +7,32 @@
   "properties": {
     "gracePeriodDays": {
       "type": "integer",
-      "description": "Number of days after archival before permanent deletion.",
+      "description": "Days your product waits after archival before permanent deletion. OODS Foundry keeps the setting. It purges nothing.",
       "minimum": 0,
       "maximum": 365,
       "default": 30
     },
     "retainHistory": {
       "type": "boolean",
-      "description": "Whether archival retains a readable change history.",
+      "description": "Whether your product retains a readable archive history. OODS Foundry keeps the setting.",
       "default": true
     },
     "restoreWindowDays": {
       "type": "integer",
-      "description": "Maximum number of days archived entities can be restored.",
+      "description": "Days your product allows an archived record to be restored. OODS Foundry keeps the setting. A generated app can restore at any time.",
       "minimum": 0,
       "maximum": 365
     },
     "softDeleteDuration": {
       "type": "integer",
-      "description": "Days the entity remains in soft-deleted state before automatic hard deletion.",
+      "description": "Days your product keeps a soft-deleted record before permanently deleting it. OODS Foundry keeps the setting. It purges nothing.",
       "minimum": 0,
       "maximum": 3650,
       "default": 90
     },
     "allowPartialRestore": {
       "type": "boolean",
-      "description": "Whether archived entities can be partially restored.",
+      "description": "Whether your product allows partial restoration. OODS Foundry keeps the setting.",
       "default": false
     }
   },

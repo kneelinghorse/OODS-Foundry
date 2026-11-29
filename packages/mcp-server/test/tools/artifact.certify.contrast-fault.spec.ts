@@ -72,7 +72,7 @@ describe('artifact.certify — contrast engine fault degrades, never errors', ()
     expect(out.contrastNote).toBeDefined();
     expect(out.contrastNote).toContain('synthetic contrast-engine fault (s171 m05a)');
     expect(out.contrastNote).toContain('ungradeable');
-    expect(out.notes ?? []).toEqual([]);
+    expect(out.notes).toEqual([expect.stringContaining('OODS-V151'), expect.stringContaining('OODS-V152')]);
     // The other pillars are untouched; a tried-and-failed grade pulls the fold (#781).
     expect(out.pillars?.a11yEquivalence).toBe('pass');
     expect(out.pillars?.accuracy).toBe('pass');

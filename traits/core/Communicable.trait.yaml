@@ -1,11 +1,12 @@
 trait:
   name: Communicable
-  version: 1.0.0
-  description: |
-    Canonical communication trait that unifies multi-channel delivery, template governance,
-    delivery policies, and threaded conversations derived from R20.1/R20.6 research. Provides
-    orchestration-ready schemas for channels, messages, policies, and conversations with
-    Preferenceable/Authable/Classifiable integration points.
+  version: 1.0.1
+  description: >-
+    A record's messaging setup as the product keeps it, including its channels, templates, delivery policies,
+    messages and conversations. A list row shows a message status. The detail page lists the declared channels,
+    templates, policies and conversations. The form's template and channel selects change nothing. Your product
+    or its messaging provider sends, retries, throttles and tracks delivery. OODS Foundry shows the statuses the
+    record holds.
   category: communication
   tags:
     - notification
@@ -24,12 +25,14 @@ parameters:
       - push
       - in_app
       - webhook
-    description: Channels enabled for the tenant (R20.1 Part 2.1 multi-channel taxonomy).
+    description: >-
+      The types of channels your product offers for messages. OODS Foundry keeps the setting.
   - name: supportConversations
     type: boolean
     required: false
     default: true
-    description: Toggle for threaded conversations in addition to standalone messages.
+    description: >-
+      Whether your product groups messages into conversations. OODS Foundry keeps the setting.
 
 schema:
   channel_catalog:
@@ -179,8 +182,7 @@ tokens:
   communication.status.error: "var(--sys-communication-error)"
 
 dependencies:
-  # Communicable integrates with Preferenceable (channel prefs) and Authable (sender auth).
-  # Classifiable is an optional enrichment (not yet defined in this system).
+  # Communicable declares Preferenceable and Authable as dependencies.
   - Preferenceable
   - Authable
 
@@ -190,8 +192,10 @@ metadata:
     - Notifications team
   maturity: experimental
   accessibility:
-    keyboard: ChannelGrid keeps linear tab stops and roving focus for template previews.
-    screenreader: MessageEventTimeline announces delivery transitions with ARIA live updates per R20.6 guidance.
+    keyboard: >-
+      TemplatePicker groups labelled Template and Channel selects in a fieldset.
+    screenreader: >-
+      CommunicationDetailPanel shows the values as text and announces the conversation count politely.
   regionsUsed:
     - list
     - detail

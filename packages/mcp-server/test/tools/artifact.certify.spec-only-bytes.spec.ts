@@ -65,6 +65,15 @@ function expectedAtLightScope(trait: string): Record<string, unknown> {
       ? 'against the requested CSS scope canvas; no rendered carrier measurement is claimed.'
       : 'against the requested CSS scope canvas.',
   ).replace(/certify measures the categorical color bytes Forge baked into the compiled spec, against the requested CSS scope canvas; no rendered carrier measurement is claimed\.$/, trait.includes('Choropleth') || trait.includes('Bubble') || trait.includes('Flow') ? 'No categorical canvas ratio is graded for this scope.' : '$&')) + ' Scope: light/A.';
+  if (CARTESIAN_MARK_TRAITS.includes(trait as never)) {
+    // These fixtures all declare aggregation. Each omits layering and the other mark types.
+    expected.accuracySummary = { rulesEvaluated: trait === 'MarkBar' || trait === 'MarkArea' ? 2 : 1, failing: 0 };
+    expected.notes = [
+      ...(trait === 'MarkBar' ? [] : ['The chart has no bar mark, so the bar baseline rule (OODS-V150) had nothing to check.']),
+      'The chart declares no LayoutLayer, so the dual-axis rule (OODS-V151) had nothing to check.',
+      ...(trait === 'MarkArea' ? [] : ['The chart has no area filled from a baseline (bands are excluded), so the area linearity rule (OODS-V152) had nothing to check.']),
+    ];
+  }
   return expected;
 }
 
@@ -163,7 +172,7 @@ describe(`artifact.certify — {spec}-only byte compatibility, cartesian half (b
         DECLARED_CARTESIAN_CONTRAST_NOTE_REWORD === null &&
         DECLARED_CARTESIAN_DETERMINISM_ADDITIONS.length === 0
       ) {
-        // Nothing declared: the old absolute clause (i) — byte-identical, full-object.
+        // Check the complete response outside the declared scope and rule-count changes.
         const { determinism, ...rest } = out;
         const { determinism: previous, ...expected } = expectedAtLightScope(trait);
         const current = determinism as Record<string, unknown>;

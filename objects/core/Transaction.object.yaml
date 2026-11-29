@@ -1,6 +1,6 @@
 object:
   name: Transaction
-  version: 1.4.1
+  version: 1.5.0
   domain: core.commerce
   description: Canonical transaction record tracking monetary movement, lifecycle, and audit metadata.
   tags:
@@ -19,6 +19,13 @@ traits:
         - refunded
         - cancelled
       initialState: pending
+      transitionRules:
+        pending: [authorized, failed, cancelled]
+        authorized: [settled, failed]
+        settled: [refunded]
+        failed: [pending]
+        refunded: []
+        cancelled: []
   - name: lifecycle/Timestampable
     parameters:
       recordedEvents:
@@ -227,6 +234,9 @@ metadata:
       sources:
         - { from: Task, via: subject_id, key: payment_reference, when: { subject_type: Transaction }, row: { line: [{ field: asked_of_name, says: Doing it }], time: due_at } }
   changelog:
+    - version: 1.5.0
+      date: "2026-11-28"
+      description: Declares the payment lifecycle order. Only a pending payment can be cancelled. Refunded and cancelled are final.
     - version: 1.4.1
       date: "2026-11-22"
       description: "Names who was asked on approval rows and who does the work on task rows. Empty lists describe linked records."

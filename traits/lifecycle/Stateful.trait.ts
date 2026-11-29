@@ -12,7 +12,7 @@ const StatefulTrait = {
     version: '2.5.1',
     description:
       'Normalizes lifecycle state transitions, exposes canonical status semantics, and provides ' +
-      'optional transition governance for production workflows. Most-composed trait (18 objects).',
+      'optional transition governance for production workflows.',
     category: 'lifecycle',
     tags: ['lifecycle', 'status', 'workflow', 'state', 'governance', 'audit'],
   },
@@ -192,7 +192,7 @@ const StatefulTrait = {
         'StatusSelector is a labelled native select: arrow keys move through the states it offers, the current state and ' +
         'the moves the declared order allows (every state where none is declared). It disables none.',
       screenreader:
-        'StatusBadge announces the current state ("Status: Active"). ' +
+        'StatusBadge exposes the state as visible text ("Active"). ' +
         'StateTransitionEvent entries announce from-state, to-state, actor, and reason.',
     },
     regionsUsed: ['list', 'detail', 'form', 'card'],

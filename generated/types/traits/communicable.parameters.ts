@@ -5,13 +5,13 @@
  */
 export interface CommunicableTraitParameters {
   /**
-   * Channel types enabled for deliveries (email, sms, push, in_app, webhook, or custom).
+   * The types of channels your product offers for messages. OODS Foundry keeps the setting.
    *
    * @minItems 1
    */
   channelTypes?: [string, ...string[]];
   /**
-   * Whether threaded conversations are enabled alongside atomic messages.
+   * Whether your product groups messages into conversations. OODS Foundry keeps the setting.
    */
   supportConversations?: boolean;
 }

@@ -26,6 +26,7 @@ export interface FieldDefinition {
   writeOnly?: boolean;
   type: string;
   required: boolean;
+  requiredFromParameter?: string;
   description: string;
   default?: unknown;
   defaultFromParameter?: string;

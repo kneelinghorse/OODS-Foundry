@@ -100,6 +100,8 @@ export interface RelatedObject {
    * (a subscription's, an invoice's); left out, the lifecycle table.
    */
   statusDomain?: StatusDomain;
+  /** The object's lifecycle field, when it is named something other than status. */
+  statusField?: string;
   statusLabels?: Readonly<Record<string, string>>;
 }
 
@@ -220,8 +222,8 @@ export function relatedStateAt(record: Row, at: number): string | undefined {
 }
 
 /** The instant a record moved into a final state of its declared order, read from its history. */
-export function relatedEndedAt(record: Row, order: Readonly<Record<string, readonly string[]>> | undefined): string | undefined {
-  if (relatedFinality(record.status, order) !== 'final') return undefined;
+export function relatedEndedAt(record: Row, order: Readonly<Record<string, readonly string[]>> | undefined, statusField = 'status'): string | undefined {
+  if (relatedFinality(record[statusField], order) !== 'final') return undefined;
   const entry = ((Array.isArray(record.state_history) ? record.state_history : []) as Row[]).find(line => relatedFinality(line.to, order) === 'final');
   const at = entry?.at;
   if (at instanceof Date && Number.isFinite(at.getTime())) return at.toISOString();
@@ -300,7 +302,7 @@ export function resolveRelatedListRows(list: RelatedList, subject: RelatedObject
   // subject's own state; a subject holding no instant there is read as not ended.
   const subjectNoun = list.endedAt?.noun ?? subject.noun?.one ?? subject.name.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase();
   const endValue = list.endedAt ? record[list.endedAt.field] : undefined;
-  const ended = list.endedAt ? (present(endValue) && instant(endValue) !== undefined ? String(endValue) : undefined) : relatedEndedAt(record, subject.order);
+  const ended = list.endedAt ? (present(endValue) && instant(endValue) !== undefined ? String(endValue) : undefined) : relatedEndedAt(record, subject.order, subject.statusField);
   const end = ended === undefined ? undefined : instant(ended);
   const readsAtEnd = Boolean(list.finality) && end !== undefined;
   const applies = list.afterEnd !== true || ended !== undefined;
@@ -314,6 +316,7 @@ export function resolveRelatedListRows(list: RelatedList, subject: RelatedObject
   const rowOf = (target: RelatedObject, source: RelatedListSource, sample: Row): RelatedRow => {
     const key = target.key && present(sample[target.key]) ? String(sample[target.key]) : undefined;
     const line = lineOf(target, source, sample);
+    const status = sample[target.statusField ?? 'status'];
     const domain = target.statusDomain ?? 'lifecycle';
     const stateLabel = (state: string, inSentence = false) => {
       if (target.statusLabels && Object.hasOwn(target.statusLabels, state)) return target.statusLabels[state]!;
@@ -322,8 +325,8 @@ export function resolveRelatedListRows(list: RelatedList, subject: RelatedObject
     };
     const row: RelatedRow = {
       object: target.name, ...(key ? { key } : {}), title: relatedTitle(target, sample),
-      ...(present(sample.status) ? { state: String(sample.status), stateDomain: domain, stateLabel: stateLabel(String(sample.status)) } : {}),
-      finality: relatedFinality(sample.status, target.order), line, ...(line.length ? { lineText: line.join(' · ') } : {}),
+      ...(present(status) ? { state: String(status), stateDomain: domain, stateLabel: stateLabel(String(status)) } : {}),
+      finality: relatedFinality(status, target.order), line, ...(line.length ? { lineText: line.join(' · ') } : {}),
       ...(source.seat ? { seat: source.seat } : {}),
     };
     const time = source.row?.time;
@@ -389,7 +392,7 @@ export function resolveRelatedListRows(list: RelatedList, subject: RelatedObject
         if (Object.entries(source.when ?? {}).some(([field, value]) => !holds(sample, field, value))) continue;
         if ((source.exclude ?? []).some(field => same(sample[field], key))) continue;
         const identity = JSON.stringify([fromName, target.key && present(sample[target.key]) ? sample[target.key] : relatedTitle(target, sample), source.seat ?? null]);
-        if (source.states && !source.states.includes(String(sample.status))) { if (!counted.has(identity)) { counted.add(identity); leftOut++; } continue; }
+        if (source.states && !source.states.includes(String(sample[target.statusField ?? 'status']))) { if (!counted.has(identity)) { counted.add(identity); leftOut++; } continue; }
         const row = rowOf(target, source, sample);
         if (lines?.length) { row.lines = lines.map(printed); row.linesText = `${lines.length} ${lines.length === 1 ? 'line' : 'lines'}`; }
         if (list.finality) {

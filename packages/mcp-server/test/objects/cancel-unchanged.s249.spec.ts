@@ -23,6 +23,8 @@ import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { handle as compose } from '../../src/tools/design.compose.js';
 import { handle as generate } from '../../src/tools/code.generate.js';
+import { declaredOrder } from '../../src/objects/state-actions.js';
+import { declaredMoveRefusal } from '@oods/component-contracts';
 import { loadObject } from '../../src/objects/object-loader.js';
 import type { GeneratedArtifact } from '../../src/codegen/types.js';
 import type { UiSchema } from '../../src/schemas/generated.js';
@@ -37,6 +39,8 @@ const lines = JSON.parse(fs.readFileSync(path.join(FIXTURE, 'detail-cancel-lines
 // As the fixture script reads them: a line that draws the button comes with the line before it, where React writes its gate.
 const cancelLines = (text: string) => text.split('\n').flatMap((line, index, all) => !line.includes('handleCancel') ? []
   : line.includes('data-oods-action="handleCancel"') ? [all[index - 1]!.trim(), line.trim()] : [line.trim()]);
+const newCancelFrom = { Subscription: 'active', Transaction: 'pending' } as const;
+const narrowed = (object: Object) => object === 'Task' ? undefined : newCancelFrom[object];
 const sha = (text: string) => crypto.createHash('sha256').update(text).digest('hex');
 
 const apps = {} as Record<Object, Record<'react' | 'vue', GeneratedArtifact>>;
@@ -74,8 +78,8 @@ const fresh = () => store.createStore({ latency: 0, now: () => '2026-11-20T09:00
 const out = [];
 for (const record of fresh().list({ pageSize: 1000 }).records.concat(fresh().list({ pageSize: 1000, archived: true }).records)) {
   const id = String(record[store.idField]);
-  for (const atPeriodEnd of [false, true]) out.push({ id, atPeriodEnd, result: attempt(() => fresh().cancel(id, 'Budget changed for next year', ${JSON.stringify(code)}, atPeriodEnd)) });
-  out.push({ id, empty: true, result: attempt(() => fresh().cancel(id, '', '', false)) });
+  for (const atPeriodEnd of [false, true]) out.push({ id, from: record.status, atPeriodEnd, result: attempt(() => fresh().cancel(id, 'Budget changed for next year', ${JSON.stringify(code)}, atPeriodEnd)) });
+  out.push({ id, from: record.status, empty: true, result: attempt(() => fresh().cancel(id, '', '', false)) });
 }
 process.stdout.write(JSON.stringify(out));
 `;
@@ -128,31 +132,51 @@ function expectedHistory<T>(object: Object, results: T): T {
   }));
 }
 
-describe("Cancel's behaviour is unchanged for the three objects that cancel (s249-m03, Interface 6)", () => {
+describe('Cancel keeps the historical contract except where a declared order narrows it', () => {
+  it('asks for a cancellation reason and a permitted code on a pending payment', () => {
+    const out = runGeneratedStore(apps.Transaction.react.files, `
+const s = store.createStore();
+const pending = s.list({ pageSize: 100 }).records.find(record => record.status === 'pending');
+const attempt = (reason, code) => { try { s.cancel(pending[store.idField], reason, code, false); } catch (error) { return error.message; } };
+process.stdout.write(JSON.stringify([attempt('  ', 'customer_request'), attempt('Customer asked', 'not_allowed')]));
+`);
+    expect(out).toEqual(['Enter a cancellation reason', 'Choose an allowed cancellation reason code']);
+  });
+
   for (const object of OBJECTS) {
     it(`${object}: cancel() preserves the historical result for every sample with current history titles and the acting person's signature`, () => {
       const code = schemas[object].workflow!.data.cancellationReasonCodes?.[0] ?? 'customer_request';
-      const old = runGeneratedStore(beforeFiles(object), CANCEL_SCRIPT(code)) as Array<{ result: { record?: Record<string, unknown>; refused?: string } }>;
+      const old = runGeneratedStore(beforeFiles(object), CANCEL_SCRIPT(code)) as Array<{ id: string; from: string; result: { record?: Record<string, unknown>; refused?: string } }>;
       const now = runGeneratedStore(apps[object].react.files, CANCEL_SCRIPT(code)) as typeof old;
-      expect(now).toEqual(expectedHistory(object, old));
+      const from = narrowed(object);
+      // The subscription's pending cancellation is reached only from active. A transaction cancels only from pending.
+      // Name every previously accepted sample the new order refuses; surviving writes still compare to 0.15.0.
+      const newlyRefused = old.filter(entry => from && entry.result.record && entry.from !== from);
+      if (object !== 'Task') expect(new Set(newlyRefused.map(entry => entry.id)).size).toBe(object === 'Subscription' ? 3 : 6);
+      const refusedIds = new Set(newlyRefused.map(entry => entry.id));
+      const expected = expectedHistory(object, old.map(entry => refusedIds.has(entry.id)
+        ? { ...entry, result: { refused: 'This record cannot be cancelled in its current state' } } : entry));
+      expect(now).toEqual(expected);
       // Both kinds of result are compared, so the check cannot pass on refusals alone, or on writes alone.
       expect(old.some(entry => entry.result.record), object).toBe(true);
       expect(old.some(entry => entry.result.refused), object).toBe(true);
       const signed = runGeneratedStore(apps[object].react.files, CANCEL_SCRIPT(code, ACTOR)) as typeof old;
       signed.forEach((entry, index) => {
         const record = entry.result.record;
-        if (!record) { expect(entry, `${object} ${index}`).toEqual(old[index]); return; }
+        if (!record) { expect(entry, `${object} ${index}`).toEqual(expected[index]); return; }
         const history = record.state_history as Array<Record<string, unknown>>;
         const { actor_id, actor_name, actor_kind, ...line } = history.at(-1)!;
         expect({ actor_id, actor_name, actor_kind }, `${object} ${index}`).toEqual({ actor_id: ACTOR.id, actor_name: ACTOR.name, actor_kind: ACTOR.kind });
-        expect({ ...entry, result: { record: { ...record, state_history: [...history.slice(0, -1), line] } } }, `${object} ${index}`).toEqual(expectedHistory(object, old[index]));
+        expect({ ...entry, result: { record: { ...record, state_history: [...history.slice(0, -1), line] } } }, `${object} ${index}`).toEqual(expected[index]);
       });
     });
 
     it(`${object}: the Cancel bar and its gate, the CancellationForm and its handlers preserve the historical contract after the notice moved`, () => {
       for (const framework of ['react', 'vue'] as const) {
         const detail = file(apps[object][framework], `src/screens/Detail.${framework === 'react' ? 'tsx' : 'vue'}`)!;
-        expect(cancelLines(detail), `${object} ${framework}`).toEqual(lines[object][framework]);
+        const from = narrowed(object);
+        const expected = lines[object][framework].map(line => from ? line.replace(/\[('[^']+'(?:, '[^']+')*)\]\.includes\(String\(status\)\)/, `['${from}'].includes(String(status))`) : line);
+        expect(cancelLines(detail), `${object} ${framework}`).toEqual(expected);
       }
       // Sprint 251 places the same notice immediately below navigation in every workflow.
       for (const framework of ['react', 'vue'] as const) {
@@ -234,11 +258,12 @@ describe("Cancel's behaviour is unchanged for the three objects that cancel (s24
       const now = withoutStoreAdditions(object, current).split('\n');
       const removed = old.filter(line => !now.includes(line));
       const added = now.filter(line => !old.includes(line));
-      const ordered = object === 'Task';
+      const from = narrowed(object);
       // s255-m03 (settled 15a): Task and Transaction declare labels their names do not give ("Doing it", "Approvals");
       // Subscription's fields declare none, so its map of labels does not move.
       const relabelled = object !== 'Subscription';
-      // The lines that change: the import (the search rule, and Task's order helpers), the options and the history entry,
+      const protectsFacts = object === 'Task' || object === 'Transaction';
+      // The lines that change: the import (the search rule, and the order helpers), the options and the history entry,
       // the list's search (s249-m04, one search rule), and the two lines a store writes, an edit's and a cancellation's,
       // which now carry the signature. s255-m03 (settled 15a): the map of field labels, which reads each field's declared
       // label, as the screens do.
@@ -248,29 +273,50 @@ describe("Cancel's behaviour is unchanged for the three objects that cancel (s24
         expect.stringMatching(/^export interface StoreOptions \{ empty\?: boolean; .* seed\?: DomainRecord\[\] \}$/),
         expect.stringMatching(/^export interface HistoryEntry \{ title\?: string; .* atPeriodEnd\?: boolean \}$/),
         expect.stringMatching(/^const entry: HistoryEntry = \{ title: moved/),
+        'get, save, update,',
         "const search = (query.search ?? '').trim().toLowerCase();",
         expect.stringMatching(/^&& \(!search \|\| Object\.values\(record\)\.some\(\(value\) => String\(value\)\.toLowerCase\(\)\.includes\(search\)\)\);$/),
+        ...(from ? [expect.stringMatching(/^if \(values\.is_archived \|\| values\.status === 'terminated'/)] : []),
         expect.stringMatching(/^const entry: HistoryEntry = \{ title: target ===/),
       ]);
       const named: RegExp[] = [
-        ordered ? /^import \{ enumOptionLabel, recordCollectionEvents, recordMatchesSearch, declaredMoveRefusal, isFinalState, type CollectionEvent, type DeclaredStateOrder \} from '@oods\/component-contracts';$/
-          : /^import \{ enumOptionLabel, recordCollectionEvents, recordMatchesSearch, (?:restartedBillingPeriod, )?type CollectionEvent \} from '@oods\/component-contracts';$/,
+        /^import \{ enumOptionLabel, recordCollectionEvents, recordMatchesSearch, (?:restartedBillingPeriod, )?declaredMoveRefusal, isFinalState, type CollectionEvent, type DeclaredStateOrder \} from '@oods\/component-contracts';$/,
         ...(relabelled ? [/^export const fieldLabels: Record<string, string> = \{/] : []),
         /^\/\*\* Who is acting, when the app is told: the store signs each line it writes with them\. Not a viewer: nothing is shown or hidden by it\. \*\/$/,
-        /^export interface StoreActor \{ id: string; name: string; kind: 'person' \| 'agent' \| 'system' \}$/,
+        /^export interface StoreActor \{ id: string; name: string; kind: 'person' \| 'agent' \| 'system'; for\?: \{ id: string; name: string \}; grant\?: \{ id: string; name: string \} \}$/,
         /^export interface StoreOptions \{ empty\?: boolean; fail\?: boolean; latency\?: number; now\?: \(\) => string; seed\?: DomainRecord\[\]; actor\?: StoreActor \}$/,
-        /^export interface HistoryEntry \{ title\?: string; from: string \| null; to: string; at: string; reason: string; code\?: string; atPeriodEnd\?: boolean; actor_id\?: string; actor_name\?: string; actor_kind\?: string \}$/,
-        ...(ordered ? [/^\/\*\* The order this object declares for its states/, /^export const stateOrder: DeclaredStateOrder = \{"not_started":/, /^const stateWords: \{ object: string; labels: Record<string, string> \} = \{"object":"task"/] : []),
+        /^export interface HistoryEntry \{ title\?: string; from: string \| null; to: string; at: string; reason: string; code\?: string; atPeriodEnd\?: boolean; actor_id\?: string; actor_name\?: string; actor_kind\?: string; on_behalf_of_id\?: string; on_behalf_of_name\?: string; grant_id\?: string; grant_name\?: string \}$/,
+        /^\/\*\* The order this object declares for its states/,
+        /^export const stateOrder: DeclaredStateOrder = \{"/,
+        /^const stateWords: \{ object: string; labels: Record<string, string> \} = \{"object":/,
         /^ {2}\/\/ s249-m03 \(Interface 8\): told who is acting, the store signs every line it writes with them; told no one, a line names no one\.$/,
-        /^ {2}const signature: Pick<HistoryEntry, 'actor_id' \| 'actor_name' \| 'actor_kind'> = options\.actor \? \{ actor_id: options\.actor\.id, actor_name: options\.actor\.name, actor_kind: options\.actor\.kind \} : \{\};$/,
-        ...(ordered ? [/^ {4}\/\/ s249-m03 \(Interface 10\): the declared order is kept\./, /^ {4}\/\/ refused\.$/, /^ {4}const moving = changed\.includes\("status"\);$/,
-          /^ {4}if \(moving\) \{ const refusal = declaredMoveRefusal\(stateOrder, before\.status, values\.status, stateWords\); if \(refusal\) throw new Error\(refusal\); \}$/] : []),
+        /^ {2}const signature: Pick<HistoryEntry, 'actor_id' \| 'actor_name' \| 'actor_kind' \| 'on_behalf_of_id' \| 'on_behalf_of_name' \| 'grant_id' \| 'grant_name'> = options.actor \? \{$/,
+        /^ {4}actor_id: options.actor.id, actor_name: options.actor.name, actor_kind: options.actor.kind,$/,
+        /^ {4}\.\.\.\(options.actor.for \? \{ on_behalf_of_id: options.actor.for.id, on_behalf_of_name: options.actor.for.name \} : \{\}\),$/,
+        /^ {4}\.\.\.\(options.actor.grant \? \{ grant_id: options.actor.grant.id, grant_name: options.actor.grant.name \} : \{\}\),$/,
+        /^ {2}\} : \{\};$/,
+        /^ {4}\/\/ s249-m03 \(Interface 10\): the declared order is kept\./, /^ {4}\/\/ refused\.$/, /^ {4}const moving = changed\.includes\("status"\);$/,
+        /^ {4}if \(moving\) \{ const refusal = declaredMoveRefusal\(stateOrder, before\.status, values\.status, stateWords\); if \(refusal\) throw new Error\(refusal\); \}$/,
+        ...(protectsFacts ? [
+          /^ {4}const readOnlyChanged = \(\[.+\] as readonly string\[\]\)\.filter\(\(name\) => JSON.stringify\(values\[name\]\) !== JSON.stringify\(before\[name\]\)\);$/,
+          /^ {4}if \(readOnlyChanged.length\) \{$/,
+          /^ {6}const labels = \[\.\.\.new Set\(readOnlyChanged.map/,
+          /^ {6}const fields = labels.length > 1 \?/,
+          /^ {6}throw new Error\("This (?:task|transaction)'s " \+ fields.*kept as your product wrote /,
+        ] : []),
         /^ {6}const entry: HistoryEntry = \{ title: moved .*, \.\.\.signature \};$/,
+        /^ {4}get, update,$/,
         /^ {6}\/\/ One search rule \(recordMatchesSearch\): any text or number at any depth, its history included; never a key name\.$/,
         /^ {10}&& recordMatchesSearch\(record, query\.search\);$/,
+        ...(from ? [
+          /^ {6}\/\/ The object's declared order decides the states a record may be cancelled from\.$/,
+          /^ {6}if \(values\.is_archived \|\| !\(\["(?:active|pending)"\] as readonly string\[\]\)\.includes\(String\(values\.status\)\)\)/,
+        ] : []),
         /^ {6}const entry: HistoryEntry = \{ title: enumOptionLabel\(target\).*atPeriodEnd: deferred, \.\.\.signature \};$/,
       ];
-      expect(added).toHaveLength(named.length);
+      expect(added, added.join('\n')).toHaveLength(named.length);
+      expect(current).toContain(`export const stateOrder: DeclaredStateOrder = ${JSON.stringify(declaredOrder(loadObject(object)))};`);
+      if (from) expect(current).toContain(`!(${JSON.stringify([from])} as readonly string[]).includes(String(values.status))`);
       added.forEach((line, index) => expect(line, `${object} line ${index}`).toMatch(named[index]!));
     });
   }
@@ -283,19 +329,25 @@ const fresh = () => store.createStore({ latency: 0, now: () => '2026-11-20T09:00
 const states = [...new Set(fresh().list({ pageSize: 1000 }).records.map((record) => record.status))];
 const out = [];
 for (const record of fresh().list({ pageSize: 1000 }).records) {
-  out.push({ edit: attempt(() => fresh().update({ ...record, [store.titleField]: 'Renamed in the comparison' })) });
-  for (const status of states) out.push({ status, result: attempt(() => fresh().update({ ...record, status })) });
+  out.push({ from: record.status, edit: attempt(() => fresh().update({ ...record, [store.titleField]: 'Renamed in the comparison' })) });
+  for (const status of states) out.push({ from: record.status, status, result: attempt(() => fresh().update({ ...record, status })) });
 }
 process.stdout.write(JSON.stringify(out));
 `;
 
-describe('an object that declares no order saves as before (s249-m03, Interface 10)', () => {
+describe('the new declared orders refuse forbidden moves and preserve every other historical result', () => {
   for (const object of ['Subscription', 'Transaction'] as const) {
     it(`${object}: an edit and every status move preserve the historical record with current history titles`, () => {
-      const old = runGeneratedStore(beforeFiles(object), UPDATE_SCRIPT);
+      const old = runGeneratedStore(beforeFiles(object), UPDATE_SCRIPT) as Array<{ from: string; status?: string; result?: unknown }>;
+      const order = declaredOrder(loadObject(object))!;
+      const words = { object: object.toLowerCase(), labels: Object.fromEntries(Object.keys(order).map(state => [state, state.replaceAll('_', ' ')])) };
+      const expected = expectedHistory(object, old.map(entry => {
+        if (entry.status === undefined || entry.status === entry.from || order[entry.from]!.includes(entry.status)) return entry;
+        return { ...entry, result: { refused: declaredMoveRefusal(order, entry.from, entry.status, words) } };
+      }));
       const now = runGeneratedStore(apps[object].react.files, UPDATE_SCRIPT);
-      expect(now).toEqual(expectedHistory(object, old));
-      expect((old as unknown[]).length).toBeGreaterThan(10);
+      expect(now).toEqual(expected);
+      expect(old.length).toBeGreaterThan(10);
     });
   }
 });

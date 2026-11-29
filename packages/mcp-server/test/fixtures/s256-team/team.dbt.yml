@@ -1,0 +1,16 @@
+version: 2
+models:
+  - name: team_schedules
+    columns:
+      - name: id
+        data_type: integer
+        data_tests: [not_null, unique]
+      - name: title
+        data_type: varchar
+      - name: state
+        data_type: varchar
+        data_tests:
+          - accepted_values:
+              values: ['draft', 'confirmed', 'closed']
+      - name: created_at
+        data_type: timestamp

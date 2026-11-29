@@ -26,7 +26,9 @@ Call `object_import_read`:
 
 The `show` action returns one draft’s YAML, trait proposals, related-list proposals in `lists`, unmapped elements and a comparison with the registered definition. The comparison identifies field, trait and relationship changes and the screens they could affect. Fields contributed by previously accepted traits appear under `traitFields`. For related lists, `kept` names registered declarations offered again, `gone` names declarations the draft can no longer supply, and `open` names declarations proposed in the draft that differ from the registered lists. These names are list ids such as `charges`. To accept a list, find it under `lists` and pass the enclosing proposal’s `id` in `objects[].proposals`. Include the proposal ids for kept lists you want to keep when overwriting. A list id occupied by a different declaration must be resolved before acceptance, even with `overwrite: true`.
 
-A name alone is weak evidence and never raises a proposal's grade. Types, enums, formats and read-only declarations provide structural evidence. Trait parameter schemas validate trait proposals. Accepting a trait adds its canonical fields and views. List proposals are checked against the source and target fields. Each proposal carries its evidence and effects, and you can accept it when it passes validation. A key to the record's own kind is offered as a category tree (`Classifiable`), except where it is named replaced by, superseded by, supersedes or replaces: that is a replacement pointer, proposed as `Supersedable` and bound where the key is held as text. In a record of changes (a history, event, change or audit log, revision or journal), a field named for the kind of change (event, change type, action, operation) is read as that, not as the record's lifecycle, and no other enum stands in for one: only a field named for the record's own state is proposed as `Stateful`. The report names each field set aside.
+On re-import, the comparison rebuilds the draft with the compatible traits, lists and currency declarations you accepted before. An identical rebuild shows `unchanged`. The draft's `diff.dropsOnOverwrite` names team objects to review before replacing them. To carry earlier choices forward, copy `keep.proposals` and any `keep.currencies` into `objects[]` when applying with `overwrite: true`. The pointers in `edits` show existing values the rebuilt definition does not produce. Apply reports the traits, lists, currencies and edits it replaced and the staged path to the previous YAML.
+
+One name is weak evidence. Proposals based only on names grade weak. The memory rule grades medium when it finds a person, memory text and a recognized memory signal of compatible types. Types, enums, formats and read-only declarations provide structural evidence. Trait parameter schemas validate trait proposals. Accepting a trait adds views over the fields your source supplies. Trait fields your source lacks are generally left out. With `Remembered`, an absent `origin`, `removing_leaves` or `remains` can still appear as “Not known” or “Not reported”. List proposals are checked against the source and target fields. Each proposal carries its evidence and effects, and you can accept it when it passes validation. A key to the record's own kind is offered as a category tree (`Classifiable`), except where it is named replaced by, superseded by, supersedes or replaces: that is a replacement pointer, proposed as `Supersedable` and bound where the key is held as text. In a record of changes (a history, event, change or audit log, revision or journal), a field named for the kind of change (event, change type, action, operation) is read as that, not as the record's lifecycle, and no other enum stands in for one: only a field named for the record's own state is proposed as `Stateful`. The report names each field set aside.
 
 ### Related lists from your keys
 
@@ -60,7 +62,7 @@ A person or other principal is a record whose name is user, account, organizatio
 
 ### Approval records
 
-An approval is a decision, not a status: one person's answer about one thing, kept as a record of its own (see [Approvals as decisions](https://github.com/kneelinghorse/OODS-Foundry/blob/v0.21.0/docs/concepts/approvals-as-decisions.md)). Where another system keeps a table of approvals, one answer per row, the importer proposes `Decision` for it, graded on structure:
+An approval is a decision, not a status: one person's answer about one thing, kept as a record of its own (see [Approvals as decisions](https://github.com/kneelinghorse/OODS-Foundry/blob/v0.22.0/docs/concepts/approvals-as-decisions.md)). Where another system keeps a table of approvals, one answer per row, the importer proposes `Decision` for it, graded on structure:
 
 | Evidence in the schema | Proposal | Grade |
 |---|---|---|
@@ -80,7 +82,7 @@ The importer does not propose `Approvable`: an approval outcome kept as a field 
 
 ### Records of work
 
-A task is an ask, not a ticket: one ask to one person or agent to do one piece of work, and what became of it (see [Tasks as asks](https://github.com/kneelinghorse/OODS-Foundry/blob/v0.21.0/docs/concepts/tasks-as-asks.md)). Where another system keeps a record of work, the importer proposes `Assignment` for it, graded on structure:
+A task is an ask, not a ticket: one ask to one person or agent to do one piece of work, and what became of it (see [Tasks as asks](https://github.com/kneelinghorse/OODS-Foundry/blob/v0.22.0/docs/concepts/tasks-as-asks.md)). Where another system keeps a record of work, the importer proposes `Assignment` for it, graded on structure:
 
 | Evidence in the schema | Proposal | Grade |
 |---|---|---|
@@ -128,7 +130,7 @@ Not placed, because their schemas say too little: Linear's `stale` and `stopping
 
 ### Records of a grant
 
-A grant is a standing yes, not a setting: one set of terms on which one actor may act for one person or organization, until it ends (see [Grants as standing yeses](https://github.com/kneelinghorse/OODS-Foundry/blob/v0.21.0/docs/concepts/grants-as-standing-yeses.md)). Where another system keeps a record of a grant, a consent or a connection, the importer proposes `Mandate` for it, graded on structure:
+A grant is a standing yes, not a setting: one set of terms on which one actor may act for one person or organization, until it ends (see [Grants as standing yeses](https://github.com/kneelinghorse/OODS-Foundry/blob/v0.22.0/docs/concepts/grants-as-standing-yeses.md)). Where another system keeps a record of a grant, a consent or a connection, the importer proposes `Mandate` for it, graded on structure:
 
 | Evidence in the schema | Proposal | Grade |
 |---|---|---|
@@ -156,7 +158,7 @@ Measured on four published grant schemas and a team's table, downloaded on 14 No
 
 ### Records of what an assistant keeps
 
-A memory is a claim, not a fact: what an assistant or an agent keeps about a person, which may be what they said or what it concluded on its own (see [Memories as claims](https://github.com/kneelinghorse/OODS-Foundry/blob/v0.21.0/docs/concepts/memories-as-claims.md)). Where a team's own store keeps memories, the importer proposes `Remembered`, graded on structure:
+A memory is a claim, not a fact: what an assistant or an agent keeps about a person, which may be what they said or what it concluded on its own (see [Memories as claims](https://github.com/kneelinghorse/OODS-Foundry/blob/v0.22.0/docs/concepts/memories-as-claims.md)). Where a team's own store keeps memories, the importer proposes `Remembered`, graded on structure:
 
 | Evidence in the schema | Proposal | Grade |
 |---|---|---|
@@ -193,7 +195,9 @@ Omit `proposals` to accept the base draft with none of its proposed traits or li
 
 Primitive fields, supported formats, nullability, examples, defaults and constraints become object fields. Compatible `allOf` declarations merge; conflicting intersections are reported. `oneOf`/`anyOf` alternatives remain distinct, including discriminators; a null-plus-one-type union can become a nullable field. Named object references become relationship identifier fields, including a reference wrapped in `allOf` beside nothing but annotations, the way OpenAPI 3.0 writes a described reference. Swagger 2.0's `file` type is read as a binary string. Source names and every normalized value retain file/pointer provenance. A schema an API writes inline, in an operation, is named by its title or, failing that, by where it sits: the method, the path and its role there, so the response of `GET /v1/memories/{memory_id}/` drafts as `GetV1MemoriesMemoryIdResponse`. An inline record with the same shape as one already read, apart from its descriptions, is drafted once, and a schema that only points at a named schema is that schema, drafted under its own name; the report names each place.
 
-Read-only fields are omitted from editable forms. Write-only fields and their samples are omitted from read screens. Maps, nested documents, unconstrained values, unsupported unions and unsupported metadata remain in the hub with explicit unmapped outcomes. API operations do not become executable actions. Samples without supplied examples are illustrative, not customer records. The report's mapped, proposed and unmapped counts sum to its total.
+Read-only fields are omitted from editable forms. Write-only fields and their samples are omitted from read screens. Maps, nested documents, unconstrained values, unsupported unions and unsupported metadata remain in the hub with explicit unmapped outcomes. API operations do not become executable actions. Samples without supplied examples are illustrative, not customer records. The report's mapped, proposed and unmapped counts sum to its total. In a mixed SQL or Prisma folder, the report names files outside the selected reader.
+
+Generated forms carry required fields, native types, supported string lengths and patterns, and inclusive numeric bounds. An integer's exclusive bound becomes the nearest permitted integer. Patterns that are invalid under the browser's Unicode sets flag are reported and skipped. Other formats such as hostname, UUID, currency codes and phone, `multipleOf`, item counts beyond the existing TagInput limits, database precision and scale, and dbt lengths have no additional native form check. Your service still validates writes.
 
 ## The hub vocabulary
 

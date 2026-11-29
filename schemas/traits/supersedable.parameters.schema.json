@@ -27,14 +27,14 @@
     },
     "recordedDirection": {
       "type": "string",
-      "description": "Which pointer the source of truth writes: forward stores superseded_by on the replaced record, backward stores supersedes on the replacing record, both stores each.",
+      "description": "Which pointer the source of truth writes. forward stores superseded_by on the record that was replaced. backward stores supersedes on the record that replaced it. both stores each. The store may derive the other. An absent pointer reads Not recorded.",
       "enum": ["forward", "backward", "both"]
     },
     "supersededLabel": {
       "type": "string",
       "minLength": 1,
       "maxLength": 48,
-      "description": "Visible wording for a record that has been replaced, so the state never rests on colour alone."
+      "description": "The wording your product uses for a record that has been replaced. OODS Foundry keeps the setting. The badge shows the state's name."
     }
   },
   "required": ["states", "initialState", "recordedDirection"],

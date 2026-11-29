@@ -67,6 +67,9 @@ export function evaluateDualAxis(spec: NormalizedVizSpec, compiled: unknown): Ac
   if (!isRecord(compiled)) {
     return { evaluated: false, note: UNREADABLE_COMPILED_NOTE };
   }
+  if (spec.layout?.trait !== 'LayoutLayer') {
+    return { evaluated: false, note: 'The chart declares no LayoutLayer, so the dual-axis rule (OODS-V151) had nothing to check.' };
+  }
   const compiledIndependent = compiledIndependentPositionalScales(compiled);
   const layerScoped = layerScopeIndependentPositionalScales(spec);
   const channels = layerScoped.filter((channel) => compiledIndependent.includes(channel));

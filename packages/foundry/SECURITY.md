@@ -1,22 +1,27 @@
 # Security
 
-This note describes OODS Foundry 0.21.0. It does not claim a completed network audit.
+This note describes OODS Foundry 0.22.0. It does not claim a completed network audit.
 
 ## What runs on your machine
 
 OODS Foundry is a local MCP server. Your client starts it and speaks to it over standard input and output, which opens
 no network port.
 
-Two local HTTP servers are part of the runtime. Both listen only on `127.0.0.1`:
+The runtime can start three local HTTP listeners. All bind to `127.0.0.1`.
 
-- **The preview host.** The first `design_preview` call starts it on a free port, and it stops when the server stops.
+- **The preview host.** The first `design_preview` or `code_generate` call starts it on a free port, and it stops when the server stops.
   It serves the generated app and its version pages to your browser.
 - **The HTTP bridge**, for tools that call OODS Foundry over HTTP. It runs only if you start it yourself, on port 4466
   by default.
+- **The health listener** starts when you set `MCP_HEALTH_PORT` to a port number. The default, `0`, starts none.
+  It answers `GET /health` with the status `ok` and the tool names.
 
-Both answer only requests addressed to `127.0.0.1:<port>` or `localhost:<port>`. A request that names any other host
-gets `403`, which stops a web page from reaching them through DNS rebinding. Neither generates an access token; the
-bridge requires one only when you set `BRIDGE_TOKEN`.
+The preview host and bridge answer only requests addressed to `127.0.0.1:<port>` or `localhost:<port>`. A request that names any other host
+gets `403`, which stops a web page from reaching them through DNS rebinding. When you set `BRIDGE_TOKEN`, the
+bridge requires that token on `POST /run`. Its discovery, preview and artifact routes use the Host check.
+The health listener does not check the Host header, so a
+web page could learn that OODS Foundry is running and which tools it serves. Leave `MCP_HEALTH_PORT` unset unless
+you need the listener.
 
 What you make (saved schemas, composed versions and file-mode output) is written to `~/.oods-foundry` when the server
 starts from npm, or inside the extracted directory when it starts from the archive.
@@ -34,7 +39,7 @@ These are source-qualified configuration statements, not a claim that every exec
 Before a release is published, every package in its runtime archive is checked, name and version, against npm's
 advisory data. The package's own manifest declares no dependencies because the runtime travels inside it, so the check
 reads the archive itself. A high or critical advisory stops the release unless an exception names that package,
-version and advisory with a reason and a decision. 0.21.0 has no exception.
+version and advisory with a reason and a decision. 0.22.0 has no exception.
 
 Releases up to this one fixed these advisories by upgrading or removing the affected dependency. The
 [CHANGELOG](CHANGELOG.md) names the release that made each change.

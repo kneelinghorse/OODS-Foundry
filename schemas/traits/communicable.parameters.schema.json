@@ -7,7 +7,7 @@
   "properties": {
     "channelTypes": {
       "type": "array",
-      "description": "Channel types enabled for deliveries (email, sms, push, in_app, webhook, or custom).",
+      "description": "The types of channels your product offers for messages. OODS Foundry keeps the setting.",
       "items": {
         "type": "string",
         "pattern": "^[a-z0-9._-]+$"
@@ -18,7 +18,7 @@
     },
     "supportConversations": {
       "type": "boolean",
-      "description": "Whether threaded conversations are enabled alongside atomic messages.",
+      "description": "Whether your product groups messages into conversations. OODS Foundry keeps the setting.",
       "default": true
     }
   },

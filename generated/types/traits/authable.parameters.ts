@@ -5,11 +5,11 @@
  */
 export interface AuthableTraitParameters {
   /**
-   * Role identifier applied when inviting members without an explicit role (R21.2 §2.3).
+   * The role your product gives a new member when none is chosen. OODS Foundry keeps the setting.
    */
   defaultRoleId?: string;
   /**
-   * Maximum recursion depth when walking role hierarchies to bubble permissions (Part 3.1).
+   * How deep your product follows role hierarchies when it works out permissions. OODS Foundry keeps the setting.
    */
   hierarchyDepthLimit?: number;
 }

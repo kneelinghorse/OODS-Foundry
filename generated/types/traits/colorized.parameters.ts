@@ -62,15 +62,15 @@ export interface ColorizedTraitParameters {
         'neutral' | 'info' | 'accent' | 'success' | 'warning' | 'critical'
       ];
   /**
-   * WCAG contrast compliance target for all color pairings.
+   * The contrast target your product sets for this object's status colours, AA or AAA. OODS Foundry keeps the setting. Status colours are graded at AA. AAA is never graded.
    */
   contrastLevel?: 'AA' | 'AAA';
   /**
-   * How color_state values resolve to tokens: semantic (system layer) or custom (object-specific).
+   * The token resolution your product chooses for a tone. semantic uses system status tokens and custom uses object-specific component tokens. OODS Foundry keeps the setting.
    */
   colorMode?: 'semantic' | 'custom';
   /**
-   * Tone applied when a status value cannot be resolved to a known color state.
+   * The tone your product chooses when a status cannot be resolved. OODS Foundry keeps the setting. A status badge placed by another trait falls back to neutral.
    */
   fallbackTone?: 'neutral' | 'info';
 }

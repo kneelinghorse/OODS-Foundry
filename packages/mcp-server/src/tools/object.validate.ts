@@ -1,3 +1,5 @@
+import { REMOVAL_STATES } from '../compose/remembered-facts.js';
+import { boundField } from '../objects/field-bindings.js';
 /**
  * object.validate — check a team's object or trait definition before it is registered (s213-m03).
  *
@@ -229,6 +231,11 @@ function checkObject(document: Record<string, unknown>, result: Checked, availab
   // records would be named by one of them is refused.
   const remembered = composed.traits.find(trait => /(?:^|\/)Remembered$/.test(trait.ref.name));
   if (remembered) {
+    const states = composed.traits.find(trait => /(?:^|\/)Stateful$/.test(trait.ref.name))?.ref.parameters?.states;
+    if (!(Array.isArray(states) && states.some(state => REMOVAL_STATES.includes(String(state))))
+      && !boundField(definition, 'Remembered', 'removed_at', composed.schema)) {
+      warnings.push(`${name} composes Remembered, but its lifecycle names none of removed, forgotten, deleted or erased and it keeps no removal time, so a removed memory's words would still be drawn. Name its removal state one of those, or keep removed_at.`);
+    }
     const bindings = (remembered.ref.fieldBindings ?? {}) as Record<string, string | null>;
     const texts = Object.fromEntries((['words', 'source_note', 'persons_statement'] as const).flatMap(field => {
       const bound = Object.hasOwn(bindings, field) ? bindings[field] : field;

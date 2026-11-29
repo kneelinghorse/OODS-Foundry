@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+ <edmx:DataServices>
+  <Schema Namespace="Shop" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+   <EntityType Name="Order">
+    <Key><PropertyRef Name="ID"/></Key>
+    <Property Name="ID" Type="Edm.Int32" Nullable="false"/>
+    <Property Name="Title" Type="Edm.String" MaxLength="60"/>
+    <Property Name="Summary" Type="Edm.String"/>
+    <Property Name="Status" Type="Edm.String"><Annotation Term="Org.OData.Validation.V1.AllowedValues"><Collection><Record><PropertyValue Property="Value" String="open"/></Record><Record><PropertyValue Property="Value" String="shipped"/></Record></Collection></Annotation></Property>
+    <Property Name="Amount" Type="Edm.Decimal" Precision="10" Scale="2"/>
+    <Property Name="OrderedAt" Type="Edm.DateTimeOffset"/>
+    <Annotation Term="com.sap.vocabularies.UI.v1.HeaderInfo"><Record><PropertyValue Property="TypeName" String="Order"/><PropertyValue Property="TypeNamePlural" String="Orders"/><PropertyValue Property="Title"><Record Type="com.sap.vocabularies.UI.v1.DataField"><PropertyValue Property="Value" Path="Title"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="com.sap.vocabularies.UI.v1.DataField"><PropertyValue Property="Value" Path="Summary"/></Record></PropertyValue></Record></Annotation>
+   </EntityType>
+   <EntityContainer Name="C"><EntitySet Name="Orders" EntityType="Shop.Order"/></EntityContainer>
+  </Schema>
+ </edmx:DataServices>
+</edmx:Edmx>

@@ -29,6 +29,7 @@ import type { FieldSchemaEntry } from '../schemas/generated.js';
 import { recordNameField } from './record-label.js';
 import { fieldLabel } from './label-generator.js';
 import { declaredMoney } from './declared-money.js';
+import { statusFieldOf } from '../objects/field-bindings.js';
 import { statusTableOf } from './status-table.js';
 
 export type Finality = RelatedFinality;
@@ -73,8 +74,9 @@ function described(name: string): Described | undefined {
     const dateOnlyFields = Object.keys(composed.schema).filter(field => bare(composed.schema[field]!.type) === 'date');
     // The table its rows' badges read, as its own record's badge reads it (compose/status-table.ts); the lifecycle table is
     // the core's default, so it is named only when it is another.
-    const statusDomain = statusTableOf(fields.status?.semanticType);
-    const statusLabels = composed.semantics.status?.ui_hints?.enumLabels;
+    const statusField = statusFieldOf(fields);
+    const statusDomain = statusTableOf(fields[statusField]?.semanticType);
+    const statusLabels = composed.semantics[statusField]?.ui_hints?.enumLabels;
     const labels = Object.fromEntries(Object.keys(fields).map(field => {
       const label = composed.semantics[field]?.ui_hints?.label;
       return [field, typeof label === 'string' ? label : fieldLabel(field)];
@@ -82,6 +84,7 @@ function described(name: string): Described | undefined {
     known = { shape, composed, labels, object: {
       name: definition.object.name, ...(shape.key ? { key: shape.key } : {}), ...(titleField ? { titleField } : {}), ...(shape.order ? { order: shape.order } : {}),
       ...(statusLabels && typeof statusLabels === 'object' && !Array.isArray(statusLabels) ? { statusLabels } : {}),
+      ...(statusField === 'status' ? {} : { statusField }),
       instantFields, dateOnlyFields, noun: { one: noun, other: `${noun}s` }, ...(statusDomain !== 'lifecycle' ? { statusDomain } : {}),
     } };
     cache.set(definition, known);
@@ -189,7 +192,7 @@ export function relatedListWarnings(subjectName: string): string[] {
 
 /** The fields a generated app copies from an object's samples: those its lists read, and what a row shows. */
 function copiedFields(object: RelatedObject, lists: readonly RelatedList[], from: string): string[] {
-  const fields = new Set<string>(['status', 'created_at', ...(object.key ? [object.key] : []), ...(object.titleField ? [object.titleField] : [])]);
+  const fields = new Set<string>([object.statusField ?? 'status', 'created_at', ...(object.key ? [object.key] : []), ...(object.titleField ? [object.titleField] : [])]);
   for (const list of lists) for (const source of list.sources) {
     if (!sourceNames(source.from).includes(from)) continue;
     if (source.via && !historyKey(source.via)) fields.add(source.via);

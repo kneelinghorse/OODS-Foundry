@@ -1,6 +1,6 @@
 # Agents as actors
 
-An AI agent that acts inside a product is an **actor, not a user**. In OODS Foundry it is an object of its own, `Agent`, that shares one trait with `User`: the ability to act. It answers to a sponsor, holds roles, has a lifecycle, and acts for people and organizations only under a grant. Every change it makes is recorded with both names: who acted, and who it acted for.
+An AI agent that acts inside a product is an **actor, not a user**. In OODS Foundry it is an object of its own, `Agent`. Both `Agent` and `User` compose `Actor`, which models their ability to act. It answers to a sponsor, holds roles, has a lifecycle, and acts for people and organizations under grants that your product checks. A generated app's history line can name who acted for whom and under which grant, when the app is told.
 
 ![The Agent list: each agent with its status, its sponsor and an Agent mark among its row labels](agents-as-actors/agent-list-light.png)
 
@@ -35,7 +35,7 @@ A list is written as one line with its items separated by "; ", and "None" when 
 
 ![An agent's page: its status, sponsor, approval rules and the history of who changed it](agents-as-actors/agent-detail-light.png)
 
-## Two names on every change
+## Who a change can name
 
 The line an agent leaves in another record's history is its most-seen screen. Every recorded change can name three parties, through optional fields on a history entry (`Stateful`'s `state_history`, `Auditable`'s `audit_log`):
 

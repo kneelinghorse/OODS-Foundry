@@ -211,7 +211,7 @@ describe('Generated store drives the lifecycle without consumer wiring', () => {
       const edited = store.get(target);
       edited.plan_name = 'Team annual';
       expect(store.get(target).plan_name).not.toBe('Team annual');
-      store.save(edited);
+      store.update(edited);
       expect(store.get(target).plan_name).toBe('Team annual');
       const cancelled = store.cancel(target, 'Budget change', 'budget', true);
       expect(cancelled).toMatchObject({ status: 'pending_cancellation', cancellation_reason: 'Budget change', cancellation_reason_code: 'budget', cancel_at_period_end: true });

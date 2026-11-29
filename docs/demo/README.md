@@ -2,7 +2,7 @@
 
 A real Cal.com Prisma schema becomes a small Membership workspace: a filterable list, a record detail, an editable form and a timeline. The same workflow generates React and Vue applications using accepted components from two public shadcn projects.
 
-These are **generated sample records**, not Cal.com customer data. This five-minute walkthrough shows what to ask, what to review, and the result. Reproducing it also takes time to download and install the example projects.
+These are **generated sample records**, not Cal.com customer data. The walkthrough shows what to ask, what to review, and the result. Reproducing it also takes time to download and install the example projects.
 
 ![React Membership detail in dark mode](images/react-detail-1440-dark.png)
 

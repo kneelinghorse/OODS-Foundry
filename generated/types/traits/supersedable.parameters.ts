@@ -15,11 +15,11 @@ export interface SupersedableTraitParameters {
    */
   initialState: string;
   /**
-   * Which pointer the source of truth writes: forward stores superseded_by on the replaced record, backward stores supersedes on the replacing record, both stores each.
+   * Which pointer the source of truth writes. forward stores superseded_by on the record that was replaced. backward stores supersedes on the record that replaced it. both stores each. The store may derive the other. An absent pointer reads Not recorded.
    */
   recordedDirection: 'forward' | 'backward' | 'both';
   /**
-   * Visible wording for a record that has been replaced, so the state never rests on colour alone.
+   * The wording your product uses for a record that has been replaced. OODS Foundry keeps the setting. The badge shows the state's name.
    */
   supersededLabel?: string;
 }

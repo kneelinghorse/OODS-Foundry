@@ -1,0 +1,11 @@
+enum TicketState { OPEN PENDING CLOSED }
+type Ticket {
+ id: ID!
+ subject: String
+ body: String
+ state: TicketState
+ priority: Int
+ estimate: Float
+ escalated: Boolean
+ }
+type Query { tickets: [Ticket] }

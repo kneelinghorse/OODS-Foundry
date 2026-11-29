@@ -1,30 +1,10 @@
 trait:
   name: Auditable
-  version: 1.4.0
-  description: |
-    Compliance-grade audit trail trait that captures state transitions with actor,
-    reason, and timestamp metadata. Auditable observes Stateful transitions and
-    records them as an append-only audit log suitable for compliance review,
-    debugging, and timeline rendering.
-
-    Auditable defines the INTERFACE for audit data — the schema shape, parameters,
-    and view extensions that match the existing implementation. Advanced compliance
-    features (crypto-shredding, KMS integration, tamper-proof hashing) are documented
-    in R21.3 research and targeted for future enrichment.
-
-    Core concepts:
-    - Audit Log: append-only array of AuditEntry records
-    - Transition Capture: from_state → to_state with timestamp, actor, and reason
-    - Retention Policy: configurable retention period for log entries
-    - Actor Tracking: optional actor_id capture for accountability, with the optional names of who
-      acted, who it acted for and who approved it (actor_name, on_behalf_of_name, approved_by_name)
-    - Approval Trace: an optional pointer to the approval a change rests on and its level of yes
-      (approval_id, approval_level)
-    - Task Trace: an optional pointer to the task a change was made under and the task's name
-      (task_id, task_name)
-    - Grant Trace: an optional pointer to the grant a change was made under and the grant's name
-      (grant_id, grant_name)
-    - Reason Enforcement: optional requirement for transition justification
+  version: 1.4.1
+  description: >-
+    A product's own audit log of state changes. The detail page shows how many entries there are and summarizes
+    the latest one. The timeline uses supported entry fields such as from, to and at. The generated workflow
+    store appends to state_history where the object has it. Writing audit_log entries is your product's job.
   category: lifecycle
   tags:
     - audit
@@ -48,16 +28,16 @@ parameters:
   - name: requireTransitionReason
     type: boolean
     required: false
-    description: |
-      When true, every state transition must include a reason string.
-      Enforces accountability by preventing silent status changes.
+    description: >-
+      When true, your product requires a reason on every entry. OODS Foundry keeps the setting. Your product
+      checks the reason.
     default: false
   - name: trackActorId
     type: boolean
     required: false
-    description: |
-      When true, actor_id is captured on each transition. Enables
-      per-user audit trails and accountability reporting.
+    description: >-
+      When true, your product records who made each change. OODS Foundry keeps the setting. The audit display
+      can show actor_id when the entry has no actor name.
     default: true
 
 schema:
@@ -89,7 +69,7 @@ schema:
           requiredFromParameter: trackActorId
           description: |
             Identifier of the person, agent or system that triggered the transition.
-            Required when trackActorId parameter is true.
+            Your product requires it when trackActorId is true.
         # s244-m01 (#2829): every recorded change can name who acted, who it acted for and who approved it. All
         # optional, following Relationship's source_id/source_name pattern; only a *_name names a party.
         actor_name:
@@ -157,7 +137,7 @@ schema:
           requiredFromParameter: requireTransitionReason
           description: |
             Human-readable justification for the transition.
-            Required when requireTransitionReason parameter is true.
+            Your product requires it when requireTransitionReason is true.
         metadata:
           type: Record<string, unknown>
           required: false
@@ -246,8 +226,7 @@ tokens:
   cmp.audit.summary.label.text: "var(--sys-text-subtle)"
 
 dependencies:
-  # Auditable observes Stateful state transitions to generate audit_log entries.
-  # Without Stateful, there are no transitions to audit.
+  # Auditable shows the audit entries the product writes for its lifecycle transitions.
   - Stateful
 
 metadata:
@@ -257,22 +236,13 @@ metadata:
     - Engineering team
   maturity: experimental
   accessibility:
-    keyboard: |
-      AuditTimeline entries are not interactive. Summary card expand/collapse
-      is keyboard navigable via Enter/Space.
-    screenreader: |
-      AuditTimeline uses role="log" with aria-label="Audit trail".
-      Each entry announces: transition direction (from → to), timestamp,
-      actor, and reason as a single description.
-      AuditSummaryCard announces total transition count and last activity.
+    keyboard: AuditTimeline lists events in order and names an empty history.
+    screenreader: AuditSummaryCard is a named region with summary terms and a machine-readable latest time.
   regionsUsed:
     - timeline
     - detail
-  examples:
-    - Subscription
-    - Invoice
   references:
     - "objects/provenance.v1.json#/references/ref-abca58b6f92b — existing timeline renderer"
     - "objects/provenance.v1.json#/references/ref-c373015a9045 — StatusTransitionEvent interface (shared shape)"
-    - "R21.3 Canonical Audit Architecture — compliance-grade audit trail research (200+ pages)"
+    - "R21.3 Canonical Audit Architecture"
     - "traits/lifecycle/Stateful.trait.yaml — required dependency (state transitions)"

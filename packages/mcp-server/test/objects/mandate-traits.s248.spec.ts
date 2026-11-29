@@ -26,7 +26,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { getStatusPresentation } from '@oods/component-contracts';
+import { listStatuses, getStatusPresentation } from '@oods/component-contracts';
 import { clearObjectCache, getObjectFilePath, loadObject } from '../../src/objects/object-loader.js';
 import { snakeToCamel } from '../../src/codegen/binding-utils.js';
 import { clearTraitCache, listTraits, loadTrait } from '../../src/objects/trait-loader.js';
@@ -134,7 +134,7 @@ describe('every state a grant can be in has a tone, in words that read for any o
     expect(getStatusPresentation('lifecycle', 'expired').description).toBe('Expired: its time ran out.');
     for (const state of [...STATES, 'allowed_in_advance']) {
       const description = getStatusPresentation('lifecycle', state).description;
-      expect(description, state).not.toMatch(/not found in registry/);
+      expect(description, state).toBe(listStatuses('lifecycle').find(entry => entry.status === state)?.description);
       expect(description, state).not.toMatch(/\bagents?\b|\bgrants?\b|\btasks?\b/i);
     }
   });
@@ -149,7 +149,7 @@ describe('every state a grant can be in has a tone, in words that read for any o
 
   it('no badge for any of the eight states or the new outcome reads the fallback description, in HTML, React or Vue', async () => {
     const states = [...STATES, 'allowed_in_advance'];
-    const schema = { version: '2026.02', screens: [{ id: 'root', component: 'Stack', children: states.map((status, index) => ({ id: `badge-${index}`, component: 'StatusBadge', props: { status, tone: 'lifecycle' } })) }] } as UiSchema;
+    const schema = { version: '2026.02', screens: [{ id: 'root', component: 'Stack', children: states.map((status, index) => ({ id: `badge-${index}`, component: 'StatusBadge', props: { status, domain: 'lifecycle', tone: 'lifecycle' } })) }] } as UiSchema;
     const pages = [renderTree(schema)];
     for (const framework of ['react', 'vue'] as const) {
       const result = await generate({ schema, framework, profile: 'build', options: { typescript: true } } as never);
@@ -157,7 +157,8 @@ describe('every state a grant can be in has a tone, in words that read for any o
       pages.push(renderGenerated(framework, result.code!, {}, []));
     }
     for (const page of pages) {
-      expect(page).not.toMatch(/not found in registry/);
+      const titles = [...JSDOM.fragment(page).querySelectorAll('.oods-status-badge')].map(badge => badge.getAttribute('title'));
+      for (const state of states) expect(titles).toContain(listStatuses('lifecycle').find(entry => entry.status === state)!.description);
       for (const state of states) expect(text(page)).toContain(getStatusPresentation('lifecycle', state).label);
     }
   });

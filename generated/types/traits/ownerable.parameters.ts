@@ -15,7 +15,7 @@ export interface OwnerableTraitParameters {
    */
   primaryOwnerType?: string;
   /**
-   * Indicates whether ownership reassignment is permitted after creation.
+   * Whether your product allows ownership transfer. OODS Foundry keeps the setting.
    */
   allowTransfer?: boolean;
 }

@@ -126,20 +126,20 @@ describe('@oods/components-react ported scenarios', () => {
     expect(badge?.getAttribute('data-tone')).toBe('success');
     expect(badge?.getAttribute('title')).toBeTruthy();
     expect(badge?.querySelector('[aria-hidden="true"]')).not.toBeNull();
-    expect(badge?.getAttribute('aria-label')).toBe('Status: Active');
+    expect(badge?.hasAttribute('aria-label')).toBe(false);
   });
 
-  it('keeps the visible state in a labelled badge and honors an explicit aria-label', () => {
+  it('uses visible state text and honors an explicit aria-label', () => {
     const { rerender } = render(<StatusBadge status="past_due" label="Answer" content="Payment overdue" />);
-    expect(screen.getByLabelText('Answer: Payment overdue').textContent).toContain('Payment overdue');
+    expect(screen.getByText('Payment overdue').hasAttribute('aria-label')).toBe(false);
     rerender(<StatusBadge status="past_due" label="Answer" aria-label="Custom wording" />);
     expect(screen.getByLabelText('Custom wording')).toBeTruthy();
   });
 
   it('uses the authored state name for badge speech, current status, next states and history', () => {
     const enumLabels = { past_due: 'Payment overdue' };
-    render(<><StatusBadge status="past_due" content="Payment overdue" /><StatusTimeline status="past_due" enumLabels={enumLabels} allowedTransitions={['past_due']} history={[{ from: 'still_running', to: 'past_due' }]} /></>);
-    expect(screen.getByLabelText('Status: Payment overdue').textContent).toContain('Payment overdue');
+    const { container } = render(<><StatusBadge status="past_due" content="Payment overdue" /><StatusTimeline status="past_due" enumLabels={enumLabels} allowedTransitions={['past_due']} history={[{ from: 'still_running', to: 'past_due' }]} /></>);
+    expect(container.querySelector('[data-oods-component="StatusBadge"]')?.textContent).toBe('Payment overdue');
     const timeline = screen.getByRole('log').textContent;
     expect(timeline).toContain('Current status: Payment overdue');
     expect(timeline).toContain('Allowed transitions: Payment overdue');

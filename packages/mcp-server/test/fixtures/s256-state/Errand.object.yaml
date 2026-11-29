@@ -1,0 +1,49 @@
+object:
+  name: Errand
+  version: 1.0.0
+  domain: test
+  description: A team's errand whose lifecycle is kept in state.
+traits:
+  - name: lifecycle/Stateful
+    fieldBindings: { status: state }
+    parameters:
+      states: [not_started, working, on_hold, finished, canceled]
+      initialState: not_started
+      transitionRules:
+        not_started: [working, canceled]
+        working: [on_hold, finished, canceled]
+        on_hold: [working, canceled]
+        finished: []
+        canceled: []
+      actions:
+        - { id: hold, to: on_hold, verb: Hold, event: held }
+        - { id: resume, from: [on_hold], to: working, verb: Resume, event: resumed }
+  - name: lifecycle/Timestampable
+    parameters: { recordedEvents: [created, held, resumed, updated], timezone: UTC }
+  - name: lifecycle/Cancellable
+    fieldBindings:
+      cancellation_reason: stop_reason
+      cancellation_reason_code: stop_code
+      cancellation_requested_at: stopped_at
+      cancel_at_period_end: stop_at_period_end
+schema:
+  errand_id: { type: string, required: true, description: Its id. }
+  name: { type: string, required: true, description: What the errand is. }
+  state: { type: string, required: true, description: Where the errand stands. }
+  stop_reason: { type: string, required: false, description: Why it was called off. }
+  stop_code: { type: string, required: false, description: The recorded reason code. }
+  stopped_at: { type: datetime, required: false, description: When it was called off. }
+  stop_at_period_end: { type: boolean, required: false, description: Whether it ends at period end. }
+  cohort: { type: string, required: true, description: Which group of errands it belongs to. }
+metadata:
+  relatedLists:
+    - id: finished
+      label: Finished errands in this group
+      sources:
+        - { from: Errand, via: cohort, key: cohort, states: [finished] }
+samples:
+  - { errand_id: er_1, name: First errand, state: not_started, cohort: first }
+  - { errand_id: er_2, name: Second errand, state: working, cohort: first }
+  - { errand_id: er_3, name: Third errand, state: on_hold, cohort: first }
+  - { errand_id: er_4, name: Fourth errand, state: finished, cohort: first }
+  - { errand_id: er_5, name: Fifth errand, state: canceled, cohort: second }

@@ -664,6 +664,9 @@ const registry: ReadonlyMap<string, ErrorDefinition> = new Map<string, ErrorDefi
   ['OODS-V222', { code: 'OODS-V222', category: 'validation', message: 'Approval record keeps no fact its answer screen should show', retryable: false, severity: 'warning',
     cause: 'The record keeps no field for the thing, exactly what was shown, the level, the meaning or who is asking, so the screen where an answer is given cannot show it.',
     fix: 'Bind the Decision field for each missing fact to a field the source keeps, or accept that the person answering sees only what the record keeps.' }],
+  ['OODS-V223', { code: 'OODS-V223', category: 'validation', message: 'A screen control edits a fact its form only shows', retryable: false, severity: 'error',
+    cause: 'A control binds a field that a form view of the registered object declares as a displayed fact.',
+    fix: 'Show the field as text or leave it off the screen.' }],
 
   // ── Conflict ────────────────────────────────────────────────────────────
   ['OODS-C001', { code: 'OODS-C001', category: 'conflict', message: 'Schema ref missing after compose', retryable: false, severity: 'error',

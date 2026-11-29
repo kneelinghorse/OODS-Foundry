@@ -5,6 +5,11 @@
  * that declares none keeps the label made from its name. An id and the kept name beside it declare one label, so an edit
  * that changes both names that label once.
  */
+import fieldLabels from '../fixtures/s256-state/field-labels.json';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { clearObjectCache } from '../../src/objects/object-loader.js';
 import { vi } from 'vitest';
 
 vi.setConfig({ testTimeout: 300_000 });
@@ -39,12 +44,29 @@ process.stdout.write(JSON.stringify({ labels: store.fieldLabels, tier, industry 
     expect(out.industry.state_history.at(-1).reason).toBe('Edited Industry');
   });
 
-  it('names the label an id and its kept name share once, when an edit changes both', async () => {
-    const out = await run('Task', `
-const before = s.get('5c2e8a1d-3f4b-4c6d-9e0a-1b2c3d4e5f01');
-const moved = s.update({ ...before, asked_of_id: '6a1e2b3c-4d5e-4f60-8a7b-9c0d1e2f3a02', asked_of_name: 'Support Agent' });
+  it.each(['Task', 'Transaction'] as const)('%s keeps every shipped store label by content', async object => {
+    const out = await run(object, 'process.stdout.write(JSON.stringify({ labels: store.fieldLabels }));');
+    expect(out.labels).toEqual(fieldLabels[object]);
+  });
+
+  it('names the label an editable id and its kept name share once, when an edit changes both', async () => {
+    const previous = process.env.OODS_OBJECTS_DIR;
+    const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'oods-s256-labels-'));
+    fs.copyFileSync(new URL('../fixtures/s256-state/EditableReference.object.yaml', import.meta.url), path.join(folder, 'EditableReference.object.yaml'));
+    process.env.OODS_OBJECTS_DIR = folder;
+    clearObjectCache();
+    try {
+      const out = await run('EditableReference', `
+const before = s.get('ref1');
+const moved = s.update({ ...before, contact_id: 'c2', contact_name: 'Person two' });
 process.stdout.write(JSON.stringify({ labels: store.fieldLabels, moved }));`);
-    expect([out.labels.asked_of_id, out.labels.asked_of_name]).toEqual(['Doing it', 'Doing it']);
-    expect(out.moved.state_history.at(-1).reason).toBe('Edited Doing it');
+      expect([out.labels.contact_id, out.labels.contact_name]).toEqual(['Contact', 'Contact']);
+      expect(out.moved.state_history.at(-1).reason).toBe('Edited Contact');
+    } finally {
+      if (previous === undefined) delete process.env.OODS_OBJECTS_DIR;
+      else process.env.OODS_OBJECTS_DIR = previous;
+      clearObjectCache();
+      fs.rmSync(folder, { recursive: true, force: true });
+    }
   });
 });

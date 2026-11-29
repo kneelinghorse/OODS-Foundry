@@ -14,14 +14,14 @@ import path from 'node:path';
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import yaml from 'js-yaml';
-import { SUBSCRIPTION_STATES } from '../../../src/domain/billing/states.js';
+import { SUBSCRIPTION_STATES, SUBSCRIPTION_TRANSITIONS } from '../../../src/domain/billing/states.js';
 
 const CANONICAL = [...SUBSCRIPTION_STATES];
 
 interface SubscriptionObjectYaml {
   traits?: Array<{
     name?: string;
-    parameters?: { states?: string[] };
+    parameters?: { states?: string[]; transitionRules?: Record<string, string[]> };
   }>;
   schema?: {
     status?: { validation?: { enum?: string[] } };
@@ -66,6 +66,17 @@ describe('subscription state-set convergence guard', () => {
       expect(states).toEqual(CANONICAL);
     }
   );
+
+  it('the order in the generated store agrees with the subscription domain, including the final state', () => {
+    const subscription = loadObject('objects/core/Subscription.object.yaml');
+    const stateful = subscription.traits?.find(trait => trait.name === 'lifecycle/Stateful');
+    // Different billing events can take the same edge. Generated records declare the allowed destinations.
+    const transitions = Object.fromEntries(CANONICAL.map(state => [
+      state, [...new Set(SUBSCRIPTION_TRANSITIONS.filter(transition => transition.from === state).map(transition => transition.to))],
+    ]));
+    expect(stateful?.parameters?.transitionRules).toEqual(transitions);
+    expect(transitions.terminated).toEqual([]);
+  });
 
   it('core Subscription object status enum is byte-identical to SUBSCRIPTION_STATES', () => {
     const core = loadObject('objects/core/Subscription.object.yaml');

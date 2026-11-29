@@ -2,11 +2,11 @@
 
 OODS Foundry is an object-oriented design system that extends the one you already have. This plugin gives Claude the OODS Foundry MCP server and the `oods-foundry` skill. With them, Claude registers your objects, traits and brand, substitutes your components for shipped ones, composes screens, previews them running in React and Vue, and generates React or Vue code. It also renders charts from data you give it and certifies the chart specifications it renders; that certification does not cover the surrounding screen or app.
 
-OODS Foundry is open source under the Apache License 2.0. The source of this release is tagged [v0.21.0](https://github.com/kneelinghorse/OODS-Foundry/tree/v0.21.0) in the [OODS Foundry repository](https://github.com/kneelinghorse/OODS-Foundry). Bug reports and feedback go to its [Issues](https://github.com/kneelinghorse/OODS-Foundry/issues).
+OODS Foundry is open source under the Apache License 2.0. The source of this release is tagged [v0.22.0](https://github.com/kneelinghorse/OODS-Foundry/tree/v0.22.0) in the [OODS Foundry repository](https://github.com/kneelinghorse/OODS-Foundry). Bug reports and feedback go to its [Issues](https://github.com/kneelinghorse/OODS-Foundry/issues).
 
 ## Install
 
-The plugin runs the pinned `npx -y @oods/foundry@0.21.0`. It needs Node.js 22.0.0 or newer on macOS or Linux.
+The plugin runs the pinned `npx -y @oods/foundry@0.22.0`. It needs Node.js 22.0.0 or newer on macOS or Linux.
 
 If you found OODS Foundry in Anthropic's plugin directory, add it from there: run `/plugin directory` in Claude Code 2.1.287 or later, or open Customize > Plugins on claude.ai or in the Claude desktop app. A plugin you add on claude.ai reaches Claude Code as a synced plugin the next time you start a session signed in to the same account.
 
@@ -39,26 +39,26 @@ The skill's quickstart reference walks through bringing your own colour tokens, 
 
 ## What it runs, fetches and writes
 
-By default it sends nothing to OODS Foundry or anyone else.
+By default server trace export stays off. Setting `OODS_OTLP_ENDPOINT` enables it. npx's package download and your AI client's traffic are separate.
 
-- **Download and unpack.** On the first start of a version, npx downloads the pinned package from the npm registry, about 70 MB, and keeps it in npm's cache. The package's launcher checks the runtime archive inside it against the SHA-256 that its manifest records, then runs `tar` to unpack it into `~/.oods-foundry/runtime/<version>-<digest>/`: about 344 MB in 23,569 files, once per version.
+- **Download and unpack.** On the first start of a version, npx downloads the pinned package from the npm registry and keeps it in npm's cache. The package's launcher checks the runtime archive inside it against the SHA-256 that its manifest records, then runs `tar` to unpack it into `~/.oods-foundry/runtime/<version>-<digest>/`, once per version. You can set `OODS_FOUNDRY_HOME` to a different location. If that location cannot hold the runtime, the launcher tries a private directory in the system temp folder.
 - **Connection.** Claude Code talks to the server over standard input and output, which opens no network port.
 - **Local preview host.** The first `design_preview` or `code_generate` call starts a preview server on `127.0.0.1`. It serves generated apps to your browser, and `code_generate` uses it for the contract checks of mapped components. It stops when the server stops.
 - **Other programs it starts.** For a mapped shadcn/ui or shadcn-vue project, previews compile the CSS with that project's own installed Tailwind compiler, in a separate Node process inside the project folder; no package scripts run. Contract checks of mapped components run in a headless Chromium already installed for Playwright, or in the browser that `OODS_CONTRACT_BROWSER_EXECUTABLE` names; the server never downloads a browser.
 - **Files it reads.** Tools read the files and folders at the absolute paths that you or Claude give them, such as a component package (`localPath`), a mappings file (`mappingsPath`), a theme stylesheet (`cssPath`), a schema to import (`source.path`) or a shadcn project folder.
 - **Files it writes.** What you make is written under `~/.oods-foundry`: saved schemas, composed versions and file-mode output, and your own objects, traits, brands, component mappings and drafts. Applying an accepted shadcn component draft also writes the new adapter files into that project; it never overwrites an existing file.
-- **Optional traffic.** Trace export stays off unless you set `OODS_OTLP_ENDPOINT`. Contract checks connect to a remote browser only if you name one with `OODS_PLAYWRIGHT_WS_ENDPOINT`.
+- **Optional traffic.** Contract checks connect to a remote browser only if you name one with `OODS_PLAYWRIGHT_WS_ENDPOINT`.
 
-The package's [SECURITY.md](https://cdn.jsdelivr.net/npm/@oods/foundry@0.21.0/SECURITY.md) has more detail. The runtime archive's SHA-256 is recorded in the package's `runtime/oods-foundry-runtime.manifest.json`.
+The package's [SECURITY.md](https://cdn.jsdelivr.net/npm/@oods/foundry@0.22.0/SECURITY.md) has more detail. The runtime archive's SHA-256 is recorded in the package's `runtime/oods-foundry-runtime.manifest.json`.
 
 ## Troubleshooting
 
 - **Requirements.** The server needs Node.js 22 or newer, with `npx` and `tar`, on the PATH that Claude Code starts it with. It runs on macOS and Linux; Windows is untested.
 - **Installing fails with "Unrecognized key(s)".** An older Claude Code, such as 2.0.76, refuses the directory listing fields in this plugin's manifest. Update Claude Code, then install again.
-- **The first start.** It unpacks a runtime of about 344 MB into `~/.oods-foundry/runtime/`. On a slow disk this can take a minute, and the tools are not ready until it finishes.
+- **The first start.** The launcher normally answers the connection and advertises the default tools while it unpacks. Tool calls wait for unpacking. If unpacking fails, those calls report the cause and a fix while the launcher stays connected.
 - **Check the connection.** Run `/mcp` in Claude Code to see whether the `oods-foundry` server connected, then ask Claude to call `health_check`. If the server failed to connect on its first start, start Claude Code with a longer MCP startup limit, for example `MCP_TIMEOUT=120000 claude`; the default is 30 seconds.
-- **Where data lives.** The server keeps its data under `~/.oods-foundry`. `runtime/` holds one unpacked runtime per version, and old versions are never pruned: with Claude Code closed, delete the version folders you no longer use. `schemas/`, `compositions/` and `payloads/` hold saved schemas, composed versions and file-mode output. `objects/`, `traits/`, `brands/` and `mappings/` hold your definitions, brands and component mappings, and `imports/` and `intake/` hold drafts. These data folders survive upgrades.
-- **Remove it.** Uninstall the plugin from `/plugin` in Claude Code, or remove it in Customize > Plugins if you added it on claude.ai. Uninstalling leaves `~/.oods-foundry` in place; delete that folder to remove the server's data, every runtime version included.
+- **Where data lives.** The server keeps its data under `~/.oods-foundry` by default. With `OODS_FOUNDRY_HOME` set, it uses that folder. `runtime/` holds one unpacked runtime per version, and old versions are never pruned: with Claude Code closed, delete the version folders you no longer use. `schemas/`, `compositions/` and `payloads/` hold saved schemas, composed versions and file-mode output. `objects/`, `traits/`, `brands/` and `mappings/` hold your definitions, brands and component mappings, and `imports/` and `intake/` hold drafts. These data folders survive upgrades.
+- **Remove it.** Uninstall the plugin from `/plugin` in Claude Code, or remove it in Customize > Plugins if you added it on claude.ai. Uninstalling leaves `~/.oods-foundry` in place; delete the OODS Foundry home to remove the server's data and the runtimes stored there. If it used a temporary runtime, the launcher reports its path. The system can clean it, or you can remove it after stopping the server.
 
 ## Security
 

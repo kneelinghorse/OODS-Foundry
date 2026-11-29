@@ -1,22 +1,11 @@
 trait:
   name: Statusable
-  version: 1.0.2
-  description: |
-    Semantic status presentation layer that maps business statuses to visual tones,
-    design tokens, and badge/banner rendering. Statusable owns the status registry
-    pattern: a domain-scoped lookup table that translates raw status strings into
-    consistent visual output (tone, label, icon, token sets).
-
-    DISTINCT from Stateful — Stateful governs state machine transitions and guards;
-    Statusable governs how status LOOKS. Statusable is the bridge between data-layer
-    state and the component layer (Badge, Banner, StatusBadge).
-
-    Core concepts:
-    - Status Registry: Map<domain, Map<status, StatusPresentation>>
-    - Tone System: Six semantic tones (neutral, info, accent, success, warning, critical)
-    - Token Resolution: --cmp-status-{tone}-{surface|border|text} CSS variables
-    - Domain Scoping: Each domain (subscription, invoice, ticket, etc.) has its own status map
-    - Emphasis Variants: badge.subtle / badge.solid, banner.subtle / banner.solid
+  version: 1.0.3
+  description: >-
+    Describes the status table a badge reads, with each domain's statuses, tones, labels and token sets. The
+    working table ships in the component contracts. It includes a subscription map, an invoice map and a shared
+    lifecycle table keyed by state name. A status badge defaults to the table's tone, label and icon. An
+    unrecognized state defaults to neutral, with no icon. A caller can supply a tone or label.
   category: visual
   tags:
     - status
@@ -32,26 +21,23 @@ parameters:
   - name: domains
     type: string[]
     required: true
-    description: |
-      Domain identifiers whose statuses this object participates in.
-      Each domain resolves to a scoped status map in the registry
-      (e.g., "subscription", "invoice", "ticket", "user").
+    description: >-
+      The domains named in the status table. The shared component table has two domains, subscription and
+      invoice.
     default:
       - subscription
   - name: toneAliases
     type: Record<string, StatusTone>
     required: false
-    description: |
-      Custom alias map for inferring tones from token path segments.
-      Merged with built-in aliases (info, positive→success, danger→critical, etc.).
-      Keys are token path segments; values are canonical StatusTone values.
+    description: >-
+      The tone aliases your product uses for status values. OODS Foundry keeps the setting.
     default: {}
   - name: defaultTone
     type: StatusTone
     required: false
-    description: |
-      Fallback tone applied when a status is not found in the registry
-      or when tone inference from token paths yields no match.
+    description: >-
+      The tone your product chooses for an unknown status. OODS Foundry keeps the setting. The shared component
+      table uses neutral.
     default: neutral
     validation:
       enum:
@@ -257,11 +243,6 @@ metadata:
     - detail
     - form
     - timeline
-  examples:
-    - Subscription
-    - Invoice
-    - Ticket
-    - User
   references:
     - "objects/provenance.v1.json#/references/ref-ca663a7c5731 — StatusPresentation, StatusTone, tone inference, domain maps"
     - "objects/provenance.v1.json#/references/ref-24923e661958 — 7 sub-stories across 5 domains"

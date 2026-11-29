@@ -21,18 +21,18 @@
     },
     "schemaVersion": {
       "type": "string",
-      "description": "Current JSON Schema version served by the registry for validation and UI generation.",
+      "description": "The version of your product's preference schema. A record's preference_version defaults to it.",
       "pattern": "^\\d+\\.\\d+\\.\\d+$",
       "default": "1.0.0"
     },
     "allowUnknownNamespaces": {
       "type": "boolean",
-      "description": "Escape hatch allowing writes outside the declared namespace allow list.",
+      "description": "Whether your product accepts writes outside the declared namespaces. OODS Foundry keeps the setting. It fetches nothing.",
       "default": false
     },
     "registryNamespace": {
       "type": "string",
-      "description": "Registry identifier used to fetch JSON Schema and uiSchema bundles.",
+      "description": "The registry namespace your product uses to find its preference schema and UI schema. OODS Foundry keeps the setting. It fetches nothing.",
       "pattern": "^[a-z0-9._-]+$",
       "default": "user-preferences"
     }

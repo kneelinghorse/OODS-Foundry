@@ -38,7 +38,7 @@ describe('design.compose — object-aware path', () => {
     });
     const ou = result.objectUsed!;
     // The optional customer organization id shipped in the 2.1.0 definition.
-    expect(ou.version).toBe('2.1.0');
+    expect(ou.version).toBe('2.2.0');
     expect(ou.traits).toBeInstanceOf(Array);
     expect(ou.traits.length).toBeGreaterThan(0);
     expect(ou.fieldsComposed).toBeGreaterThan(0);

@@ -1,11 +1,9 @@
 trait:
   name: Stateful
-  version: 2.5.1
+  version: 2.5.2
   description: |
     Normalizes lifecycle state transitions, exposes canonical status semantics, and provides
-    optional transition governance for production workflows. Many objects compose Stateful
-    (User, Subscription and Product among them), and it serves as the data source for the
-    Colorized visual trait.
+    optional transition governance for production workflows.
 
     At its simplest, Stateful defines an ordered list of valid states and tracks the current
     status. With transitionRules, a product also declares which moves between states are allowed,
@@ -36,7 +34,8 @@ parameters:
     description: |
       Ordered list of valid lifecycle states exposed to consumers. The order is semantic —
       it represents the typical forward progression (e.g., draft → active → archived).
-      All status values must be one of these states.
+      All status values must be one of these states. A badge defaults to the tone, icon and label from OODS
+      Foundry's status tables. An unrecognized state defaults to its own words and a neutral tone, with no icon.
     default:
       - draft
       - active
@@ -85,7 +84,7 @@ parameters:
       with it (alsoEnds: { via }). Each action needs transitionRules. A generated screen offers an action only from the
       states it moves from, and a generated app writes it as one change to its own records when a person asks; it stops
       nothing. A record whose object declares an action ending it (to a final state) is ended, never deleted, so its
-      detail offers no Delete.
+      detail offers no Delete. A generated standalone detail also offers no Delete while the record is in a final state.
       Example for a grant:
         - { id: revoke, to: revoked, verb: Revoke, event: ended, reasonField: ended_reason, bySeat: ended_by, confirm: true, alsoEnds: { via: within_id } }
         - { id: pause, to: paused, verb: Pause, event: paused }
@@ -241,22 +240,13 @@ metadata:
     - Design team
     - Engineering team
   maturity: stable
-  composedBy:
-    count: 18
-    notable:
-      - User
-      - Subscription
-      - Product
-      - Order
-      - Organization
-      - Article
   accessibility:
     keyboard: |
       StatusSelector is a labelled native select: arrow keys move through the states it offers, the
       current state and the moves the declared order allows (every state where none is declared). It
       disables none.
     screenreader: |
-      StatusBadge announces the current state ("Status: Active"). StateTransitionEvent entries
+      StatusBadge exposes the state as visible text ("Active"). StateTransitionEvent entries
       announce from-state, to-state, actor, and reason.
   regionsUsed:
     - list
@@ -265,17 +255,13 @@ metadata:
     - card
   examples:
     - Subscription
-    - Project Workflow
-    - Order
     - User
-    - Invoice
+    - Task
+    - Grant
   governanceExamples:
-    # Illustrative only. The LIVE authority for the subscription machine is
-    # src/domain/billing/states.ts (SUBSCRIPTION_TRANSITIONS); transitionRules here
-    # is documentation and is intentionally NOT wired into the runtime machine, to
-    # avoid a second source of truth (see the s126-m01 single-source guard). Mirrors
-    # the extend-8 set: terminated is terminal ([]) and pending_cancellation is
-    # reversible back to active.
+    # Subscription's object declares the same order as SUBSCRIPTION_TRANSITIONS in
+    # src/domain/billing/states.ts. This example shows that order: terminated is
+    # final and pending_cancellation allows a move back to active.
     - name: Subscription lifecycle
       transitionRules:
         future: [trialing, active, terminated]

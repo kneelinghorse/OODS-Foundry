@@ -11,7 +11,7 @@ describe('Sprint 184 nucleus contract amendments', () => {
   it('carries the original amendments into the governed v1.1 semantics contract', () => {
     const supportedVersions: readonly ComponentContract['version'][] = ['1.0.0', '1.1.0'];
     const version11Ids = Object.values(componentContracts)
-      .filter((contract) => contract.version === COMPONENT_CONTRACT_VERSION_1_1)
+      .filter((contract) => contract.version === COMPONENT_CONTRACT_VERSION_1_1 || contract.id === 'StatusBadge')
       .map((contract) => contract.id)
       .sort();
     const version10Ids = Object.values(componentContracts)

@@ -60,7 +60,7 @@
       ]
     }
   ],
-  "head": "640173e9e6f0a2525316194f0b20869090139031",
+  "head": "ca2513ae2ac768ea51b5030993872fc0d98488f1",
   "builderSelfCertified": false,
   "methodology": {
     "testImportLocation": "Where a spec that imports the tool's handler module lives: packages/mcp-server/test/product-reality, then test/contracts, then any other mcp-server spec. A literal runtime import is source evidence that a test reaches the handler, not proof of invocation, passing execution or browser certification. Grouped action imports roll up to their registered family. Transitive imports and constructed imports/dispatch are not followed; type-only and schema-only imports do not count.",
@@ -1346,6 +1346,16 @@
             "handler": "packages/mcp-server/src/tools/code.generate.ts"
           },
           {
+            "path": "packages/mcp-server/test/codegen/record-rules.s256.spec.ts",
+            "line": 4,
+            "handler": "packages/mcp-server/src/tools/code.generate.ts"
+          },
+          {
+            "path": "packages/mcp-server/test/codegen/record-store.s256.spec.ts",
+            "line": 4,
+            "handler": "packages/mcp-server/src/tools/code.generate.ts"
+          },
+          {
             "path": "packages/mcp-server/test/codegen/scoped-svg-ids.s228.spec.ts",
             "line": 7,
             "handler": "packages/mcp-server/src/tools/code.generate.ts"
@@ -1362,7 +1372,7 @@
           },
           {
             "path": "packages/mcp-server/test/codegen/store-labels.s255.spec.ts",
-            "line": 14,
+            "line": 19,
             "handler": "packages/mcp-server/src/tools/code.generate.ts"
           },
           {
@@ -1416,6 +1426,11 @@
             "handler": "packages/mcp-server/src/tools/code.generate.ts"
           },
           {
+            "path": "packages/mcp-server/test/importer/form-rules.s256.spec.ts",
+            "line": 8,
+            "handler": "packages/mcp-server/src/tools/code.generate.ts"
+          },
+          {
             "path": "packages/mcp-server/test/importer/importer.spec.ts",
             "line": 12,
             "handler": "packages/mcp-server/src/tools/code.generate.ts"
@@ -1438,6 +1453,11 @@
           {
             "path": "packages/mcp-server/test/importer/screens.s236.spec.ts",
             "line": 232,
+            "handler": "packages/mcp-server/src/tools/code.generate.ts"
+          },
+          {
+            "path": "packages/mcp-server/test/importer/team-apps.s256.spec.ts",
+            "line": 8,
             "handler": "packages/mcp-server/src/tools/code.generate.ts"
           },
           {
@@ -1498,6 +1518,11 @@
           {
             "path": "packages/mcp-server/test/objects/delivery.spec.ts",
             "line": 6,
+            "handler": "packages/mcp-server/src/tools/code.generate.ts"
+          },
+          {
+            "path": "packages/mcp-server/test/objects/field-bindings.s256.spec.ts",
+            "line": 10,
             "handler": "packages/mcp-server/src/tools/code.generate.ts"
           },
           {
@@ -1562,7 +1587,7 @@
           },
           {
             "path": "packages/mcp-server/test/objects/revoke.s249.spec.ts",
-            "line": 17,
+            "line": 22,
             "handler": "packages/mcp-server/src/tools/code.generate.ts"
           },
           {
@@ -2196,6 +2221,16 @@
             "handler": "packages/mcp-server/src/tools/design.compose.ts"
           },
           {
+            "path": "packages/mcp-server/test/codegen/record-rules.s256.spec.ts",
+            "line": 3,
+            "handler": "packages/mcp-server/src/tools/design.compose.ts"
+          },
+          {
+            "path": "packages/mcp-server/test/codegen/record-store.s256.spec.ts",
+            "line": 3,
+            "handler": "packages/mcp-server/src/tools/design.compose.ts"
+          },
+          {
             "path": "packages/mcp-server/test/codegen/review-carries.s216.spec.ts",
             "line": 3,
             "handler": "packages/mcp-server/src/tools/design.compose.ts"
@@ -2217,7 +2252,7 @@
           },
           {
             "path": "packages/mcp-server/test/codegen/store-labels.s255.spec.ts",
-            "line": 13,
+            "line": 18,
             "handler": "packages/mcp-server/src/tools/design.compose.ts"
           },
           {
@@ -2351,6 +2386,11 @@
             "handler": "packages/mcp-server/src/tools/design.compose.ts"
           },
           {
+            "path": "packages/mcp-server/test/importer/form-rules.s256.spec.ts",
+            "line": 7,
+            "handler": "packages/mcp-server/src/tools/design.compose.ts"
+          },
+          {
             "path": "packages/mcp-server/test/importer/grant-evidence.s248.spec.ts",
             "line": 26,
             "handler": "packages/mcp-server/src/tools/design.compose.ts"
@@ -2373,6 +2413,11 @@
           {
             "path": "packages/mcp-server/test/importer/screens.s236.spec.ts",
             "line": 10,
+            "handler": "packages/mcp-server/src/tools/design.compose.ts"
+          },
+          {
+            "path": "packages/mcp-server/test/importer/team-apps.s256.spec.ts",
+            "line": 7,
             "handler": "packages/mcp-server/src/tools/design.compose.ts"
           },
           {
@@ -2443,6 +2488,11 @@
           {
             "path": "packages/mcp-server/test/objects/ending.s249.spec.ts",
             "line": 23,
+            "handler": "packages/mcp-server/src/tools/design.compose.ts"
+          },
+          {
+            "path": "packages/mcp-server/test/objects/field-bindings.s256.spec.ts",
+            "line": 9,
             "handler": "packages/mcp-server/src/tools/design.compose.ts"
           },
           {
@@ -2517,7 +2567,7 @@
           },
           {
             "path": "packages/mcp-server/test/objects/revoke.s249.spec.ts",
-            "line": 16,
+            "line": 21,
             "handler": "packages/mcp-server/src/tools/design.compose.ts"
           },
           {
@@ -3092,7 +3142,7 @@
           },
           {
             "path": "packages/mcp-server/test/objects/revoke.s249.spec.ts",
-            "line": 18,
+            "line": 23,
             "handler": "packages/mcp-server/src/tools/pipeline.ts"
           },
           {
@@ -4205,7 +4255,7 @@
           "kind": "documented-limit",
           "file": "packages/mcp-server/src/tools/artifact.certify.ts",
           "reason": "Certifies chart specifications only. It never certifies a screen, an application, a page or HTML; generated code carries a validation receipt instead.",
-          "line": 760
+          "line": 751
         }
       ]
     },
@@ -4980,6 +5030,11 @@
             "handler": "packages/mcp-server/src/tools/object.validate.ts"
           },
           {
+            "path": "packages/mcp-server/test/importer/form-rules.s256.spec.ts",
+            "line": 6,
+            "handler": "packages/mcp-server/src/tools/object.register.ts"
+          },
+          {
             "path": "packages/mcp-server/test/importer/grant-evidence.s248.spec.ts",
             "line": 27,
             "handler": "packages/mcp-server/src/tools/object.register.ts"
@@ -5010,6 +5065,11 @@
             "handler": "packages/mcp-server/src/tools/object.register.ts"
           },
           {
+            "path": "packages/mcp-server/test/importer/reimport-keeps.s256.spec.ts",
+            "line": 9,
+            "handler": "packages/mcp-server/src/tools/object.register.ts"
+          },
+          {
             "path": "packages/mcp-server/test/importer/remembered-proposal.s255.spec.ts",
             "line": 28,
             "handler": "packages/mcp-server/src/tools/object.register.ts"
@@ -5027,6 +5087,11 @@
           {
             "path": "packages/mcp-server/test/importer/tables-not-read.s255.spec.ts",
             "line": 14,
+            "handler": "packages/mcp-server/src/tools/object.register.ts"
+          },
+          {
+            "path": "packages/mcp-server/test/importer/team-apps.s256.spec.ts",
+            "line": 6,
             "handler": "packages/mcp-server/src/tools/object.register.ts"
           },
           {
@@ -5152,6 +5217,11 @@
           {
             "path": "packages/mcp-server/test/objects/remembered-trait.s255.spec.ts",
             "line": 34,
+            "handler": "packages/mcp-server/src/tools/object.validate.ts"
+          },
+          {
+            "path": "packages/mcp-server/test/objects/remembered-trait.s255.spec.ts",
+            "line": 35,
             "handler": "packages/mcp-server/src/tools/object.ts"
           },
           {
@@ -5235,7 +5305,7 @@
           "kind": "documented-limit",
           "file": "packages/mcp-server/src/tools/object.validate.ts",
           "reason": "A team's own trait may place only the components the runtime ships; validate and register refuse any other component. Mapped implementations replace shipped ids; new catalog components are not supported.",
-          "line": 322
+          "line": 329
         },
         {
           "kind": "documented-limit",
@@ -5634,6 +5704,11 @@
             "handler": "packages/mcp-server/src/tools/object.import.ts"
           },
           {
+            "path": "packages/mcp-server/test/importer/form-rules.s256.spec.ts",
+            "line": 5,
+            "handler": "packages/mcp-server/src/tools/object.import.ts"
+          },
+          {
             "path": "packages/mcp-server/test/importer/grant-evidence.s248.spec.ts",
             "line": 25,
             "handler": "packages/mcp-server/src/tools/object.import.ts"
@@ -5646,6 +5721,11 @@
           {
             "path": "packages/mcp-server/test/importer/readable-screens.s241.spec.ts",
             "line": 5,
+            "handler": "packages/mcp-server/src/tools/object.import.ts"
+          },
+          {
+            "path": "packages/mcp-server/test/importer/reimport-keeps.s256.spec.ts",
+            "line": 8,
             "handler": "packages/mcp-server/src/tools/object.import.ts"
           },
           {
@@ -5666,6 +5746,11 @@
           {
             "path": "packages/mcp-server/test/importer/tables-not-read.s255.spec.ts",
             "line": 13,
+            "handler": "packages/mcp-server/src/tools/object.import.ts"
+          },
+          {
+            "path": "packages/mcp-server/test/importer/team-apps.s256.spec.ts",
+            "line": 5,
             "handler": "packages/mcp-server/src/tools/object.import.ts"
           },
           {
@@ -5714,7 +5799,7 @@
           "kind": "documented-limit",
           "file": "packages/mcp-server/src/tools/object.import.ts",
           "reason": "Explicit acceptance only; detected batch failures restore prior definitions. This rollback does not provide crash or power-loss recovery.",
-          "line": 216
+          "line": 309
         }
       ]
     },

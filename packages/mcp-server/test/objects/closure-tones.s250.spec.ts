@@ -29,7 +29,6 @@ import { renderGenerated } from '../product-reality/render-generated.js';
 const { JSDOM } = createRequire(import.meta.url)('jsdom') as { JSDOM: { fragment(html: string): DocumentFragment } };
 const root = path.resolve(import.meta.dirname, '../../../..');
 const table = JSON.parse(fs.readFileSync(path.join(root, 'packages/component-contracts/registry/lifecycle-status-tones.json'), 'utf8')) as { states: Record<string, { tone: string; icon: string; description: string }> };
-const FALLBACK = 'Status not found in registry; falling back to the requested token set.';
 const STATES = ['closing', 'reported_closed', 'still_running', 'not_known', 'failed'];
 
 describe('the four states of a closure join the shared table, and none reads as a success', () => {
@@ -53,9 +52,9 @@ describe('the four states of a closure join the shared table, and none reads as 
   });
 
   it('gives closed and unknown no entry, so a status-less badge and the quickstart\'s Warehouse read as before', () => {
-    for (const state of ['closed', 'unknown']) {
+    for (const [state, title] of [['closed', 'Closed.'], ['unknown', 'Unknown.']] as const) {
       expect(Object.hasOwn(table.states, state), state).toBe(false);
-      expect(getStatusPresentation('lifecycle', state).description, state).toBe(FALLBACK);
+      expect(getStatusPresentation('lifecycle', state).description, state).toBe(title);
     }
     const warehouse = load(fs.readFileSync(path.join(root, 'packages/foundry/quickstart/Warehouse.object.yaml'), 'utf8')) as { traits: Array<{ name: string; parameters?: { states?: string[] } }> };
     expect(warehouse.traits.find(trait => trait.name.endsWith('Stateful'))!.parameters!.states).toContain('closed');
@@ -71,7 +70,6 @@ describe('the four states of a closure join the shared table, and none reads as 
     }
     for (const [index, page] of pages.entries()) {
       const where = ['html', 'react', 'vue'][index]!;
-      expect(page, where).not.toContain('not found in registry');
       const badges = [...JSDOM.fragment(page).querySelectorAll('.oods-status-badge')];
       expect(badges.map(badge => badge.getAttribute('title')), where).toEqual(STATES.map(state => table.states[state]!.description));
       expect(badges.map(badge => badge.getAttribute('data-tone')), where).toEqual(['info', 'neutral', 'warning', 'warning', 'critical']);

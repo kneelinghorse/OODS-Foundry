@@ -46,12 +46,11 @@ export const StatusBadge = React.forwardRef<HTMLSpanElement, StatusBadgeProps>(
       variant,
       title,
       className,
-      'aria-label': ariaLabel,
       ...rest
     },
     ref
   ) => {
-    void [field, statusField, domainField, readOnly, compact];
+    void [field, statusField, domainField, readOnly, compact, label];
     const resolvedStatus = status ?? value ?? 'unknown';
     const presentation = getStatusPresentation(domain, resolvedStatus);
     const visibleLabel = children ?? content;
@@ -65,7 +64,6 @@ export const StatusBadge = React.forwardRef<HTMLSpanElement, StatusBadgeProps>(
         showIcon={showIcon}
         content={visibleLabel}
         title={title ?? presentation.description}
-        aria-label={ariaLabel ?? `${label || 'Status'}: ${typeof visibleLabel === 'string' ? visibleLabel : presentation.label}`}
         className={classes('oods-status-badge', className)}
         data-oods-component="StatusBadge"
         {...rest}

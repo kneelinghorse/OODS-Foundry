@@ -67,6 +67,9 @@ metadata:
   # supportedContexts: [list, detail, card]   # optional; without it the object composes every context
 ```
 
+Generated forms use native required and type checks. Text inputs carry supported minimum and maximum lengths and patterns, and number inputs carry inclusive limits. Text areas carry lengths. An integer's exclusive bound is converted to the nearest permitted integer. Patterns invalid under the browser's Unicode sets flag are reported and skipped. Formats beyond the native input type, `multipleOf`, item counts beyond the existing TagInput limits, database precision and scale, and dbt lengths have no additional form check. Your service checks these rules when it writes data.
+
+
 Field types are `string`, `number`, `integer`, `boolean`, `date`, `datetime`, `uuid`, `email`, `url`, arrays such as
 `string[]`, and structured types.
 
@@ -163,7 +166,7 @@ view_extensions:             # what the trait places on each screen: list, card,
       props: { field: units_on_hand }
 ```
 
-A trait of yours can place only the components OODS Foundry ships; `catalog_list` names them. Your own components can replace those ids through substitution; see [COMPONENTS.md](https://cdn.jsdelivr.net/npm/@oods/foundry@0.21.0/COMPONENTS.md).
+A trait of yours can place only the components OODS Foundry ships; `catalog_list` names them. Your own components can replace those ids through substitution; see [COMPONENTS.md](https://cdn.jsdelivr.net/npm/@oods/foundry@0.22.0/COMPONENTS.md).
 
 ## Checking and registering
 

@@ -18,7 +18,7 @@ vi.setConfig({ testTimeout: 180_000 });
 import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { getStatusPresentation, historyAttribution } from '@oods/component-contracts';
+import { listStatuses, historyAttribution } from '@oods/component-contracts';
 import { listObjects, loadObject } from '../../src/objects/object-loader.js';
 import { composeObject } from '../../src/objects/trait-composer.js';
 import { FORM_FACT } from '../../src/compose/form-detail.js';
@@ -154,7 +154,7 @@ describe('Task is the fourteenth public object', () => {
     for (const state of STATES.filter(name => !ENDINGS.includes(name))) expect(order[state], state).toContain('cancelled');
     // The one who answers is a person or a team; the owner types offer no agent.
     expect(task.traits[3]!.parameters!.ownerTypes).toEqual(['user', 'team']);
-    for (const state of STATES) expect(getStatusPresentation('lifecycle', state).description, state).not.toMatch(/not found in registry/);
+    for (const state of STATES) expect(listStatuses('lifecycle').find(entry => entry.status === state), state).toBeDefined();
     expect(listObjects()).toContain('Task');
   });
 

@@ -31,7 +31,7 @@ import { enumOptionLabel } from './status-registry.js';
  *   grant_id                      the Grant record the change was made under: a pointer kept in the record's data, never printed
  *   grant_name                    the grant, as shown, printed after any approval and before the task
  * "Billing Agent for Tidewater Co-op · grant: Resend returned transfers": a change a standing yes allowed names the grant and
- * no approver, because no one approved it. An entry without a grant name prints exactly what it printed before.
+ * no approver, because no one approved it. An agent acting for another named party without a recorded grant or approver says so.
  */
 export interface HistoryAttribution {
   /**
@@ -72,7 +72,9 @@ export function historyAttribution(entry: unknown): HistoryAttribution | undefin
   const approval = approved && level ? `${approved} (level: ${levelWords(level)})` : approved;
   // The grant follows any approval: the authority the actor acted under. A line with a grant and no approver names only the
   // grant, never "approved by": a standing yes is not an approval of this change.
-  const authority = grant ? `${who || approval ? 'grant' : 'Grant'}: ${grant}` : undefined;
+  const grantMissing = actor && forWhom && row.actor_kind === 'agent'
+    && !named(row, 'grant_id') && !approver && !named(row, 'approved_by_id') && !named(row, 'approval_id');
+  const authority = grant ? `${who || approval ? 'grant' : 'Grant'}: ${grant}` : grantMissing ? 'no grant named' : undefined;
   // The task is named last, after who acted, who approved and under what grant: the line reads who did it, on whose yes,
   // as part of what.
   const work = task ? `${who || approval || authority ? 'task' : 'Task'}: ${task}` : undefined;

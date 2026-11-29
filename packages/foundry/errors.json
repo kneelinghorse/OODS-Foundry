@@ -1,6 +1,6 @@
 {
   "schema": "oods-foundry-errors/v1",
-  "version": "0.21.0",
+  "version": "0.22.0",
   "codes": [
     {
       "code": "OODS-A11Y-R-01",
@@ -4134,6 +4134,22 @@
         "object_register",
         "pipeline_run",
         "schema_render"
+      ]
+    },
+    {
+      "code": "OODS-V223",
+      "family": "V",
+      "category": "validation",
+      "severity": "error",
+      "retryable": false,
+      "message": "A screen control edits a fact its form only shows",
+      "cause": "A control binds a field that a form view of the registered object declares as a displayed fact.",
+      "fix": "Show the field as text or leave it off the screen.",
+      "tools": [
+        "code_generate",
+        "design_preview",
+        "fidelity_preview",
+        "pipeline_run"
       ]
     },
     {

@@ -13,10 +13,15 @@
  */
 export type CancellationMode = 'deferred' | 'immediate' | 'none';
 
+export function cancelledStateOf(states: readonly unknown[] | undefined): 'cancelled' | 'canceled' | undefined {
+  const declared = (states ?? []).map(String);
+  return declared.includes('cancelled') ? 'cancelled' : declared.includes('canceled') ? 'canceled' : undefined;
+}
+
 export function cancellationMode(states: readonly unknown[] | undefined): CancellationMode {
   const declared = (states ?? []).map(String);
   if (declared.includes('pending_cancellation')) return 'deferred';
-  if (declared.includes('cancelled')) return 'immediate';
+  if (cancelledStateOf(declared)) return 'immediate';
   return 'none';
 }
 
@@ -36,10 +41,11 @@ export function cancellationMode(states: readonly unknown[] | undefined): Cancel
 export function cancellableStates(states: readonly unknown[] | undefined, order?: Readonly<Record<string, readonly string[]>>): string[] {
   const mode = cancellationMode(states);
   if (mode === 'none') return [];
+  const cancelled = cancelledStateOf(states);
   if (order) {
-    const target = mode === 'deferred' ? 'pending_cancellation' : 'cancelled';
+    const target = mode === 'deferred' ? 'pending_cancellation' : cancelled!;
     return (states ?? []).map(String).filter(state => (order[state] ?? []).includes(target));
   }
   return (states ?? []).map(String).filter(state => state !== 'terminated' && state !== 'pending_cancellation'
-    && !(mode === 'immediate' && ['completed', 'cancelled', 'final'].includes(state)));
+    && !(mode === 'immediate' && ['completed', cancelled, 'final'].includes(state)));
 }

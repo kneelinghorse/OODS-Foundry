@@ -78,6 +78,14 @@
             "file": {
               "type": "string",
               "minLength": 1
+            },
+            "dropsOnOverwrite": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "maxItems": 30
             }
           },
           "additionalProperties": false
@@ -286,9 +294,59 @@
                     "list",
                     "detail",
                     "form",
-                    "timeline"
+                    "timeline",
+                    "card",
+                    "inline",
+                    "workflow"
                   ]
                 }
+              },
+              "replaced": {
+                "type": "object",
+                "required": [
+                  "traits",
+                  "lists",
+                  "currencies",
+                  "edits"
+                ],
+                "properties": {
+                  "traits": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "lists": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "currencies": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "edits": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "editsTruncated": {
+                    "type": "boolean"
+                  },
+                  "previous": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false
               }
             },
             "additionalProperties": false

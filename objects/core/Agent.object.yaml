@@ -9,11 +9,11 @@ object:
     - core
     - agent
 
-# s244-m02 (#2829): an agent is an actor, not a user. It is an object of its own and shares one trait with User, Actor: the
-# ability to act. It answers to a sponsor (a person or team), holds roles, has a lifecycle of its own, and acts for others
-# only under a grant (a Grant record from the person or organization to the agent, s248). Approval is a rule per action
-# (allowed, ask first, never), never a property of the agent's identity; a grant can narrow it for one party, and a
-# standing yes inside a grant can give an asks-first action's yes in advance. Every field is one line of text:
+# s244-m02 (#2829): an agent is an actor, not a user. It is an object of its own. Both Agent and User compose Actor,
+# which models their ability to act. The Agent answers to a sponsor (a person or team), holds roles and has a lifecycle of its own. Your product
+# checks whether it has a grant to act for someone else, whether a grant narrows its authority for a party and whether an
+# action needs a yes first or has a standing yes in advance. OODS Foundry shows what the records say.
+# Every field is one line of text:
 # a list is written as one string with its items separated by "; ", and "None" when it is empty.
 traits:
   - name: core/Actor

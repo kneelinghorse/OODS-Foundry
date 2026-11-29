@@ -9,19 +9,19 @@ export interface ClassifiableTraitParameters {
    */
   classification_mode: 'taxonomy' | 'tag' | 'hybrid';
   /**
-   * Storage pattern for taxonomy hierarchies.
+   * How your product stores its category hierarchy. OODS Foundry keeps the setting.
    */
   hierarchy_storage_model?: 'adjacency_list' | 'materialized_path' | 'closure_table';
   /**
-   * Controls governance level for tag creation.
+   * Whether your product curates tags, accepts freeform tags or requires moderation. OODS Foundry keeps the setting.
    */
   tag_policy?: 'locked' | 'moderated' | 'open';
   /**
-   * Maximum number of canonical tags allowed per object.
+   * How many tags your product allows on a record. OODS Foundry keeps the setting.
    */
   max_tags?: number;
   /**
-   * Whether at least one primary category must be selected.
+   * Whether your product requires a primary category. OODS Foundry keeps the setting.
    */
   require_primary_category?: boolean;
 }

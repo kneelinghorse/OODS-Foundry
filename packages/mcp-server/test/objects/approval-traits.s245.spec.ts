@@ -18,7 +18,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { getStatusPresentation, historyAttribution } from '@oods/component-contracts';
+import { listStatuses, getStatusPresentation, historyAttribution } from '@oods/component-contracts';
 import { clearObjectCache, loadObject } from '../../src/objects/object-loader.js';
 import { snakeToCamel } from '../../src/codegen/binding-utils.js';
 import { clearTraitCache, listTraits, loadTrait } from '../../src/objects/trait-loader.js';
@@ -128,7 +128,7 @@ describe('every state the two traits declare has a tone', () => {
   it('each of Approvable\'s outcomes reads its own tone and description, never the fallback', () => {
     for (const state of OUTCOMES) {
       const presentation = getStatusPresentation('lifecycle', state);
-      expect(presentation.description, state).not.toMatch(/not found in registry/);
+      expect(presentation.description, state).toBe(listStatuses('lifecycle').find(entry => entry.status === state)?.description);
     }
     // A decline is an answer, not a failure, and a wait is not an error.
     expect(['declined', 'waiting'].map(state => getStatusPresentation('lifecycle', state).tone)).toEqual(['warning', 'info']);
@@ -319,7 +319,8 @@ describe('the two traits composed onto test objects, in every context where each
       const body = text(page);
       expect(body, renderer).toMatch(/Approval state\s*Approved/);
       expect(body, renderer).toMatch(/Approvals\s*Approved by Ruth Adeyemi · version 3 · 2 Nov/);
-      expect(page, renderer).not.toContain('Status not found in registry');
+      const titles = [...JSDOM.fragment(page).querySelectorAll('.oods-status-badge')].map(badge => badge.getAttribute('title'));
+      expect(titles, renderer).toContain(listStatuses('lifecycle').find(entry => entry.status === 'approved')!.description);
     }
     // The tab of read rows keeps its name: a core trait's rows are the record's details.
     const labels = schemaNodes((await compose({ object: 'Host', context: 'detail', options: { transient: true } } as never)).schema as UiSchema)

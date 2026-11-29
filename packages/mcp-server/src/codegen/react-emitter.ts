@@ -1,3 +1,4 @@
+import { statusFieldOf } from '../objects/field-bindings.js';
 import { reactBindingReads } from './react-binding-reads.js';
 import { chartNodes } from './chart-declaration.js';
 import { VIZ_SVG_PROPS } from '@oods/component-contracts';
@@ -1249,7 +1250,7 @@ export function emit(schema: UiSchema, options: CodegenOptions): CodegenResult {
   const actionGuards = generateReactActionGuards(bindingAnalysis);
   // s249-m03: the state the record was in when the screen opened, read by an ordered status select (orderedStatusSelect).
   const openedField = new RegExp(`\\b${STATUS_WHEN_OPENED}\\b`).test(screenJsx)
-    ? Object.keys(ctx.objectSchema ?? {}).find(name => ctx.objectSchema?.[name]?.semanticType === 'status.state') : undefined;
+    ? statusFieldOf(ctx.objectSchema) : undefined;
   const opened = openedField ? `  const [${STATUS_WHEN_OPENED}] = React.useState(${snakeToCamel(openedField)});` : '';
 
   // Prop defaults from objectSchema field values (collected in the shared pre-emit pass)

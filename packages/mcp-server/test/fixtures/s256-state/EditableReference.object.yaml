@@ -1,0 +1,18 @@
+object:
+  name: EditableReference
+  version: 1.0.0
+  domain: test
+  description: A team record whose contact and kept contact name can both change.
+traits:
+  - name: lifecycle/Stateful
+    parameters: { states: [active, paused], initialState: active }
+schema:
+  id: { type: string, required: true, description: Its id. }
+  name: { type: string, required: true, description: Its name. }
+  contact_id: { type: string, required: true, description: The contact. }
+  contact_name: { type: string, required: true, description: The name the team keeps for the contact. }
+semantics:
+  contact_id: { semantic_type: reference.contact, token_mapping: tokenMap(text.body.*), ui_hints: { label: Contact } }
+  contact_name: { semantic_type: text.label, token_mapping: tokenMap(text.body.*), ui_hints: { label: Contact } }
+samples:
+  - { id: ref1, name: Studio account, status: active, contact_id: c1, contact_name: Person one }

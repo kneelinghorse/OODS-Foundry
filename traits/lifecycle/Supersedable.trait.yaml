@@ -1,6 +1,6 @@
 trait:
   name: Supersedable
-  version: 1.0.0
+  version: 1.0.1
   description: |
     Records that one record replaces another of the same kind, and which of them still stands.
 
@@ -15,8 +15,7 @@ trait:
     backward pointer (`supersedes`, the acceptance this one replaced, with the time it was accepted)
     and leave the standing acceptance implicit. The trait therefore declares both pointers and a
     `recordedDirection` parameter naming which one the source of truth actually writes; the other is
-    derived where the store can derive it and left absent where it cannot. An absent pointer means
-    unknown, never "nothing was superseded".
+    derived where the store can derive it and left absent where it cannot. An absent pointer reads Not recorded.
 
     The field is `supersession_status`, not `status`, so an object can carry its own lifecycle
     through Stateful and its supersession through this trait without the two colliding.
@@ -53,12 +52,10 @@ parameters:
   - name: recordedDirection
     type: string
     required: true
-    description: |
-      Which pointer the source of truth writes: `forward` stores `superseded_by` on the record that
-      was replaced (a decision store), `backward` stores `supersedes` on the record that replaced it (OODS Foundry's
-      composition acceptances), `both` stores each. The pointer that is not recorded is derived only
-      when the store can derive it, and is otherwise absent — the screen says unknown rather than
-      claiming the record supersedes nothing.
+    description: >-
+      Which pointer the source of truth writes. forward stores superseded_by on the record that was replaced.
+      backward stores supersedes on the record that replaced it. both stores each. The store may derive the
+      other. An absent pointer reads Not recorded.
     default: forward
     validation:
       enum:
@@ -69,7 +66,9 @@ parameters:
   - name: supersededLabel
     type: string
     required: false
-    description: Visible wording for a record that has been replaced, so the screen never relies on colour alone.
+    description: >-
+      The wording your product uses for a record that has been replaced. OODS Foundry keeps the setting. The
+      badge shows the state's name.
     default: Superseded
 
 schema:
@@ -167,7 +166,7 @@ view_extensions:
         showIcon: false
     # The composer's detail placement drops optional fields, so the lineage itself — the whole point
     # of the trait — is surfaced here rather than left to that budget. Both pointers are shown: with
-    # the status beside them, an empty one reads as "nothing replaced this", which is what it means.
+    # the status beside them, each shows what the product reports about what replaced this record or what it replaced.
     - component: Text
       position: main
       priority: 69

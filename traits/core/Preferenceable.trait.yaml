@@ -1,9 +1,11 @@
 trait:
   name: Preferenceable
-  version: 1.0.0
-  description: >
-    User preference trait backed by JSONB storage, schema versioning, and registry governance.
-    Encodes namespaces such as theme, notifications, and display with deterministic overrides.
+  version: 1.0.1
+  description: >-
+    A person's or an organization's preference document as the product keeps it, including its namespaces,
+    version and values. A list row shows a preference badge. The detail page has a Preferences section. The form
+    has a namespace select and the document as text and saves nothing. Your product stores preferences, versions
+    their schema and migrates them. OODS Foundry stores no preference and checks a document against no schema.
   category: core
   tags:
     - preferences
@@ -32,19 +34,24 @@ parameters:
   - name: schemaVersion
     type: string
     required: true
-    description: Current JSON Schema version served by the registry for validation and UI generation.
+    description: >-
+      The version of your product's preference schema. A record's preference_version defaults to it.
     default: 1.0.0
     validation:
       pattern: "^\\d+\\.\\d+\\.\\d+$"
   - name: allowUnknownNamespaces
     type: boolean
     required: false
-    description: Escape hatch allowing writes outside the declared namespace allow list.
+    description: >-
+      Whether your product accepts writes outside the declared namespaces. OODS Foundry keeps the setting. It
+      fetches nothing.
     default: false
   - name: registryNamespace
     type: string
     required: false
-    description: Registry identifier used to fetch JSON Schema and uiSchema bundles.
+    description: >-
+      The registry namespace your product uses to find its preference schema and UI schema. OODS Foundry keeps
+      the setting. It fetches nothing.
     default: user-preferences
     validation:
       pattern: "^[a-z0-9._-]+$"
@@ -157,15 +164,17 @@ metadata:
     - Platform team
   maturity: experimental
   accessibility:
-    keyboard: PreferenceEditor supports namespace-by-namespace keyboard traversal with aria landmarks.
-    screenreader: PreferencePanel announces namespace and control labels derived from JSON Schema titles.
+    keyboard: >-
+      PreferenceEditor has a labelled namespace select and document text area.
+    screenreader: >-
+      PreferencePanel has a visible section heading.
   regionsUsed:
     - list
     - detail
     - form
   examples:
     - User
-    - Subscription
+    - Organization
   references:
     - "R21.5 Preferenceable Trait Implementation"
     - "objects/provenance.v1.json#/references/ref-2181d6411382"

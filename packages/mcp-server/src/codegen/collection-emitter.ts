@@ -211,7 +211,7 @@ function relatedRegion(node: UiElement, react: boolean): string {
   if (react) {
     // A row's badge reads its object's status table (the row's stateDomain), as that object's own record badge does.
     // Its words are the row's stateLabel, in sentence case as the object's own list writes them, as HTML's are.
-    const badge = (row: string) => `{${row}.state ? (<StatusBadge status={${row}.state} domain={${row}.stateDomain ?? 'lifecycle'} content={${row}.stateLabel} aria-label={'Status: ' + ${row}.stateLabel} tone="lifecycle" />) : null}`;
+    const badge = (row: string) => `{${row}.state ? (<StatusBadge status={${row}.state} domain={${row}.stateDomain ?? 'lifecycle'} content={${row}.stateLabel} tone="lifecycle" />) : null}`;
     const text = (row: string, field: string, className: string) => `{${row}.${field} ? (<p className="${className}">{${row}.${field}}</p>) : null}`;
     const inner = `{relatedRow.inner ? (<div className="oods-related-inner"><p>{relatedRow.innerText}</p><ul className="oods-related-rows" aria-label={relatedRow.innerText}>{relatedRow.inner.map((innerRow, innerIndex) => (<li key={innerIndex} className="oods-related-row"><p className="oods-related-title"><strong>{innerRow.title}</strong>${badge('innerRow')}</p>${text('innerRow', 'lineText', 'oods-related-line')}${text('innerRow', 'timeText', 'oods-related-time')}</li>))}</ul></div>) : null}`;
     const lines = `{relatedRow.lines ? (<details className="oods-related-lines"><summary>{relatedRow.linesText}</summary><ol>{relatedRow.lines.map((relatedLine, lineIndex) => (<li key={lineIndex}>{relatedLine.text}</li>))}</ol></details>) : null}`;
@@ -222,7 +222,7 @@ function relatedRegion(node: UiElement, react: boolean): string {
     const notes = `{${lists}.some((relatedList) => relatedList.copied) ? (<p className="oods-related-note">{${lists}.find((relatedList) => relatedList.copied)?.copied}</p>) : null}<p className="oods-related-note">{(${lists}.find((relatedList) => relatedList.keyed) ?? ${lists}[0])?.cannotSee}</p>`;
     return `{${lists}.length ? (<div id="${escapeDoubleQuotedAttribute(node.id)}" data-oods-collection="related" className="oods-related-area">{${lists}.map((relatedList) => (${section}))}${notes}</div>) : null}`;
   }
-  const badge = (row: string) => `<StatusBadge v-if="${row}.state" :status="${row}.state" :domain="${row}.stateDomain || 'lifecycle'" :content="${row}.stateLabel" :aria-label="'Status: ' + ${row}.stateLabel" tone="lifecycle" />`;
+  const badge = (row: string) => `<StatusBadge v-if="${row}.state" :status="${row}.state" :domain="${row}.stateDomain || 'lifecycle'" :content="${row}.stateLabel" tone="lifecycle" />`;
   const text = (row: string, field: string, className: string) => `<p v-if="${row}.${field}" class="${className}">{{ ${row}.${field} }}</p>`;
   const inner = `<div v-if="relatedRow.inner" class="oods-related-inner"><p>{{ relatedRow.innerText }}</p><ul class="oods-related-rows" :aria-label="relatedRow.innerText"><li v-for="(innerRow, innerIndex) in relatedRow.inner" :key="innerIndex" class="oods-related-row"><p class="oods-related-title"><strong>{{ innerRow.title }}</strong>${badge('innerRow')}</p>${text('innerRow', 'lineText', 'oods-related-line')}${text('innerRow', 'timeText', 'oods-related-time')}</li></ul></div>`;
   const lines = `<details v-if="relatedRow.lines" class="oods-related-lines"><summary>{{ relatedRow.linesText }}</summary><ol><li v-for="(relatedLine, lineIndex) in relatedRow.lines" :key="lineIndex">{{ relatedLine.text }}</li></ol></details>`;

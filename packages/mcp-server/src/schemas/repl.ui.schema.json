@@ -470,6 +470,11 @@
           },
           "description": "Allowed values for enum-constrained fields."
         },
+        "minLength": { "type": "integer", "minimum": 0 },
+        "maxLength": { "type": "integer", "minimum": 0 },
+        "pattern": { "type": "string" },
+        "minimum": { "type": "number" },
+        "maximum": { "type": "number" },
         "displayLabel": {
           "type": "string",
           "description": "Human-readable field label, shared by read screens and controls."

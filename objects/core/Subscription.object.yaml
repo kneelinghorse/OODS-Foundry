@@ -1,6 +1,6 @@
 object:
   name: Subscription
-  version: 2.1.0
+  version: 2.2.0
   domain: core.billing
   description: Canonical subscription record composing lifecycle, billing, and cancellation semantics.
   tags:
@@ -22,6 +22,15 @@ traits:
         - unpaid
         - terminated
       initialState: future
+      transitionRules:
+        future: [trialing, active, terminated]
+        trialing: [active, terminated]
+        active: [paused, pending_cancellation, past_due, terminated]
+        paused: [active, terminated]
+        pending_cancellation: [active, terminated]
+        past_due: [active, unpaid, terminated]
+        unpaid: [terminated]
+        terminated: []
   - name: lifecycle/Cancellable
     alias: SubscriptionCancellation
     parameters:
@@ -241,6 +250,9 @@ metadata:
   steward: Design team
   maturity: beta
   changelog:
+    - version: 2.2.0
+      date: "2026-11-28"
+      description: Declares the billing lifecycle order. Cancel moves an active subscription to pending cancellation.
     - version: 2.1.0
       date: "2026-11-22"
       description: "Adds the optional customer organization id for lists on the organization’s page."

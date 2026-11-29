@@ -1,12 +1,16 @@
+import { boundField, statusFieldOf } from '../objects/field-bindings.js';
 import { recordEventAliases } from './collection-emitter.js';
+import { javascriptSingleQuotedString } from './emission-safety.js';
 import { chartNodes } from './chart-declaration.js';
 import { VIZ_SVG_PROPS } from '@oods/component-contracts';
 import type { UiSchema, UiElement, FieldSchemaEntry } from '../schemas/generated.js';
 import { displayFieldExpression, mapFieldType, snakeToCamel } from './binding-utils.js';
+import { formFactFields } from '../compose/form-detail.js';
+import { composeObject } from '../objects/trait-composer.js';
 import { fieldLabel } from '../compose/label-generator.js';
 import { recordTitleField } from '../compose/record-label.js';
 import { recordDisplayValue } from '../compose/record-display.js';
-import { cancellableStates, cancellationMode } from '../objects/cancellation-mode.js';
+import { cancellableStates, cancellationMode, cancelledStateOf } from '../objects/cancellation-mode.js';
 import { declaredCancelOrder } from '../objects/declared-order.js';
 import { relatedAppData } from '../compose/related-records.js';
 import { enumOptionLabel } from '../compose/internal-fields.js';
@@ -133,14 +137,14 @@ export function workflowDataFiles(schema: UiSchema): Array<{ path: string; conte
   const fields = schema.objectSchema!;
   const { idField } = workflow.data;
   const aliases = recordEventAliases(fields);
-  const statusField = Object.keys(fields).find(field => fields[field].semanticType === 'status.state') ?? 'status';
+  const statusField = statusFieldOf(fields);
   const updatedField = aliases.updated_at ?? 'updated_at';
   const titleField = recordTitleField(workflow.object, fields, idField);
   const sortField = statedListSortField(schema, titleField);
   const records = workflowSampleRecords(schema);
   const nodes = (elements: UiElement[]): UiElement[] => elements.flatMap(node => [node, ...nodes(node.children ?? [])]);
   const declaredFilter = nodes(schema.screens).find(node => node.collectionControl === 'filter')?.props?.field;
-  const filterField = typeof declaredFilter === 'string' && Object.hasOwn(fields, declaredFilter) ? declaredFilter : 'status';
+  const filterField = typeof declaredFilter === 'string' && Object.hasOwn(fields, declaredFilter) ? declaredFilter : statusField;
   const eventNames = workflow.data.recordedEvents?.length ? workflow.data.recordedEvents : fields.last_event?.enum?.map(String) ?? [];
   // s220-m01 (#2458): a cancellation is the record's last event when its vocabulary names one (Subscription's
   // cancellation_requested); an edited, cancelled Subscription read "Last event: Payment received" a month earlier.
@@ -158,7 +162,28 @@ export function workflowDataFiles(schema: UiSchema): Array<{ path: string; conte
     { field: payment.props?.nextPaymentField, title: 'Next payment' },
   ].filter(source => typeof source.field === 'string') : [];
   // s220-m01 (#2461, #2458): a record billed on a Billable cycle reconciles that cycle when its terms change.
-  const billingCycle = ['billing_interval', 'current_period_start', 'current_period_end'].every(name => fields[name] && !fields[name]!.unavailable);
+  const definition = (() => { try { return loadObject(workflow.object); } catch { return undefined; } })();
+  const billable = (field: string) => boundField(definition, 'Billable', field, fields);
+  const interval = billable('billing_interval');
+  const periodEnd = billable('current_period_end');
+  const nextPayment = billable('next_payment_due_at');
+  const billingCycle = interval && periodEnd && billable('current_period_start');
+  const billingTerms = [billable('amount'), billable('currency'), interval].filter((name): name is string => name !== undefined);
+  const billingKeys = ['current_period_start', 'current_period_end', 'current_period_progress', 'next_payment_due_at', 'payment_status'];
+  const boundBillingKeys = Object.fromEntries(billingKeys.flatMap(key => {
+    const name = billable(key);
+    return name ? [[key, name]] : [];
+  }));
+  const defaultBillingKeys = billingKeys.every(key => (boundBillingKeys[key] ?? (Object.hasOwn(fields, key) ? undefined : key)) === key);
+  const access = (target: string, field: string, name: string) => name === field ? `${target}.${field}` : `${target}[${JSON.stringify(name)}]`;
+  const cycleWrites = interval ? `Object.entries(restartedBillingPeriod(at, typeof ${access('target', 'billing_interval', interval)} === 'string' ? ${access('target', 'billing_interval', interval)} : undefined))` : '';
+  const cancelled = cancelledStateOf(workflow.data.lifecycleStates) ?? 'cancelled';
+  // When Cancel is unavailable, retain the ordinary store template's unreachable branch.
+  const hasCancellation = definition?.traits.some(trait => trait.name.split('/').pop() === 'Cancellable');
+  const cancellation = (field: string, value: string) => {
+    const name = hasCancellation ? boundField(definition, 'Cancellable', field, fields) : field === 'cancel_at_period_end' && (!fields[field] || fields[field]?.unavailable) ? undefined : field;
+    return name ? `${name === field ? field : JSON.stringify(name)}: ${value}, ` : '';
+  };
   const types = Object.entries(fields).map(([name, field]) => `  ${JSON.stringify(name)}${field.required ? '' : '?'}: ${mapFieldType(field)};`).join('\n');
   // s249-m02 (Interface 5): an object that declares related lists lists its records' related records at run time, from
   // records copied from the other objects' samples and the app's own live records (relatedAppData).
@@ -166,13 +191,19 @@ export function workflowDataFiles(schema: UiSchema): Array<{ path: string; conte
   // s249-m03 (Interfaces 6, 8 and 10): an object whose lifecycle declares an order (Approval, Task, Grant) keeps it in its
   // store; one that declares actions (a grant's Revoke, Pause and Resume) takes each through transition, as one change.
   // Every store signs the lines it writes with the actor it was told of, and only then.
-  const definition = (() => { try { return loadObject(workflow.object); } catch { return undefined; } })();
+  const readOnly = [...new Set([
+    ...Object.entries(fields).filter(([, field]) => field.readOnly).map(([name]) => name),
+    ...formFactFields(definition ? composeObject(definition) : undefined),
+  ])].filter(name => Object.hasOwn(fields, name));
+  const recordNoun = fieldLabel(workflow.object).toLowerCase();
   const order = definition ? declaredOrder(definition) : undefined;
   const stateActions = order && definition ? declaredActions(definition) : [];
   const stateWords = { object: workflow.object.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase(), labels: Object.fromEntries(Object.keys(order ?? {}).map(state => [state, enumOptionLabel(state, fields[statusField]?.enumLabels)])) };
   const seatFields = (seat: string | undefined) => seat ? ['_id', '_name', '_kind'].map(suffix => seat + suffix).filter(name => Object.hasOwn(fields, name)) : [];
   const locked = order ? [...new Set(stateActions.filter(action => endsRecord(action, order)).flatMap(action => [...(action.reasonField && Object.hasOwn(fields, action.reasonField) ? [action.reasonField] : []), ...seatFields(action.bySeat)]))] : [];
-  const mandate = workflow.data.traits.some(trait => trait.split('/').pop() === 'Mandate');
+  const holder = boundField(definition, 'Mandate', 'granted_to_id', fields);
+  const party = boundField(definition, 'Mandate', 'granted_for_id', fields);
+  const sameSeat = (field: string, name: string) => `String(${access('values', field, name)} ?? '').trim() !== '' && ${access('other', field, name)} === ${access('values', field, name)}`;
   const status = (target: string) => `${target}${statusField === 'status' ? '.status' : `[${JSON.stringify(statusField)}]`}`;
   const camelProps = Object.keys(fields).map((name) => `  ${snakeToCamel(name)}: record[${JSON.stringify(name)}],`).join('\n');
   return [
@@ -209,10 +240,10 @@ export const fieldLabels: Record<string, string> = ${JSON.stringify(Object.fromE
 export const fieldTypes: Record<string, string> = ${JSON.stringify(Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, value.type])))};
 export const traits: readonly string[] = ${JSON.stringify(workflow.data.traits.map((name) => name.split('/').pop()))};
 /** Who is acting, when the app is told: the store signs each line it writes with them${stateActions.some(action => action.bySeat) ? ', and a declared action names them in its seat' : ''}. Not a viewer: nothing is shown or hidden by it. */
-export interface StoreActor { id: string; name: string; kind: 'person' | 'agent' | 'system' }
+export interface StoreActor { id: string; name: string; kind: 'person' | 'agent' | 'system'; for?: { id: string; name: string }; grant?: { id: string; name: string } }
 export interface StoreOptions { empty?: boolean; fail?: boolean; latency?: number; now?: () => string; seed?: DomainRecord[]; actor?: StoreActor }
 export interface ListQuery { search?: string; status?: string; archived?: boolean; sort?: keyof DomainRecord; descending?: boolean; page?: number; pageSize?: number }
-export interface HistoryEntry { title?: string; from: string | null; to: string; at: string; reason: string; code?: string; atPeriodEnd?: boolean; actor_id?: string; actor_name?: string; actor_kind?: string }${order ? `
+export interface HistoryEntry { title?: string; from: string | null; to: string; at: string; reason: string; code?: string; atPeriodEnd?: boolean; actor_id?: string; actor_name?: string; actor_kind?: string; on_behalf_of_id?: string; on_behalf_of_name?: string; grant_id?: string; grant_name?: string }${order ? `
 /** The order this object declares for its states (Stateful's transitionRules): the store refuses any other move, and any move out of a final state. */
 export const stateOrder: DeclaredStateOrder = ${JSON.stringify(order)};
 const stateWords: { object: string; labels: Record<string, string> } = ${JSON.stringify(stateWords)};` : ''}${stateActions.length ? `
@@ -248,7 +279,11 @@ export function createStore(options: StoreOptions = {}) {
   let fail = options.fail ?? false;
   const now = options.now ?? (() => new Date().toISOString());
   // s249-m03 (Interface 8): told who is acting, the store signs every line it writes with them; told no one, a line names no one.
-  const signature: Pick<HistoryEntry, 'actor_id' | 'actor_name' | 'actor_kind'> = options.actor ? { actor_id: options.actor.id, actor_name: options.actor.name, actor_kind: options.actor.kind } : {};
+  const signature: Pick<HistoryEntry, 'actor_id' | 'actor_name' | 'actor_kind' | 'on_behalf_of_id' | 'on_behalf_of_name' | 'grant_id' | 'grant_name'> = options.actor ? {
+    actor_id: options.actor.id, actor_name: options.actor.name, actor_kind: options.actor.kind,
+    ...(options.actor.for ? { on_behalf_of_id: options.actor.for.id, on_behalf_of_name: options.actor.for.name } : {}),
+    ...(options.actor.grant ? { grant_id: options.actor.grant.id, grant_name: options.actor.grant.name } : {}),
+  } : {};
   const requireTrait = (trait: string) => { if (!traits.includes(trait)) throw new Error('Object does not support ' + trait); };
   const get = (id: string) => {
     const record = records.find((entry) => String(entry[idField]) === id);
@@ -267,13 +302,19 @@ export function createStore(options: StoreOptions = {}) {
     if (!previous) throw new Error('Cannot save a missing record');
     const values = record as Record<string, unknown>;
     const before = previous as Record<string, unknown>;
-    const changed = Object.keys(values).filter((name) => Object.hasOwn(fieldTypes, name) && name !== 'state_history' && name !== ${JSON.stringify(updatedField)} && JSON.stringify(values[name]) !== JSON.stringify(before[name]));
-    if (changed.length === 0) return save(record);${order ? `
+    const changed = Object.keys(values).filter((name) => Object.hasOwn(fieldTypes, name) && name !== 'state_history' && name !== ${JSON.stringify(updatedField)} && JSON.stringify(values[name]) !== JSON.stringify(before[name]));${readOnly.length ? '' : '\n    if (changed.length === 0) return save(record);'}${order ? `
     // s249-m03 (Interface 10): the declared order is kept. A move it does not allow and any move out of a final state are
     // refused${locked.length ? ', and so is a change to how a final record ended' : ''}.
     const moving = changed.includes(${JSON.stringify(statusField)});
     if (moving) { const refusal = declaredMoveRefusal(stateOrder, ${status('before')}, ${status('values')}, stateWords); if (refusal) throw new Error(refusal); }${locked.length ? `
-    if (isFinalState(stateOrder, ${status('before')}) && changed.some((name) => (${JSON.stringify(locked)} as readonly string[]).includes(name))) throw new Error("This ${stateWords.object}'s status is " + ((label) => label.charAt(0).toUpperCase() + label.slice(1))(String(stateWords.labels[String(${status('before')})] ?? ${status('before')}).replace(/[_-]+/g, ' ').toLowerCase()) + ', and how it ended stays as it was recorded.');` : ''}${stateActions.length ? `
+    if (isFinalState(stateOrder, ${status('before')}) && changed.some((name) => (${JSON.stringify(locked)} as readonly string[]).includes(name))) throw new Error("This ${stateWords.object}'s status is " + ((label) => label.charAt(0).toUpperCase() + label.slice(1))(String(stateWords.labels[String(${status('before')})] ?? ${status('before')}).replace(/[_-]+/g, ' ').toLowerCase()) + ', and how it ended stays as it was recorded.');` : ''}` : ''}${readOnly.length ? `
+    const readOnlyChanged = (${JSON.stringify(readOnly)} as readonly string[]).filter((name) => JSON.stringify(values[name]) !== JSON.stringify(before[name]));
+    if (readOnlyChanged.length) {
+      const labels = [...new Set(readOnlyChanged.map((name) => fieldLabels[name] ?? name))];
+      const fields = labels.length > 1 ? labels.slice(0, -1).join(', ') + ' and ' + labels.at(-1) : labels[0];
+      throw new Error("This ${recordNoun}'s " + fields + (labels.length > 1 ? ' are' : ' is') + ' kept as your product wrote ' + (labels.length > 1 ? 'them' : 'it') + ', and this app does not change ' + (labels.length > 1 ? 'them' : 'it') + '.');
+    }
+    if (changed.length === 0) return save(record);` : ''}${stateActions.length ? `
     // A saved move that a declared action makes is that action, written as its button writes it (transition); any other
     // change the form made saves first, as an edit.
     const action = moving ? stateActions.find((entry) => entry.to === String(${status('values')}) && entry.from.includes(String(${status('before')}))) : undefined;
@@ -281,7 +322,7 @@ export function createStore(options: StoreOptions = {}) {
       const typed = action.reasonField && changed.includes(action.reasonField) ? String(values[action.reasonField] ?? '') : undefined;
       update({ ...values, [${JSON.stringify(statusField)}]: ${status('before')}, ...(action.reasonField ? { [action.reasonField]: before[action.reasonField] } : {}) } as DomainRecord);
       return transition(String(values[idField]), action.id, note ?? typed);
-    }` : ''}` : ''}
+    }` : ''}
     const at = now();
     const next = structuredClone(record);
     const target = next as Record<string, unknown>;
@@ -289,8 +330,11 @@ export function createStore(options: StoreOptions = {}) {
     // Billable's billing-anchor reset: new terms (price, currency or interval) on an active record start a new billing
     // period now, its payment due and pending. A period field the edit itself set is kept. Recorded payments are history:
     // they keep the currency they were paid in.
-    const restarted = changed.some((name) => name === 'amount' || name === 'currency' || name === 'billing_interval') && target${statusField === 'status' ? '.status' : `[${JSON.stringify(statusField)}]`} === 'active';
-    if (restarted) for (const [name, value] of Object.entries(restartedBillingPeriod(at, typeof target.billing_interval === 'string' ? target.billing_interval : undefined))) if (Object.hasOwn(fieldTypes, name) && !changed.includes(name)) target[name] = value;
+    const restarted = changed.some((name) => ${billingTerms.map(term => `name === ${javascriptSingleQuotedString(term)}`).join(' || ')}) && target${statusField === 'status' ? '.status' : `[${JSON.stringify(statusField)}]`} === 'active';
+    if (restarted) for (const [name, value] of ${cycleWrites}) ${defaultBillingKeys ? 'if (Object.hasOwn(fieldTypes, name) && !changed.includes(name)) target[name] = value;' : `{
+      const field = (${JSON.stringify(boundBillingKeys)} as Record<string, string>)[name];
+      if (field && !changed.includes(field)) target[field] = value;
+    }`}
     if (changed.includes('currency') && Array.isArray(target.payment_history)) target.payment_history = target.payment_history.map((row) => row && typeof row === 'object' && !('currency' in row) ? { ...row, currency: before.currency } : row);` : ''}
     if (Object.hasOwn(fieldTypes, 'state_history')) {
       const status = String(target${statusField === 'status' ? '.status' : `[${JSON.stringify(statusField)}]`} ?? before${statusField === 'status' ? '.status' : `[${JSON.stringify(statusField)}]`} ?? '');
@@ -373,12 +417,12 @@ export function createStore(options: StoreOptions = {}) {
         underWay.push({ title: row.title, state: row.stateLabel ?? label(row.state) });
       }
     }` : ''}
-    const leftRunning: ActionPreview['leftRunning'] = [];${mandate ? `
+    const leftRunning: ActionPreview['leftRunning'] = [];${holder && party ? `
     // Other grants the same holder holds for the same party that still stand, leaving out what ends with it.
     const values = record as Record<string, unknown>;
     for (const entry of records) {
       const other = entry as Record<string, unknown>;
-      if (!ending.has(String(entry[idField])) && action.from.includes(String(${status('other')})) && other.granted_to_id === values.granted_to_id && other.granted_for_id === values.granted_for_id) leftRunning.push({ title: titleOf(entry), state: label(${status('other')}) });
+      if (!ending.has(String(entry[idField])) && action.from.includes(String(${status('other')})) && ${sameSeat('granted_to_id', holder)} && ${sameSeat('granted_for_id', party)}) leftRunning.push({ title: titleOf(entry), state: label(${status('other')}) });
     }` : ''}
     return { name: titleOf(record), endsWith: moved.map(titleOf), notEnded: held.map(titleOf), underWay, leftRunning, ...(options.actor ? { actor: options.actor } : {}) };
   };
@@ -390,7 +434,7 @@ export function createStore(options: StoreOptions = {}) {
     return stateActions.find((entry) => entry.to === String(${status('values')}) && entry.from.includes(String(${status('previous')})));
   };` : ''}
   return {
-    get, save, update,${stateActions.length ? ' transition, preview, actionFor,' : ''}${related ? `
+    get, update,${stateActions.length ? ' transition, preview, actionFor,' : ''}${related ? `
     related(record: DomainRecord) { return relatedRows(record, records); },` : ''}
     async ready() {
       await new Promise<void>((resolve) => setTimeout(resolve, Math.max(0, options.latency ?? 180)));
@@ -423,17 +467,17 @@ export function createStore(options: StoreOptions = {}) {
       const mode = ${JSON.stringify(cancellationMode(workflow.data.lifecycleStates))} as 'deferred' | 'immediate' | 'none';
       if (mode === 'none') throw new Error('This record has no cancelled state to move to');
       const immediate = mode === 'immediate';
-      const target = immediate ? 'cancelled' : 'pending_cancellation';
+      const target = immediate ? '${cancelled}' : 'pending_cancellation';
       ${cancelFrom ? `// The object's declared order decides the states a record may be cancelled from.
-      if (values.is_archived || !(${JSON.stringify(cancelFrom)} as readonly string[]).includes(String(values${statusField === 'status' ? '.status' : `[${JSON.stringify(statusField)}]`}))) throw new Error('This record cannot be cancelled in its current state');` : `if (values.is_archived || values${statusField === 'status' ? '.status' : `[${JSON.stringify(statusField)}]`} === 'terminated' || values${statusField === 'status' ? '.status' : `[${JSON.stringify(statusField)}]`} === 'pending_cancellation' || (immediate && ['completed', 'cancelled', 'final'].includes(String(values${statusField === 'status' ? '.status' : `[${JSON.stringify(statusField)}]`})))) throw new Error('This record cannot be cancelled in its current state');`}
+      if (values.is_archived || !(${JSON.stringify(cancelFrom)} as readonly string[]).includes(String(values${statusField === 'status' ? '.status' : `[${JSON.stringify(statusField)}]`}))) throw new Error('This record cannot be cancelled in its current state');` : `if (values.is_archived || values${statusField === 'status' ? '.status' : `[${JSON.stringify(statusField)}]`} === 'terminated' || values${statusField === 'status' ? '.status' : `[${JSON.stringify(statusField)}]`} === 'pending_cancellation' || (immediate && ['completed', '${cancelled}', 'final'].includes(String(values${statusField === 'status' ? '.status' : `[${JSON.stringify(statusField)}]`})))) throw new Error('This record cannot be cancelled in its current state');`}
       ${workflow.data.cancellationRequiresReason ? `if (!reason.trim()) throw new Error('Enter a cancellation reason');
       if (!code || (${JSON.stringify(workflow.data.cancellationReasonCodes ?? [])}.length > 0 && !(${JSON.stringify(workflow.data.cancellationReasonCodes ?? [])} as readonly string[]).includes(code))) throw new Error('Choose an allowed cancellation reason code');` : ''}
       const at = now();
-      const deferred = target === 'pending_cancellation' && atPeriodEnd;${billingCycle ? `
+      const deferred = target === 'pending_cancellation' && atPeriodEnd;${billingCycle && nextPayment ? `
       // Ending at the period's end cancels the renewal: a payment due at or after that end will not be taken.
-      if (deferred && typeof values.next_payment_due_at === 'string' && typeof values.current_period_end === 'string' && Date.parse(values.next_payment_due_at) >= Date.parse(values.current_period_end)) values.next_payment_due_at = undefined;` : ''}
+      if (deferred && typeof ${access('values', 'next_payment_due_at', nextPayment)} === 'string' && typeof ${access('values', 'current_period_end', periodEnd)} === 'string' && Date.parse(${access('values', 'next_payment_due_at', nextPayment)}) >= Date.parse(${access('values', 'current_period_end', periodEnd)})) ${access('values', 'next_payment_due_at', nextPayment)} = undefined;` : ''}
       const entry: HistoryEntry = { title: enumOptionLabel(target${fields[statusField]?.enumLabels ? ', ' + JSON.stringify(fields[statusField]!.enumLabels) : ''}), from: String(values${statusField === 'status' ? '.status' : `[${JSON.stringify(statusField)}]`}), to: target, at, reason: reason.trim(), code, atPeriodEnd: deferred, ...signature };
-      Object.assign(record, { [${JSON.stringify(statusField)}]: target, cancellation_reason: reason.trim(), cancellation_reason_code: code, ${fields.cancel_at_period_end && !fields.cancel_at_period_end.unavailable ? 'cancel_at_period_end: deferred, ' : ''}cancellation_requested_at: at, ${cancelEvent ? `last_event: ${JSON.stringify(cancelEvent)}, ${fields.last_event_at && !fields.last_event_at.unavailable ? 'last_event_at: at, ' : ''}` : ''}state_history: [...history(record), entry], [${JSON.stringify(updatedField)}]: at });
+      Object.assign(record, { [${JSON.stringify(statusField)}]: target, ${cancellation('cancellation_reason', 'reason.trim()')}${cancellation('cancellation_reason_code', 'code')}${cancellation('cancel_at_period_end', 'deferred')}${cancellation('cancellation_requested_at', 'at')}${cancelEvent ? `last_event: ${JSON.stringify(cancelEvent)}, ${fields.last_event_at && !fields.last_event_at.unavailable ? 'last_event_at: at, ' : ''}` : ''}state_history: [...history(record), entry], [${JSON.stringify(updatedField)}]: at });
       return save(record);
     },
     archive(id: string) { return setArchived(id, true); },

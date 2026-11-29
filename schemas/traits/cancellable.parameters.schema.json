@@ -7,12 +7,12 @@
   "properties": {
     "allowCancellationAfterStart": {
       "type": "boolean",
-      "description": "If false, cancellation must happen before the object becomes active.",
+      "description": "Whether your product allows cancellation after activation. OODS Foundry keeps the setting. A generated app uses the declared lifecycle order when present, or its fallback state rules otherwise. Archived records cannot be cancelled.",
       "default": true
     },
     "cancellationWindowHours": {
       "type": "integer",
-      "description": "Number of hours after activation where cancellation is permitted.",
+      "description": "Hours after activation during which your product permits cancellation. OODS Foundry keeps the setting. A generated app uses the declared lifecycle order when present, or its fallback state rules otherwise. Archived records cannot be cancelled.",
       "minimum": 0,
       "maximum": 720
     },

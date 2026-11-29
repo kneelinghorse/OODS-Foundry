@@ -76,7 +76,13 @@ export function normalizeSource(input: SourceInput): Normalized {
     : documents.some(doc => /\.(graphql|gql)$/i.test(doc.file) || doc.value.__schema || doc.value.data?.__schema) ? 'graphql' : documents.some(doc => /\.prisma$/i.test(doc.file)) ? 'prisma'
     : documents.some(doc => /(?:^|\/)dbt_project\.ya?ml$/.test(doc.file) || doc.value.metadata?.dbt_schema_version || Array.isArray(doc.value.models) || Array.isArray(doc.value.snapshots) || Array.isArray(doc.value.semantic_models)) ? 'dbt'
       : documents.some(doc => /\.sql$/i.test(doc.file)) ? 'sql' : undefined);
-  const projection = format === 'odata' ? readOdata(documents) : format === 'graphql' ? readGraphql(documents) : format === 'sql' ? readSql(documents) : format === 'prisma' ? readPrisma(documents) : format === 'dbt' ? readDbt(documents) : undefined;
+  // A mixed folder can include other schema formats. A SQL or Prisma pass reads only its own files.
+  const selected = documents.length > 1 && format === 'sql'
+    ? documents.filter(doc => /\.sql$/i.test(doc.file) || /(?:^|\/)meta\/_journal\.json$/.test(doc.file))
+    : documents.length > 1 && format === 'prisma'
+      ? documents.filter(doc => /\.prisma$/i.test(doc.file))
+      : documents;
+  const projection = format === 'odata' ? readOdata(selected) : format === 'graphql' ? readGraphql(selected) : format === 'sql' ? readSql(selected) : format === 'prisma' ? readPrisma(selected) : format === 'dbt' ? readDbt(selected) : undefined;
   if (projection) {
     for (const doc of sources.documents.values()) doc.value = {};
     sources.documents.values().next().value!.value = projection.value;
@@ -280,6 +286,9 @@ export function normalizeSource(input: SourceInput): Normalized {
     const entries = [...report.values()]; report.clear();
     for (const entry of entries) addReport({ ...entry, ...remap(entry) });
     for (const entry of projection.report) addReport(entry);
+    for (const doc of documents.filter(doc => !selected.includes(doc))) {
+      addReport({ file: doc.file, pointer: '', kind: 'schema', outcome: 'unmapped', reason: `This source uses the ${format} reader, which did not read this file.` });
+    }
   }
   if (!validateHubSchema(hub)) throw new ImportProblem('schema', `Invalid x-oods hub annotation: ${ajv.errorsText(hubContract.errors ?? ajv.errors)}`);
   return { hub, report: [...report.values()].sort((a, b) => `${identity(a)}:${a.kind}` < `${identity(b)}:${b.kind}` ? -1 : 1), contentHash: `sha256:${hash(canonical(hub['x-oods'].sources))}`, ...(projection?.unread ? { unread: projection.unread } : {}) };

@@ -127,7 +127,7 @@ const fallback = (
   domain,
   status,
   label: enumOptionLabel(status || 'Unknown'),
-  description: 'Status not found in registry; falling back to the requested token set.',
+  description: `${enumOptionLabel(status || 'Unknown')}.`,
   tone,
   badge: { subtle: componentTokenSet(tone), solid: componentTokenSet(tone) },
   banner: { subtle: bannerFallback(tone), solid: componentTokenSet(tone) },

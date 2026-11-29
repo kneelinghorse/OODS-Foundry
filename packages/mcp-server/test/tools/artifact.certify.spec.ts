@@ -994,13 +994,38 @@ describe('artifact.certify — accuracy pillar (s170 m02)', () => {
     }
   });
 
-  it('a clean cartesian IR → accuracy pass with all four rules evaluated, and no accuracy findings', async () => {
+  it('an aggregated bar evaluates its baseline and aggregation rules and passes', async () => {
     const out = await certify(buildSpec(ROWS3));
     expect(out.pillars?.accuracy).toBe('pass');
-    expect(out.accuracySummary).toEqual({ rulesEvaluated: 4, failing: 0 });
+    expect(out.accuracySummary).toEqual({ rulesEvaluated: 2, failing: 0 });
     expect((out.findings ?? []).filter((f) => /^OODS-V15\d$/.test(f.code))).toEqual([]);
     expect(out.conformant).toBe(true);
     expect(validateOutput(out)).toBe(true);
+  });
+
+  it('reports scatter accuracy as unchecked when no rule has a subject without changing conformance', async () => {
+    const spec = buildVizSpecFromRows({
+      chartType: 'scatter', rows: [{ x: 1, y: 2 }, { x: 2, y: 4 }, { x: 4, y: 7 }],
+      encodings: { x: { field: 'x' }, y: { field: 'y' } },
+    }).spec;
+    const out = await certify(spec);
+    expect(out.pillars?.accuracy).toBe('unchecked');
+    expect(out.accuracySummary).toEqual({ rulesEvaluated: 0, failing: 0 });
+    expect(out.notes).toEqual([150, 151, 152, 153].map(code => expect.stringContaining(`OODS-V${code}`)));
+    expect(out.conformant).toBe(true);
+    expect(validateOutput(out)).toBe(true);
+  });
+
+  it('leaves the baseline unchecked when bars use two categorical axes', async () => {
+    const spec = buildVizSpecFromRows({
+      chartType: 'bar', rows: [{ office: 'North', tier: 'Pro' }, { office: 'South', tier: 'Free' }],
+      encodings: { x: { field: 'office', type: 'nominal' }, y: { field: 'tier', type: 'nominal' } },
+    }).spec;
+    const out = await certify(spec);
+    expect(out.status).toBe('ok');
+    expect(out.pillars?.accuracy).toBe('unchecked');
+    expect(out.accuracySummary).toEqual({ rulesEvaluated: 0, failing: 0 });
+    expect(out.notes).toContain('No bar mark has a quantitative value axis for the accuracy rule (OODS-V150) to check.');
   });
 
   it('the uncertified (ECharts-primary) path → accuracy unchecked, no accuracySummary, conformant still null', async () => {
@@ -1041,11 +1066,11 @@ describe('artifact.certify — accuracy pillar (s170 m02)', () => {
     };
     const out = await certify(namedData);
     expect(out.pillars?.accuracy).toBe('pass');
-    expect(out.accuracySummary).toEqual({ rulesEvaluated: 3, failing: 0 });
+    expect(out.accuracySummary).toEqual({ rulesEvaluated: 1, failing: 0 });
     expect(out.notes?.join(' ')).toContain('carries no rows');
     // The accuracy pillar contributed NOTHING to the verdict here: no OODS-V15x finding, and
     // R4 stayed silent because its collapse half was unevaluable — which is exactly what
-    // rulesEvaluated:3 is for. (This spec is conformant:false for a PRE-EXISTING a11y reason
+    // rulesEvaluated:1 is for. (This spec is conformant:false for a PRE-EXISTING a11y reason
     // — data without inline values, so A11Y-R-03/R-04 error. Asserting
     // conformant:true here would have been asserting something untrue about a different
     // pillar; the accuracy claim is the one this test makes.)

@@ -67,7 +67,7 @@ describe('Colorized v2 tones reflected in structured data', () => {
     const traits = await fetchTraits();
     const colorized = findTrait(traits, 'Colorized');
 
-    expect(colorized.version).toBe('2.0.3');
+    expect(colorized.version).toBe('2.0.4');
     const paramNames = colorized.parameters.map((p) => p.name);
 
     expect(paramNames).toContain('colorStates');
@@ -99,7 +99,7 @@ describe('New traits discoverable in structured data', () => {
     // s245-m01: 1.2.0 declares the optional approval pointer and level (approval_id, approval_level) beside them.
     // s247-m01: 1.3.0 declares the optional task pointer and name (task_id, task_name) after them.
     // s248-m01: 1.4.0 declares the optional grant pointer and name (grant_id, grant_name) after those.
-    expect(auditable.version).toBe('1.4.0');
+    expect(auditable.version).toBe('1.4.1');
     expect(auditable.category).toBe('lifecycle');
     const paramNames = auditable.parameters.map((p) => p.name);
     expect(paramNames).toContain('retentionDays');
@@ -111,7 +111,7 @@ describe('New traits discoverable in structured data', () => {
     const traits = await fetchTraits();
     const statusable = findTrait(traits, 'Statusable');
 
-    expect(statusable.version).toBe('1.0.2');
+    expect(statusable.version).toBe('1.0.3');
     expect(statusable.category).toBe('visual');
     const paramNames = statusable.parameters.map((p) => p.name);
     expect(paramNames).toContain('domains');

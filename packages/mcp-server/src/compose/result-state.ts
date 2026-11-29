@@ -1,5 +1,6 @@
 import { RESULT_STATE_TONE, componentContracts } from '@oods/component-contracts';
 import type { UiElement, UiSchema } from '../schemas/generated.js';
+import type { ComposedObject } from '../objects/trait-composer.js';
 import { ToolError } from '../errors/tool-error.js';
 
 const RESULT_SEMANTIC = 'assessment.result.state';
@@ -14,9 +15,12 @@ const BADGES = new Set(['StatusBadge', 'Badge']);
  * ColorizedBadge, a summary badge) is refused with OODS-V211 — there is no honest way to pin it — and nothing is
  * written. Plain text binding the field is untouched: it has no verdict colour to take.
  */
-export function enforceResultStateFamily(schema: UiSchema): number {
+export function enforceResultStateFamily(schema: UiSchema, composed?: ComposedObject): number {
   const fields = schema.objectSchema ?? {};
   const resultFields = new Set(Object.keys(fields).filter(name => fields[name]!.semanticType === RESULT_SEMANTIC || name === 'result_state'));
+  for (const [name, semantic] of Object.entries(composed?.semantics ?? {})) {
+    if (semantic.semantic_type === RESULT_SEMANTIC) resultFields.add(name);
+  }
   if (!resultFields.size) return 0;
   const contracts = componentContracts as Record<string, { props?: readonly string[] }>;
   let pinned = 0;

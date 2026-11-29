@@ -3,8 +3,8 @@
  * the generated store accepts it, only from a state whose declared targets include the state cancelling moves to. This is that order, looked up by the object's name at generation time,
  * as the relationship diagram looks an object up, because the UI schema has no place for it.
  *
- * Only for an object that composes Cancellable. Approval declares an order and composes no Cancellable, so none of its
- * screens or stores move; Subscription and Transaction compose Cancellable and declare no order, so theirs do not either.
+ * Only for an object that composes Cancellable. Subscription and Transaction declare where Cancel can move a record.
+ * Approval also declares an order, but composes no Cancellable.
  * Undefined when the name is no registered object, the object declares no order, or it does not compose Cancellable;
  * Cancel then follows the lifecycle's state names, as it did in 0.13.1. s249-m03: the order is also read, for any object
  * that declares one, by the status select (statusOptionsInOrder), the store's refusals and the declared actions

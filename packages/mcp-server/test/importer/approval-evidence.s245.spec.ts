@@ -210,7 +210,7 @@ describe('acceptance', () => {
   it('accepts Decision with the facts unbound, an id kept without its name included, and warns only when the answer screen is composed', async () => {
     const applied = await acceptAll(JIRA, 'jsm.openapi.json');
     // Acceptance composes every context the accepted object supports (its lifecycle adds the timeline) and rolls nothing back.
-    expect(applied.applied.find((item: any) => item.name === 'ApproverDTO')).toEqual({ name: 'ApproverDTO', contexts: ['list', 'detail', 'form', 'timeline'] });
+    expect(applied.applied.find((item: any) => item.name === 'ApproverDTO')).toEqual({ name: 'ApproverDTO', contexts: ['list', 'detail', 'form', 'timeline', 'workflow'] });
     expect(JSON.stringify(applied)).not.toContain('OODS-V22');
     const form = await compose({ object: 'ApproverDTO', context: 'form', options: { transient: true } });
     expect(form.status).toBe('ok');

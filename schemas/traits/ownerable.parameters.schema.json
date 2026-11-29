@@ -30,7 +30,7 @@
     },
     "allowTransfer": {
       "type": "boolean",
-      "description": "Indicates whether ownership reassignment is permitted after creation."
+      "description": "Whether your product allows ownership transfer. OODS Foundry keeps the setting."
     }
   },
   "required": ["ownerTypes"],

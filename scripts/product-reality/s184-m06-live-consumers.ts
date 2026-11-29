@@ -801,7 +801,7 @@ process.stdout.write(JSON.stringify({ html }));
 `.trimStart(),
       'src/consumer.css': consumerCss,
       'src/window.d.ts': windowTypes,
-      'index.html': `<!doctype html><html data-brand="A" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title></head><body><div id="app"><!--SSR_MARKUP--></div><script>${FINGERPRINT_SCRIPT}</script><script type="module" src="/src/main.tsx"></script></body></html>\n`,
+      'index.html': `<!doctype html><html lang="en" data-brand="A" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title></head><body><div id="app"><!--SSR_MARKUP--></div><script>${FINGERPRINT_SCRIPT}</script><script type="module" src="/src/main.tsx"></script></body></html>\n`,
       'tsconfig.json': canonicalJson({
         compilerOptions: {
           strict: true,
@@ -853,7 +853,7 @@ void main();
 `.trimStart(),
     'src/consumer.css': consumerCss,
     'src/window.d.ts': `${windowTypes}declare module '*.vue';\n`,
-    'index.html': `<!doctype html><html data-brand="A" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title></head><body><div id="app"><!--SSR_MARKUP--></div><script>${FINGERPRINT_SCRIPT}</script><script type="module" src="/src/main.ts"></script></body></html>\n`,
+    'index.html': `<!doctype html><html lang="en" data-brand="A" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title></head><body><div id="app"><!--SSR_MARKUP--></div><script>${FINGERPRINT_SCRIPT}</script><script type="module" src="/src/main.ts"></script></body></html>\n`,
     'tsconfig.json': canonicalJson({
       compilerOptions: {
         strict: true,
@@ -922,7 +922,7 @@ async function prepareManifest(
       // Historical 0.6.2 artifacts remain an explicit upgrade compatibility proof.
       // Newly generated artifacts pin the current release. Keep both versions in localTarballs;
       // no other mismatch is accepted and the artifact itself is never rewritten.
-      const preservedArtifactUpgrade = version === '0.6.2' && ['0.7.0', '0.8.0', '0.9.0', '0.10.0', '0.10.1', '0.10.2', '0.11.0', '0.11.1', '0.11.2', '0.11.3', '0.12.0', '0.13.0', '0.13.1', '0.14.0', '0.15.0', '0.16.0', '0.17.0', '0.18.0', '0.19.0', '0.20.0', '0.21.0'].includes(packed.version);
+      const preservedArtifactUpgrade = version === '0.6.2' && ['0.7.0', '0.8.0', '0.9.0', '0.10.0', '0.10.1', '0.10.2', '0.11.0', '0.11.1', '0.11.2', '0.11.3', '0.12.0', '0.13.0', '0.13.1', '0.14.0', '0.15.0', '0.16.0', '0.17.0', '0.18.0', '0.19.0', '0.20.0', '0.21.0', '0.22.0'].includes(packed.version);
       if (packed.version !== version && !preservedArtifactUpgrade) {
         throw new Error(
           `${dependency.name}: artifact declares ${version} but the submitted tarball is ${packed.version}.`,

@@ -24,15 +24,15 @@ export interface PreferenceableTraitParameters {
     | [string, string, string, string, string, string, string, string, string, string, string]
     | [string, string, string, string, string, string, string, string, string, string, string, string];
   /**
-   * Current JSON Schema version served by the registry for validation and UI generation.
+   * The version of your product's preference schema. A record's preference_version defaults to it.
    */
   schemaVersion: string;
   /**
-   * Escape hatch allowing writes outside the declared namespace allow list.
+   * Whether your product accepts writes outside the declared namespaces. OODS Foundry keeps the setting. It fetches nothing.
    */
   allowUnknownNamespaces?: boolean;
   /**
-   * Registry identifier used to fetch JSON Schema and uiSchema bundles.
+   * The registry namespace your product uses to find its preference schema and UI schema. OODS Foundry keeps the setting. It fetches nothing.
    */
   registryNamespace?: string;
 }

@@ -1,3 +1,4 @@
+import { statusFieldOf } from '../objects/field-bindings.js';
 import { addressCollectionSummary, formatDateTime, formatReadOnlyValue, formatRecordLabel, formatReferenceLabel, selectOptionsWithValue, statusOptionsInOrder } from '@oods/component-contracts';
 import type { UiElement, UiSchema } from '../schemas/generated.js';
 import type { CodegenOptions } from '../codegen/types.js';
@@ -5,10 +6,9 @@ import { holdsValue, isReferenceField, OMIT_EMPTY_PROP, omitEmptyFields, OPENED_
 import { recordDisplayValue } from '../compose/record-display.js';
 import { fieldLabel } from '../compose/label-generator.js';
 import { collectionSources } from '../codegen/collection-emitter.js';
-import { withHtmlActions, HTML_INTERACTIONS } from './html-interactions.js';
-import { seedPreviewModel } from '../codegen/preview-model.js';
+import { withHtmlActions, htmlInteractions } from './html-interactions.js';
+import { deriveConsumerModel, schemaNodes, seedPreviewModel } from '../codegen/preview-model.js';
 import { collectUiStateBranches } from '../codegen/state-contract.js';
-import { deriveConsumerModel } from '../codegen/preview-model.js';
 import { executeCompositionDirectives } from '../codegen/composition-directives.js';
 import { normalizeSchemaForFramework } from '../codegen/framework-normalization.js';
 import { runPreEmit } from '../codegen/pre-emit.js';
@@ -24,7 +24,7 @@ let rowLabelField: string | undefined;
 
 export function bindRecordSchema(schema: UiSchema, model: Record<string, unknown>, objectName = compositionObject(schema)): UiSchema {
   const fields = schema.objectSchema ?? {};
-  const statusField = Object.keys(fields).find(name => fields[name]?.semanticType === 'status.state') ?? 'status';
+  const statusField = statusFieldOf(fields);
   const raw = (field: unknown, row: Record<string, unknown>): unknown => typeof field === 'string' ? row[snakeToCamel(field)] ?? row[field] : undefined;
   const display = (field: string, row: Record<string, unknown>): unknown => {
     const entry = fields[field];
@@ -165,6 +165,12 @@ export function bindRecordSchema(schema: UiSchema, model: Record<string, unknown
 export function renderRecordBody(schema: UiSchema, options: CodegenOptions): string {
   const expanded = executeCompositionDirectives(schema);
   const prepared = withHtmlActions(runPreEmit(expanded, { options }).schema, options.objectName ?? compositionObject(expanded));
+  const formRules = schemaNodes(prepared).some(node => {
+    if (node.component !== 'Input' && node.component !== 'Textarea') return false;
+    const attrs = resolveFieldProps(node, prepared.objectSchema);
+    return attrs?.minLength !== undefined || attrs?.maxLength !== undefined
+      || attrs?.pattern !== undefined || attrs?.min !== undefined || attrs?.max !== undefined;
+  });
   const hasStates = collectUiStateBranches(schema.screens).length > 0;
   const states = hasStates ? ['success', 'loading', 'error', 'empty'] : ['success'];
   const contexts = schema.workflow?.screens ?? [{ id: schema.screens[0]!.id, context: '', route: '' }];
@@ -189,5 +195,5 @@ export function renderRecordBody(schema: UiSchema, options: CodegenOptions): str
   }
   const select = (attribute: string, label: string, entries: Array<{ value: string; label: string }>) => `<label class="oods-field">${label}<select class="oods-field-control" ${attribute}>${entries.map(entry => `<option value="${escapeHtml(entry.value)}">${escapeHtml(entry.label)}</option>`).join('')}</select></label>`;
   const controls = `${schema.workflow ? select('data-oods-sample-screen', 'Sample screen', contexts.map(entry => ({ value: entry.id, label: fieldLabel(entry.context) }))) : ''}${hasStates ? select('data-oods-sample-state', 'Sample state', states.map(value => ({ value, label: fieldLabel(value) }))) : ''}`;
-  return `<div data-oods-html-page><p class="sample-notice">Sample data · Connect actions to your application.</p>${controls ? `<div class="oods-action-bar">${controls}</div>` : ''}${views.join('')}<p role="status" data-oods-action-notice></p></div>${HTML_INTERACTIONS}`;
+  return `<div data-oods-html-page><p class="sample-notice">Sample data · Connect actions to your application.</p>${controls ? `<div class="oods-action-bar">${controls}</div>` : ''}${views.join('')}<p role="status" data-oods-action-notice></p></div>${htmlInteractions(formRules)}`;
 }

@@ -88,7 +88,12 @@ describe('one executable visualization registry (s190 m05)', () => {
       expect(row.certifyScopes.length).toBe(row.renderScopes.filter((scope: any) => scope.status === 'rendered').length);
       expect(row.themes.hc).toBe(row.renderScopes.filter((scope: any) => scope.theme === 'hc').every((scope: any) => scope.status === 'rendered'));
       expect(row.renderScopes.filter((scope: any) => scope.theme !== 'hc').every((scope: any) => scope.status === 'rendered')).toBe(true);
-      for (const scope of row.certifyScopes) expect(scope.accuracySummary.rulesEvaluated).toBeGreaterThan(0);
+      for (const scope of row.certifyScopes) {
+        if (row.chartType === 'scatter' || row.chartType === 'heatmap') {
+          expect(scope.accuracySummary.rulesEvaluated).toBe(0);
+          expect(scope.pillars.accuracy).toBe('unchecked');
+        } else expect(scope.accuracySummary.rulesEvaluated).toBeGreaterThan(0);
+      }
       const exempt = ['heatmap', 'choropleth', 'bubble_map', 'flow_map'].includes(row.chartType);
       expect(row.contrastPassed).toEqual(exempt ? [] : ['light', 'dark']);
       if (exempt) expect(row.notes.join(' ')).toContain('exempt');

@@ -1,8 +1,9 @@
 trait:
   name: Ownerable
-  version: 1.0.0
-  description: |
-    Adds ownership metadata linking entities to their governing account or principal with transfer auditing.
+  version: 1.0.1
+  description: >-
+    Who owns a record, by id, type and role. The ownership summary shows the resolved name or says the owner is
+    unavailable or unresolved.
   category: structural
   tags:
     - ownership
@@ -29,7 +30,8 @@ parameters:
   - name: allowTransfer
     type: boolean
     required: false
-    description: Whether ownership may be reassigned after initial creation.
+    description: >-
+      Whether your product allows ownership transfer. OODS Foundry keeps the setting.
     default: true
 
 schema:
@@ -123,7 +125,8 @@ metadata:
     - list
     - card
   examples:
-    - Project
-    - Workspace
+    - Organization
+    - Grant
+    - Task
   references:
     - "Trait Engine Spec v0.1 §2"

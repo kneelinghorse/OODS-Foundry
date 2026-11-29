@@ -295,7 +295,7 @@ describe('Approval declares the order of its states, and the product enforces it
     // s248-m01: 2.4.0 adds the optional grant pointer and name to state_history; these lines are unchanged.
     // s249-m03 (Interface 11): 2.5.0 adds actions, and a generated app keeps the order, so the select offers the record's
     // state and its allowed moves where it offered every state; the product still enforces the order on its own records.
-    expect(stateful.trait.version).toBe('2.5.1');
+    expect(stateful.trait.version).toBe('2.5.2');
     // s249-m05 (the fresh read): "your product", so "the product" cannot read as OODS Foundry enforcing it.
     expect(stateful.trait.description).toContain('Your product enforces that order on its own records');
     expect(stateful.trait.description).toContain("a generated StatusSelector offers the record's state and the moves the order allows");
@@ -321,6 +321,6 @@ describe('the worked example obeys its own rule: what was shown is what the yes 
     for (const [level, definition] of Object.entries(rule.levelDefinitions)) for (const [key, value] of Object.entries(definition)) expect(value.length, `${level}.${key}`).toBeLessThanOrEqual(160);
     // s247-m02: 1.2.2, the resend names the task it was made under. s248-m02: 1.3.0, resends open to a yes given in
     // advance, and the resend names its grant; the level definitions above do not change.
-    expect(loadObject('Transaction').object.version).toBe('1.4.1');
+    expect(loadObject('Transaction').object.version).toBe('1.5.0');
   });
 });

@@ -1,9 +1,11 @@
 trait:
   name: Classifiable
-  version: 1.0.0
-  description: >
-    Canonical taxonomy + folksonomy trait supporting taxonomy, tag, and hybrid
-    modes with governance metadata.
+  version: 1.0.1
+  description: >-
+    A record's categories and tags, in taxonomy, tag or hybrid mode, as the product keeps them. A list row shows
+    the primary category. The detail page has a Classification section. The form has a category input, a tags
+    input and a mode select and saves nothing. Your product curates, moderates and limits tags and stores the
+    taxonomy. OODS Foundry keeps those settings without applying them.
   category: core
   tags: [taxonomy, tags, ltree, classification, governance]
 
@@ -22,24 +24,24 @@ parameters:
     required: false
     enum: [adjacency_list, materialized_path, closure_table]
     default: materialized_path
-    description: >
-      Storage pattern for taxonomy hierarchies. materialized_path assumes ltree
-      for <3ms subtree queries.
+    description: >-
+      How your product stores its category hierarchy. OODS Foundry keeps the setting.
 
   - name: tag_policy
     type: enum
     required: false
     enum: [locked, moderated, open]
     default: moderated
-    description: >
-      Controls whether tags are curated only (locked), require moderation, or
-      are open to user generation.
+    description: >-
+      Whether your product curates tags, accepts freeform tags or requires moderation. OODS Foundry keeps the
+      setting.
 
   - name: max_tags
     type: number
     required: false
     default: 10
-    description: Maximum number of canonical tags per object.
+    description: >-
+      How many tags your product allows on a record. OODS Foundry keeps the setting.
     validation:
       minimum: 1
       maximum: 50
@@ -48,7 +50,8 @@ parameters:
     type: boolean
     required: false
     default: false
-    description: Require at least one primary taxonomy category.
+    description: >-
+      Whether your product requires a primary category. OODS Foundry keeps the setting.
 
 schema:
   classification_metadata:

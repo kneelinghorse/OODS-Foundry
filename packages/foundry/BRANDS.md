@@ -1,6 +1,8 @@
 # Your own brands
 
-OODS Foundry styles every screen through design tokens. A **brand** is one colour value for each role the design system
+The screens OODS Foundry composes take their colours, radii and fonts from design tokens. Named tokens in a supplied screen resolve to theme values. The generator translates supported literal styles to the target's CSS or classes. The boxes-and-arrows object diagrams from `fidelity_preview` use fixed colours.
+
+A **brand** is one colour value for each role the design system
 paints (surfaces, text, actions, borders, focus, status and charts) in a light, a dark and a high-contrast theme, and its
 corner radii and fonts. It ships brands A and B; this guide is for adding yours, so `design_compose`, `design_preview`,
 `viz_render`, `artifact_certify`, `code_generate` and the apps it generates all use it.

@@ -13,26 +13,26 @@
     },
     "hierarchy_storage_model": {
       "type": "string",
-      "description": "Storage pattern for taxonomy hierarchies.",
+      "description": "How your product stores its category hierarchy. OODS Foundry keeps the setting.",
       "enum": ["adjacency_list", "materialized_path", "closure_table"],
       "default": "materialized_path"
     },
     "tag_policy": {
       "type": "string",
-      "description": "Controls governance level for tag creation.",
+      "description": "Whether your product curates tags, accepts freeform tags or requires moderation. OODS Foundry keeps the setting.",
       "enum": ["locked", "moderated", "open"],
       "default": "moderated"
     },
     "max_tags": {
       "type": "integer",
-      "description": "Maximum number of canonical tags allowed per object.",
+      "description": "How many tags your product allows on a record. OODS Foundry keeps the setting.",
       "minimum": 1,
       "maximum": 50,
       "default": 10
     },
     "require_primary_category": {
       "type": "boolean",
-      "description": "Whether at least one primary category must be selected.",
+      "description": "Whether your product requires a primary category. OODS Foundry keeps the setting.",
       "default": false
     }
   },

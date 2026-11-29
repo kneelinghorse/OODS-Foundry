@@ -1,3 +1,14 @@
+import { htmlFieldPattern } from '../codegen/binding-utils.js';
+import { fieldLabel } from '../compose/label-generator.js';
+import { compositionObject } from '../codegen/screen-shell.js';
+import { enforceApprovalFacts } from '../compose/approval-facts.js';
+import { findFormFactEdit } from '../compose/form-detail.js';
+import { placeRememberedFacts } from '../compose/remembered-facts.js';
+import { enforceResultStateFamily } from '../compose/result-state.js';
+import { nameStatusTables } from '../compose/status-table.js';
+import { isToolError, ToolError } from '../errors/tool-error.js';
+import { listObjects, loadObject } from '../objects/object-loader.js';
+import { composeObject } from '../objects/trait-composer.js';
 import { renderSeed } from '../codegen/render-seed.js';
 import { screenApp } from '../codegen/screen-app.js';
 import { checkSubstitutionContracts } from '../codegen/substitution-contracts.js';
@@ -199,6 +210,36 @@ export async function handle(
         component: issue.component,
       })),
     };
+  }
+
+  const objectName = compositionObject(schema, true);
+  if (objectName && listObjects().includes(objectName)) {
+    schema = structuredClone(schema);
+    try {
+      const composed = composeObject(loadObject(objectName));
+      nameStatusTables(schema);
+      enforceResultStateFamily(schema, composed);
+      enforceApprovalFacts(schema, composed);
+      const edit = findFormFactEdit(schema, composed);
+      if (edit) {
+        const label = composed.semantics[edit.field]?.ui_hints?.label ?? fieldLabel(edit.field);
+        throw new ToolError('OODS-V223', `${objectName}'s screen edits ${label}, a fact its form shows and never edits. Show it as text, or leave it off. Nothing was written.`, { node: edit.node.id, component: edit.node.component });
+      }
+      placeRememberedFacts(schema, composed);
+    } catch (error) {
+      if (!isToolError(error)) throw error;
+      const details = error.details as { node?: string; component?: string } | undefined;
+      return {
+        status: 'error', framework, code: '', fileExtension: '', imports: [], warnings, validationReceipt,
+        errors: [{ code: error.opiCode, message: error.message, ...(details?.node ? { nodeId: details.node } : {}), ...(details?.component ? { component: details.component } : {}) }],
+      };
+    }
+  }
+
+  for (const [field, entry] of Object.entries(schema.objectSchema ?? {})) {
+    if (entry.pattern !== undefined && htmlFieldPattern(entry.pattern) === undefined) {
+      warnings.push({ code: 'OODS-V007', message: `Generated form inputs ignore the pattern for "${field}" because it is invalid under the browser's Unicode sets (v) flag.` });
+    }
   }
 
   // Check component registry for unknown components

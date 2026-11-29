@@ -342,6 +342,14 @@ describe('component map coverage', () => {
     expect(html).toContain('>New</span>');
   });
 
+  it('reads status as visible text and keeps an explicit aria-label in HTML', () => {
+    const badge = renderMappedComponent(makeNode('StatusBadge', { status: 'active', label: 'Active' }));
+    expect(badge).toContain('Active');
+    expect(badge).not.toContain('aria-label=');
+    const custom = renderMappedComponent(makeNode('StatusBadge', { status: 'active', 'aria-label': 'Authored status label' }));
+    expect(custom).toContain('aria-label="Authored status label"');
+  });
+
   it.each([
     {
       component: 'StatusBadge',

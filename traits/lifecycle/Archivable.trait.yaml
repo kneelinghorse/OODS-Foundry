@@ -1,16 +1,12 @@
 trait:
   name: Archivable
-  version: 2.0.0
-  description: |
-    Provides archival lifecycle management with configurable retention, restoration, audit
-    tracking, and compliance metadata. Archivable manages the full archive-restore-purge
-    lifecycle, including soft-delete with configurable duration before hard deletion,
-    partial restoration support, and per-archive compliance tagging.
-
-    Objects composing Archivable can be soft-deleted (moved to an "archived" state with
-    full data retention), restored within a configurable window, or permanently purged
-    after the retention period expires. The trait tracks who archived the entity, why,
-    and through what method (manual, automated, policy) for audit trail completeness.
+  version: 2.0.1
+  description: >-
+    Whether a record is archived, when and why, as the product records it. A list dims archived rows and keeps
+    them on their own Archived tab. A detail page shows the archive date and reason once a record is archived. A
+    card marks an archived record. A generated app's store sets is_archived and archived_at when it archives or
+    restores a record. Your product manages retention, the restore window, partial restore and purging. OODS
+    Foundry keeps those settings, applies none of them and deletes nothing.
   category: lifecycle
   tags:
     - lifecycle
@@ -24,7 +20,9 @@ parameters:
   - name: gracePeriodDays
     type: number
     required: false
-    description: Number of days after archival before permanent deletion (hard-delete) occurs.
+    description: >-
+      Days your product waits after archival before permanent deletion. OODS Foundry keeps the setting. It
+      purges nothing.
     default: 30
     validation:
       minimum: 0
@@ -33,16 +31,16 @@ parameters:
   - name: retainHistory
     type: boolean
     required: false
-    description: Whether archival retains a readable change history that can be restored.
+    description: >-
+      Whether your product retains a readable archive history. OODS Foundry keeps the setting.
     default: true
 
   - name: restoreWindowDays
     type: number
     required: false
-    description: |
-      Maximum number of days archived entities can be restored when history is retained.
-      After this window, restoration is no longer possible even if the entity hasn't been
-      hard-deleted yet.
+    description: >-
+      Days your product allows an archived record to be restored. OODS Foundry keeps the setting. A generated
+      app can restore at any time.
     validation:
       minimum: 0
       maximum: 365
@@ -50,11 +48,9 @@ parameters:
   - name: softDeleteDuration
     type: number
     required: false
-    description: |
-      Days the entity remains in soft-deleted state before automatic hard deletion.
-      Distinct from gracePeriodDays: gracePeriodDays is the notification/warning window,
-      while softDeleteDuration is the total retention period. When set, a background
-      process purges entities where (archived_at + softDeleteDuration) has passed.
+    description: >-
+      Days your product keeps a soft-deleted record before permanently deleting it. OODS Foundry keeps the
+      setting. It purges nothing.
     default: 90
     validation:
       minimum: 0
@@ -63,11 +59,8 @@ parameters:
   - name: allowPartialRestore
     type: boolean
     required: false
-    description: |
-      When true, archived entities can be partially restored — selecting which fields
-      or related data to bring back rather than restoring the entire entity. Useful for
-      large objects where only specific sections need to be recovered (e.g., restoring
-      a contract's terms but not its expired billing data).
+    description: >-
+      Whether your product allows partial restoration. OODS Foundry keeps the setting.
     default: false
 
 schema:
@@ -224,27 +217,17 @@ metadata:
     - Compliance team
   maturity: stable
   accessibility:
-    keyboard: |
-      Archive/Restore actions are triggered via buttons that are keyboard-focusable and
-      activated with Enter/Space. Confirmation dialogs trap focus until dismissed.
-    screenreader: |
-      ArchiveBadge announces "Archived" or "Active" state. ArchiveSummary announces
-      archive date, reason, actor, and remaining restore window. ArchivedRowOverlay
-      applies aria-hidden=false to ensure archived rows remain accessible but are
-      announced as "Archived: [entity name]" to screen readers.
-    listPresentation: |
-      Archived items in list view are visually dimmed (opacity: 0.6) and optionally
-      moved to a separate "Archived" tab. Both presentations maintain keyboard
-      navigability and screen reader access.
+    keyboard: >-
+      An archived list row keeps its name and content.
+    screenreader: >-
+      An archived list row is announced as Archived.
   regionsUsed:
     - list
     - detail
     - card
   examples:
-    - Contract
-    - Product Listing
-    - User Account
     - Subscription
+    - Transaction
   references:
     - "Trait Engine Spec v0.1 section 2"
     - "GDPR Article 17 — Right to Erasure (soft-delete as intermediate step)"
