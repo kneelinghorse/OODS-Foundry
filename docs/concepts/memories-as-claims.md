@@ -17,7 +17,7 @@ Foundry models and shows them.
 
 - **One memory is what its holder can remove by itself,** as your product shows it: one entry, a summary or a file ("Kept
   as"). A summary is one memory, however much it holds, and OODS Foundry never splits it into facts.
-- **Its name is who it is about and when it was made:** "Memory about Ruth Adeyemi, 28 Sep 2026, 21:12 UTC". The time
+- **Its name is who it is about and when it was made:** "Memory about Ruth Adeyemi, Sep 28, 2026, 9:12 PM UTC". The time
   keeps two memories made the same day apart. The name never comes from what the memory says, so a record that points at
   a memory, a history line and a grant's last use all name it without repeating its words.
 - **Its words appear only where the memory itself is shown:** its own page and card, and the rows of the lists that show
@@ -63,6 +63,10 @@ even where a product still sends them. Its page says who removed it and when, an
 held it reports is left, or "Not reported" where it says nothing. While a memory is not removed, "Removing it would
 leave" says the same in advance, or "Not reported".
 
+A screen you make from a memory's composed page keeps this when you change its title, layout or bindings, so long as it
+keeps the `object` the composition names: `code_generate` still leaves the words off for a removed memory, and for one
+with a removal time.
+
 **Removing a memory removes the entry, not what it shaped.** An email it shaped stays sent, and a summary made from it
 keeps its own words until that summary is removed too.
 
@@ -73,8 +77,8 @@ keeps its own words until that summary is removed too.
 - **Keeping notes is an act like any other.** The sample Billing Agent keeps memories under a grant whose go-ahead lines
   name keeping notes. Your product decides when a grant is required and checks your team's memories against it. The memory's page shows the grant the record names. See [Grants as standing yeses](grants-as-standing-yeses.md).
 - **Each memory an agent makes under a grant is a use of it.** The Tidewater grant counts the five the Billing Agent made
-  among its 11 uses, and its last use can be a memory, read by its name: "6 Oct: kept Memory about Ruth Adeyemi, 6 Oct
-  2026, 09:00 UTC". A memory someone else added, or a file copied in, is kept under the grant without being one of its
+  among its 11 uses, and its last use can be a memory, read by its name: "6 Oct: kept Memory about Ruth Adeyemi, Oct 6,
+  2026, 9:00 AM UTC". A memory someone else added, or a file copied in, is kept under the grant without being one of its
   uses.
 - **Taking a grant back ends the yes, not the memory.** The grant's page keeps listing what was kept under it.
 - **The sample Inventory Agent acts for its own sponsor.** Its memories name no grant.
@@ -133,11 +137,11 @@ product's report; a product that keeps a fuller record of a removal keeps it its
 
 | What the record holds | For Ruth's removed memory |
 |---|---|
-| The entry | Removed on 2 Oct 2026 at 20:05 UTC, by Ruth Adeyemi |
+| The entry | Removed on Oct 2, 2026, 8:05 PM UTC, by Ruth Adeyemi |
 | What it was concluded from | An approval, unchanged |
-| A log of the removal | Kept for 30 days, until 1 Nov 2026 |
+| A log of the removal | Kept for 30 days, until Nov 1, 2026 |
 | Copies | None went to another agent |
-| A receipt | Emailed to Ruth Adeyemi at 20:10 UTC |
+| A receipt | Emailed to Ruth Adeyemi at 8:10 PM UTC |
 
 ## What OODS Foundry does not do
 
@@ -150,4 +154,7 @@ product's report; a product that keeps a fuller record of a removal keeps it its
   to correct, stop using, remove or add a statement, are your product's.
 - **No viewer.** A page is composed the same for everyone; nothing is shown or hidden by who looks.
 - **Lists read ids.** A memory that names a person only in words, or that another product keeps, is not listed.
+- **It takes a screen's word for what it shows.** A screen that names Memory, or your own memory records, in its `object`
+  is held to these rules; `code_generate` checks only that the name is a registered object's, not that the screen's
+  fields are a memory's.
 - **Times are shown in UTC,** and every date-time a page shows says so.

@@ -86,13 +86,15 @@ describe('Sprint 185 component breadth contracts', () => {
       .filter(({ version }) => version === COMPONENT_CONTRACT_VERSION_1_1)
       .map(({ id }) => id)
       .sort();
-    expect(amended).toEqual(NUCLEUS_COMPONENT_IDS.filter((id) => id !== 'StatusBadge').sort());
-    expect(componentContracts.StatusBadge.version).toBe('1.2.0');
+    // StatusBadge (0.22.0) and Input and Textarea (0.23.0, s259-m03) carry their own version; every other contract reads 1.1.
+    const own = ['Input', 'StatusBadge', 'Textarea'];
+    expect(amended).toEqual(NUCLEUS_COMPONENT_IDS.filter((id) => !own.includes(id)).sort());
+    expect(Object.values(componentContracts).filter(({ version }) => version === '1.2.0').map(({ id }) => id).sort()).toEqual(own);
     const original = Object.values(componentContracts)
       .filter(({ version }) => version === '1.0.0')
       .map(({ id }) => id)
       .sort();
-    expect(original).toEqual([...NUCLEUS_COMPONENT_IDS].filter((id) => !amended.includes(id) && id !== 'StatusBadge').sort());
+    expect(original).toEqual([...NUCLEUS_COMPONENT_IDS].filter((id) => !amended.includes(id) && !own.includes(id)).sort());
     expect(componentContracts.Card.compatibility).toContain('CardHeader');
     expect(componentContracts.Card.version).toBe(COMPONENT_CONTRACT_VERSION);
     expect(componentContracts.Card.props).toEqual(['elevated', 'as']);

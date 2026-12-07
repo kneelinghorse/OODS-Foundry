@@ -31,20 +31,21 @@ async function run(object: string, script: string): Promise<Record<string, any>>
 }
 
 describe('a generated history names a field as its screens do', () => {
-  it('reads "Edited Account tier" when Northwind Traders moves to enterprise, and keeps a name-made label where none is declared', async () => {
+  it('reads "Edited: Account tier" when Northwind Traders moves to enterprise, and keeps a name-made label where none is declared', async () => {
     const out = await run('Organization', `
 const before = s.get('3f1c2a4e-5b6d-4e7f-8a9b-0c1d2e3f4a01');
 const tier = s.update({ ...before, plan_tier: 'enterprise' });
 const industry = s.update({ ...tier, industry: 'Retail trade' });
 process.stdout.write(JSON.stringify({ labels: store.fieldLabels, tier, industry }));`);
     expect(out.labels.plan_tier).toBe('Account tier');
-    expect(out.tier.state_history.at(-1)).toMatchObject({ title: 'Updated', reason: 'Edited Account tier' });
+    expect(out.tier.state_history.at(-1)).toMatchObject({ title: 'Updated', reason: 'Edited: Account tier' });
     // Industry declares no label: its label is made from its name, as before.
     expect(out.labels.industry).toBe('Industry');
-    expect(out.industry.state_history.at(-1).reason).toBe('Edited Industry');
+    expect(out.industry.state_history.at(-1).reason).toBe('Edited: Industry');
   });
 
-  it.each(['Task', 'Transaction'] as const)('%s keeps every shipped store label by content', async object => {
+  // s259-m03 (settled 3.10): Organization joins Task and Transaction, so its whole map is pinned, not two of its labels.
+  it.each(['Task', 'Transaction', 'Organization'] as const)('%s keeps every shipped store label by content', async object => {
     const out = await run(object, 'process.stdout.write(JSON.stringify({ labels: store.fieldLabels }));');
     expect(out.labels).toEqual(fieldLabels[object]);
   });
@@ -61,7 +62,7 @@ const before = s.get('ref1');
 const moved = s.update({ ...before, contact_id: 'c2', contact_name: 'Person two' });
 process.stdout.write(JSON.stringify({ labels: store.fieldLabels, moved }));`);
       expect([out.labels.contact_id, out.labels.contact_name]).toEqual(['Contact', 'Contact']);
-      expect(out.moved.state_history.at(-1).reason).toBe('Edited Contact');
+      expect(out.moved.state_history.at(-1).reason).toBe('Edited: Contact');
     } finally {
       if (previous === undefined) delete process.env.OODS_OBJECTS_DIR;
       else process.env.OODS_OBJECTS_DIR = previous;

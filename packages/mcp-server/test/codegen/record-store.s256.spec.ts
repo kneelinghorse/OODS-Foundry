@@ -65,8 +65,8 @@ const attempt = (draft) => { try { s.update(draft); } catch (error) { return err
 const both = attempt({ ...first, scope: [], never_allowed: 'A broader rule' });
 const removal = attempt(omitted);
 process.stdout.write(JSON.stringify({ both, removal }));`) as { both: string; removal: string };
-    expect(out.both).toMatch(/This grant.+Covers and Never allowed are kept as your product wrote them/);
-    expect(out.removal).toMatch(/Covers is kept as your product wrote it/);
+    expect(out.both).toBe('This grant\'s “Covers” and “Never allowed” are kept as your product wrote them, and this app does not change them.');
+    expect(out.removal).toBe('This grant\'s “Covers” is kept as your product wrote it, and this app does not change it.');
   });
 
   it('signs edits, cancellation and transitions with the supplied party and grant', () => {

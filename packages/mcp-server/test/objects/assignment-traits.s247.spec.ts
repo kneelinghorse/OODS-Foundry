@@ -53,6 +53,10 @@ const controlLabels = (html: string): string[] => {
 };
 /** The page before the closed Reference details block, which lists every reference set or not, by design. */
 const shown = (html: string) => { const body = text(html); const at = body.indexOf('Reference details'); return at >= 0 ? body.slice(0, at) : body; };
+const inOrder = (body: string, words: string[], where: string) => {
+  let at = 0;
+  for (const word of words) { const found = body.indexOf(word, at); expect(found, `${where}: "${word}" after position ${at}`).toBeGreaterThanOrEqual(0); at = found + word.length; }
+};
 const FIELDS = [
   'instruction', 'requested_by_id', 'requested_by_name', 'requested_by_kind', 'requested_for_id', 'requested_for_name', 'asked_of_id', 'asked_of_name',
   'asked_of_kind', 'subject_type', 'subject_id', 'subject_name', 'due_at', 'waiting_on_type', 'waiting_on_id', 'waiting_on_name', 'parent_id',
@@ -67,7 +71,7 @@ describe('core/Assignment is a shipped trait', () => {
   it('holds the record\'s fields, every id a plain string so an imported reference can bind, the ask the one field required', () => {
     expect(listTraits()).toContain('Assignment');
     const trait = loadTrait('core/Assignment');
-    expect(trait.trait).toMatchObject({ name: 'Assignment', version: '1.0.1', category: 'core' });
+    expect(trait.trait).toMatchObject({ name: 'Assignment', version: '1.0.2', category: 'core' });
     expect(Object.keys(trait.schema)).toEqual(FIELDS);
     for (const field of FIELDS.filter(name => name.endsWith('_id'))) expect(trait.schema[field]!.type, field).toBe('string');
     expect(Object.entries(trait.schema).filter(([, field]) => field.required).map(([name]) => name)).toEqual(['instruction']);
@@ -313,10 +317,15 @@ describe('the record trait composed onto test objects, in every context where it
     }
   });
 
-  it('places who is doing it and what it waits on on a list row and on a card', async () => {
+  it('places who is doing it and what it waits on on a list row and on a card, each caption before its value', async () => {
     for (const context of ['list', 'card'] as const) {
       const page = await pages('Errand', context, [full]);
       for (const renderer of RENDERERS) for (const words of ['Get INV-2026-0155 paid', 'Billing Agent', 'PAY-2026-0429 at the bank']) expect(shown(page[renderer]), `${renderer} ${context}`).toContain(words);
+      // s259-m03 (settled 3.7): a card reads each caption before its value, as a list row does.
+      for (const renderer of RENDERERS) {
+        const body = shown(page[renderer]);
+        inOrder(body.slice(body.indexOf('Get INV-2026-0155 paid')), ['Doing it', 'Billing Agent', 'Waiting on', 'PAY-2026-0429 at the bank'], `${renderer} ${context}`);
+      }
     }
   });
 

@@ -11,6 +11,11 @@
     "workflow": {
       "$ref": "#/$defs/workflow"
     },
+    "object": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The registered object this screen description shows. design_compose sets it when it composes an object. Keep it when you change the title, layout or bindings, and code_generate holds the screen to that object's record rules. code_generate checks only that it names a registered object. A workflow names its object in workflow.object instead."
+    },
     "$schema": {
       "type": "string"
     },

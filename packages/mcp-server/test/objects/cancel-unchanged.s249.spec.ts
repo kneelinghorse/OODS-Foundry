@@ -120,11 +120,13 @@ function withoutStoreAdditions(object: Object, source: string) {
   return source;
 }
 
-// Only a new history line at the comparison clock takes the revised multiword status label.
+// Only a new history line at the comparison clock takes the revised multiword status label, and, since s259-m03
+// (settled 3.6), an edit's reason with its colon ("Edited: Status" where the historical store wrote "Edited Status").
 // Every seeded line, actor, state code, reason and refusal still compares to the historical store.
 function expectedHistory<T>(object: Object, results: T): T {
   return JSON.parse(JSON.stringify(results, function (key, value) {
     if (object === 'Subscription' && key === 'record' && value) return withCustomerId(value);
+    if (key === 'reason' && this.at === '2026-11-20T09:00:00.000Z' && /^Edited [^:]/.test(value)) return value.replace(/^Edited /, 'Edited: ');
     if (key !== 'title' || this.at !== '2026-11-20T09:00:00.000Z') return value;
     if (this.to === 'past_due' && value === 'Past Due') return 'Past due';
     if (this.to === 'pending_cancellation' && value === 'Pending Cancellation') return 'Pending cancellation';

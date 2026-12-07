@@ -1,6 +1,6 @@
 trait:
   name: Colorized
-  version: 2.0.4
+  version: 2.0.5
   description: >-
     A status's tone and its colour tokens, kept as fields of an object.
 
@@ -12,7 +12,7 @@ trait:
 
     Status text is graded at 4.5:1 and status icons at 3:1 (WCAG AA), on their own surface and on the canvas,
     raised and subtle panels. The test suite grades the shipped brands in light and dark. brand_read validates a
-    team's brand and brand_create grades it at creation. Foundry does not enforce contrast on an individual
+    team's brand and brand_create grades it at creation. OODS Foundry does not enforce contrast on an individual
     screen. AAA is never graded.
   category: visual
   tags:
@@ -231,6 +231,12 @@ dependencies:
 
 metadata:
   changelog:
+    - version: 2.0.5
+      date: "2026-12-06"
+      description: "Records 2.0.4 in its change history, and names OODS Foundry in full in its description."
+    - version: 2.0.4
+      date: "2026-11-29"
+      description: "Describes the shared status table, the AA contrast grades and the settings OODS Foundry keeps."
     - version: 2.0.3
       date: "2026-11-27"
       description: "Records 2.0.1 and 2.0.2 in its change history."
@@ -241,7 +247,7 @@ metadata:
       date: "2026-11-23"
       description: "Uses “Past due” as its example, and describes the badge’s visible state text and the keyboard controls it places."
   created: "2025-10-12"
-  updated: "2026-11-27"
+  updated: "2026-12-06"
   owners:
     - Design team
     - Engineering team

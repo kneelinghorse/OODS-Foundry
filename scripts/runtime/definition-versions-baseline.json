@@ -1,5 +1,5 @@
 {
-  "source": "0.22.0",
+  "source": "0.23.0",
   "definitions": {
     "domains/saas-billing/objects/Invoice.object.yaml": {
       "name": "Invoice",
@@ -88,13 +88,13 @@
     },
     "objects/core/Grant.object.yaml": {
       "name": "Grant",
-      "version": "1.0.2",
-      "digest": "c7f1a5110ace48879dfb8e1be8833d072e2e488840497d53129f35d1cdc3f455"
+      "version": "1.0.3",
+      "digest": "94bdb9e97722a041a65706b82b4680086b7e67b1959901b8ba6df7506f449edd"
     },
     "objects/core/Memory.object.yaml": {
       "name": "Memory",
-      "version": "1.0.0",
-      "digest": "b2f4bce70667fee70d5947717de3f2697631324f1d8d18f0fee3dd7600fbc98a"
+      "version": "1.0.1",
+      "digest": "785cabb4b763356ded3ff2100743d5d061b42a0063529536e764bc4fe611bca6"
     },
     "objects/core/Organization.object.yaml": {
       "name": "Organization",
@@ -183,8 +183,8 @@
     },
     "traits/core/Assignment.trait.yaml": {
       "name": "Assignment",
-      "version": "1.0.1",
-      "digest": "f8b9aa6c98594fb1b3a21d46f993f5445e4f5d55ea219f2d5b9531f82837432b"
+      "version": "1.0.2",
+      "digest": "77de038f80b4f1ad5ad1f2e2c3d2a1c84823a172a6a0bc40ad5f3db6671649c8"
     },
     "traits/core/Authable.trait.yaml": {
       "name": "Authable",
@@ -198,8 +198,8 @@
     },
     "traits/core/Closeout.trait.yaml": {
       "name": "Closeout",
-      "version": "1.0.1",
-      "digest": "72e182e9e2e50ff0ec7633f380cfdead139d046a226267e0d4ba6674dae8d8a1"
+      "version": "1.0.2",
+      "digest": "4920aab47b2085b782cc495a7906bb020a6c8e3832c16274a2171a3396a36039"
     },
     "traits/core/Communicable.trait.yaml": {
       "name": "Communicable",
@@ -213,8 +213,8 @@
     },
     "traits/core/Mandate.trait.yaml": {
       "name": "Mandate",
-      "version": "1.1.4",
-      "digest": "83373147f0075a9ff3f6832fa2faf71491dc83c7a087e013d3979e5708678051"
+      "version": "1.1.5",
+      "digest": "1e701aee74d057427533de0c45a8f01f8b55a6ea90429e8aa7c367b7159ed650"
     },
     "traits/core/Preferenceable.trait.yaml": {
       "name": "Preferenceable",
@@ -228,13 +228,13 @@
     },
     "traits/core/Remembered.trait.yaml": {
       "name": "Remembered",
-      "version": "1.0.1",
-      "digest": "bdca9ead94e1f3b054f3fe9f3b2302d7cd09f33f50e31ad2f92b3e26935d105c"
+      "version": "1.0.2",
+      "digest": "a57662102ad7d3fa4270179943ba0ef5ac44ff9393cff92fcba59420f047f858"
     },
     "traits/financial/Billable.trait.yaml": {
       "name": "Billable",
-      "version": "2.1.1",
-      "digest": "09e892a06b5b088d713bd5f3e9aa5a3249bc32a89516dabde03abfbc9cc4972e"
+      "version": "2.1.2",
+      "digest": "8a974bafd36f9d2d92bf837324075b91a855966f707cc543f973c6eab727c158"
     },
     "traits/financial/Priceable.trait.yaml": {
       "name": "Priceable",
@@ -243,8 +243,8 @@
     },
     "traits/lifecycle/Archivable.trait.yaml": {
       "name": "Archivable",
-      "version": "2.0.1",
-      "digest": "ca449ce1859cbe9cda713e9d27564d4a370c8e377775d6e47c998845584246cc"
+      "version": "2.0.2",
+      "digest": "909c106f98db6f9af9bfbed636973d6c853a2ed29e4fa5b2b8fe381e23dfb722"
     },
     "traits/lifecycle/Auditable.trait.yaml": {
       "name": "Auditable",
@@ -278,13 +278,13 @@
     },
     "traits/visual/Colorized.trait.yaml": {
       "name": "Colorized",
-      "version": "2.0.4",
-      "digest": "336138319710ac839762c03efdac123a275448f18e44b64847359772f0f2013f"
+      "version": "2.0.5",
+      "digest": "9a3a6b0668e64291ec4ea761952b7d69cd933f7d75891f16c6f22055a987dbba"
     },
     "traits/visual/Statusable.trait.yaml": {
       "name": "Statusable",
-      "version": "1.0.3",
-      "digest": "f0e6128759aa5775af1919735f012c9f1c7958ea04d853cf012618c89f599bec"
+      "version": "1.0.4",
+      "digest": "3a345a0534cb633a02c4bcd8f70836558bf0594e932da2638039d7b2ed57f24a"
     },
     "traits/viz/encoding-color.trait.yaml": {
       "name": "EncodingColor",

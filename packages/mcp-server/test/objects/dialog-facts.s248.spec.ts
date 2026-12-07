@@ -39,7 +39,8 @@ describe('a fact a Dialog or a multi-panel Tabs binds through its own props is h
   it('refuses a fact bound only by a multi-panel Tabs\' own props, and not one a single-panel Tabs binds', () => {
     const tabs = (...panels: UiElement[]) => node('Tabs', { field: 'shown' }, panels);
     const error = refusal(schema(tabs(node('Stack'), node('Stack')), ...others(), answer()), composed);
-    expect(error).toMatchObject({ opiCode: 'OODS-V221', details: { facts: ['exactly what was shown'], where: { 'exactly what was shown': ['in another tab'] } } });
+    // s259-m05: the answer is outside the Tabs, so the fact is in a tab panel the answer is not in, not "in another tab".
+    expect(error).toMatchObject({ opiCode: 'OODS-V221', details: { facts: ['exactly what was shown'], where: { 'exactly what was shown': ['in a tab panel the answer is not in'] } } });
     expect(refusal(schema(tabs(node('Stack')), ...others(), answer()), composed)).toBeUndefined();
   });
 

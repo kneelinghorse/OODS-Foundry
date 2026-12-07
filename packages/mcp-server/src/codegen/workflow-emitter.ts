@@ -5,9 +5,9 @@ import type { CodegenOptions, CodegenResult, Emitter, GeneratedArtifactAction } 
 import { GENERATED_APP_NODE_FLOOR, GENERATED_DEPENDENCY_CATALOG, generatedActionContractDigest, generatedActionSourceDigest, generatedActionTypeSignature } from './artifact-envelope.js';
 import { fieldLabel, fieldHelp } from '../compose/label-generator.js';
 import { enumOptionLabel, isInternalField, isUnavailableField } from '../compose/internal-fields.js';
-import { boundField, statusFieldOf } from '../objects/field-bindings.js';
+import { archiveFieldOf, boundField, statusFieldOf } from '../objects/field-bindings.js';
 import { loadObject } from '../objects/object-loader.js';
-import { javascriptSingleQuotedString } from './emission-safety.js';
+import { boundAccess, javascriptSingleQuotedString } from './emission-safety.js';
 import { cancellationMode } from '../objects/cancellation-mode.js';
 import { workflowDataFiles } from './workflow-data-emitter.js';
 import { displayFieldExpression } from './binding-utils.js';
@@ -33,6 +33,8 @@ export function emitWorkflow(schema: UiSchema, options: CodegenOptions, framewor
   if (schema.workflow.screens.map((screen) => screen.context).join(',') !== CONTEXTS.join(',')) return failure('Workflow requires list, detail, form and timeline screens in order.');
   const fields = schema.objectSchema;
   const statusField = statusFieldOf(fields);
+  // s259-m02: the archive flag under the name the team bound (archiveFieldOf), else is_archived.
+  const archiveField = archiveFieldOf(fields);
   const definition = (() => { try { return loadObject(schema.workflow!.object); } catch { return undefined; } })();
   const hasCancellation = definition?.traits.some(trait => trait.name.split('/').pop() === 'Cancellable');
   const cancellationField = (field: string) => {
@@ -171,7 +173,7 @@ export const cancellable = ${JSON.stringify(schema.workflow.data.traits.some((tr
 export const deferredCancellation = ${JSON.stringify(periodEnd !== '' && cancellationMode(schema.workflow.data.lifecycleStates) === 'deferred')};
 export const objectLabel = ${JSON.stringify(schema.workflow.object.toLowerCase())};
 export const statuses = ${JSON.stringify(schema.workflow.data.lifecycleStates)};${declared ? applicationActionExports(declared) : ''}
-export const archivePresentation = ${JSON.stringify({ archivedField: archiveOverlay?.props?.archivedField ?? 'is_archived', showBadge: archiveOverlay?.props?.showBadge ?? true, separateTab: archiveOverlay?.props?.separateTab ?? true, tabLabel: archiveOverlay?.props?.tabLabel ?? 'Archived' })};
+export const archivePresentation = ${JSON.stringify({ archivedField: archiveOverlay?.props?.archivedField ?? archiveField, showBadge: archiveOverlay?.props?.showBadge ?? true, separateTab: archiveOverlay?.props?.separateTab ?? true, tabLabel: archiveOverlay?.props?.tabLabel ?? 'Archived' })};
 export const supplementalFields: Array<{ name: string; label: string; help: string }> = ${JSON.stringify(supplemental.map(([name, field]) => ({ name, label: fieldLabel(name), help: fieldHelp(name, field.description) ?? '' })))};
 export const cancellationFormProps = ${JSON.stringify({ allowedReasons: schema.workflow.data.cancellationReasonCodes, reasonHelp: cancellationForm?.props?.reasonHelp, codeHelp: cancellationForm?.props?.codeHelp })};
 const fieldByNodeId: Record<string, string> = ${JSON.stringify(fieldByNodeId)};
@@ -295,7 +297,7 @@ ${collectionEditors.size ? "    // Collection editors dispatch whole domain valu
 ` });
   const hasCollectionEditor = collectionEditors.size > 0;
   const titleExpression = `formatRecordLabel(${displayFieldExpression(titleField, schema.objectSchema, name => `state.draft[${JSON.stringify(name)}]`)})`;
-  const app = framework === 'react' ? reactApp(schema.workflow.object, titleExpression, hasCollectionEditor, cancellationFields, options.brandStylesheet, related, declared) : vueApp(schema.workflow.object, titleExpression, hasCollectionEditor, cancellationFields, options.brandStylesheet, related, declared);
+  const app = framework === 'react' ? reactApp(schema.workflow.object, titleExpression, hasCollectionEditor, cancellationFields, options.brandStylesheet, related, declared, archiveField) : vueApp(schema.workflow.object, titleExpression, hasCollectionEditor, cancellationFields, options.brandStylesheet, related, declared, archiveField);
   const extension = framework === 'react' ? '.tsx' : '.vue';
   files.push({ path: `src/App${extension}`, contents: app });
   if (framework === 'react') {
@@ -327,7 +329,7 @@ ${collectionEditors.size ? "    // Collection editors dispatch whole domain valu
   return { status: 'ok', framework, code: app, fileExtension: extension, files, imports: [...imports], actions, warnings };
 }
 
-function reactApp(object: string, titleExpression: string, hasCollectionEditor: boolean, { reason, code, periodEnd }: CancellationFields, brandStylesheet?: string, related = false, declared?: WorkflowStateActions): string {
+function reactApp(object: string, titleExpression: string, hasCollectionEditor: boolean, { reason, code, periodEnd }: CancellationFields, brandStylesheet?: string, related = false, declared?: WorkflowStateActions, archiveField = 'is_archived'): string {
   return `import React from 'react';
 import { ${declared?.confirm ? 'Button, ' : ''}CancellationForm } from '@oods/components-react';
 import { formatRecordLabel } from '@oods/component-contracts';
@@ -369,14 +371,14 @@ export default function App(options: StoreOptions) {
       ${declared?.confirm ? `<div className="workflow-screen" hidden={Boolean(state.actionOpen)}>
       ` : ''}${CONTEXTS.map((context) => context === 'form' ? `{state.screen === 'form' && <${hasCollectionEditor ? 'div data-oods-submit-host="true" onClick={(event) => { if ((event.target as HTMLElement).closest("button[type=submit]") && !event.currentTarget.querySelector(":invalid")) app.actions.handleSubmit(); }}' : 'form'} onSubmit={(event) => { event.preventDefault(); app.actions.handleSubmit(); }}><Form {...props} key={state.revision + ':' + state.uiState} /></${hasCollectionEditor ? 'div' : 'form'}>}` : `{state.screen === '${context}' && <${nameOf(context)} {...props} key={${context === 'list' ? "'list'" : "state.revision + ':' + state.uiState"}} />}`).join('\n      ')}${declared?.confirm ? `
       </div>` : ''}
-      {state.uiState === 'success' && state.screen === 'detail' && Boolean((state.draft as Record<string, unknown>).is_archived) && <button onClick={() => { void app.restore(); }}>Restore record</button>}
+      {state.uiState === 'success' && state.screen === 'detail' && Boolean(${boundAccess('(state.draft as Record<string, unknown>)', archiveField, 'is_archived')}) && <button onClick={() => { void app.restore(); }}>Restore record</button>}
     </section>
   </main>;
 }
 `;
 }
 
-function vueApp(object: string, titleExpression: string, hasCollectionEditor: boolean, { reason, code, periodEnd }: CancellationFields, brandStylesheet?: string, related = false, declared?: WorkflowStateActions): string {
+function vueApp(object: string, titleExpression: string, hasCollectionEditor: boolean, { reason, code, periodEnd }: CancellationFields, brandStylesheet?: string, related = false, declared?: WorkflowStateActions, archiveField = 'is_archived'): string {
   return `<script setup lang="ts">
 import { computed, ${declared?.confirm ? 'nextTick, ' : ''}onMounted, onUnmounted, ${declared?.confirm ? 'ref, ' : ''}shallowRef${declared?.confirm ? ', watch' : ''} } from 'vue';
 import { ${declared?.confirm ? 'Button, ' : ''}CancellationForm } from '@oods/components-vue';
@@ -428,7 +430,7 @@ watch(() => state.value.actionOpen, async (open) => {
       ${vueConfirmation(declared)}
       <p v-if="state.uiState === 'success' && state.screen === 'detail' && rule" class="workflow-rule">{{ rule }}</p>` : ''}
       ${declared?.confirm ? '<div class="workflow-screen" :hidden="Boolean(state.actionOpen)">' : ''}<${hasCollectionEditor ? 'div data-oods-submit-host="true" @click="(event: MouseEvent) => { if ((event.target as HTMLElement).closest(\'button[type=submit]\') && !(event.currentTarget as HTMLElement).querySelector(\':invalid\')) app.actions.handleSubmit(); }"' : 'form'} v-if="state.screen === 'form'" @submit.prevent="app.actions.handleSubmit"><Form :key="state.revision + ':' + state.uiState" v-bind="props" /></${hasCollectionEditor ? 'div' : 'form'}><component v-else :is="view" :key="state.screen === 'list' ? 'list' : state.revision + ':' + state.uiState" v-bind="props" />${declared?.confirm ? '</div>' : ''}
-      <button v-if="state.uiState === 'success' && state.screen === 'detail' && values.is_archived" @click="app.restore()">Restore record</button>
+      <button v-if="state.uiState === 'success' && state.screen === 'detail' && ${boundAccess('values', archiveField, 'is_archived')}" @click="app.restore()">Restore record</button>
     </section>
   </main>
 </template>

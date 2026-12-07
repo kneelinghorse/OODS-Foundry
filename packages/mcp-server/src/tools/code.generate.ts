@@ -7,8 +7,9 @@ import { placeRememberedFacts } from '../compose/remembered-facts.js';
 import { enforceResultStateFamily } from '../compose/result-state.js';
 import { nameStatusTables } from '../compose/status-table.js';
 import { isToolError, ToolError } from '../errors/tool-error.js';
-import { listObjects, loadObject } from '../objects/object-loader.js';
+import { listObjects, loadObject, unknownObjectMessage } from '../objects/object-loader.js';
 import { composeObject } from '../objects/trait-composer.js';
+import { findClosestMatch } from './object.show.js';
 import { renderSeed } from '../codegen/render-seed.js';
 import { screenApp } from '../codegen/screen-app.js';
 import { checkSubstitutionContracts } from '../codegen/substitution-contracts.js';
@@ -212,11 +213,28 @@ export async function handle(
     };
   }
 
+  // s259-m01 (settled 1.4): a description that names an object OODS Foundry does not hold is told so, with the registered
+  // names and a near match. A workflow's own object (workflow.object) stays lenient, and a screen that names no object is
+  // matched as compositionObject matches it, through its workflow or its label and id.
+  if (typeof schema.object === 'string' && !listObjects().includes(schema.object)) {
+    const available = listObjects();
+    return {
+      status: 'error', framework, code: '', fileExtension: '', imports: [], warnings, validationReceipt,
+      errors: [{ code: 'OODS-V224', message: unknownObjectMessage(schema.object, available, findClosestMatch(schema.object, available) ?? undefined) }],
+    };
+  }
+
   const objectName = compositionObject(schema, true);
   if (objectName && listObjects().includes(objectName)) {
     schema = structuredClone(schema);
     try {
-      const composed = composeObject(loadObject(objectName));
+      let composed;
+      try {
+        composed = composeObject(loadObject(objectName));
+      } catch (error) {
+        // As design_compose does: a registered object that does not load says so with its own cause (OODS-V215).
+        throw new ToolError(isToolError(error) ? error.opiCode : 'OODS-V215', `Failed to load object "${objectName}": ${(error as Error).message}`);
+      }
       nameStatusTables(schema);
       enforceResultStateFamily(schema, composed);
       enforceApprovalFacts(schema, composed);

@@ -163,7 +163,7 @@ process.stdout.write(JSON.stringify({ button, form, action: action && action.id,
     const { name: _name, state_history: buttonLines, ...buttonRest } = out.button;
     expect(name).toBe('Tidewater invoices (old)');
     expect(formRest).toEqual(buttonRest);
-    expect(formLines.slice(-2)).toEqual([{ title: 'Updated', from: null, to: 'active', at: NOW, reason: 'Edited Name' }, buttonLines.at(-1)]);
+    expect(formLines.slice(-2)).toEqual([{ title: 'Updated', from: null, to: 'active', at: NOW, reason: 'Edited: Name' }, buttonLines.at(-1)]);
     expect(out.inner).toBe('revoked');
   });
 
@@ -172,7 +172,7 @@ process.stdout.write(JSON.stringify({ button, form, action: action && action.id,
 const s = fresh();
 process.stdout.write(JSON.stringify(s.update({ ...s.get(${JSON.stringify(id(8))}), status: 'expired' })));`) as Record_;
     expect(out).toMatchObject({ status: 'expired', last_event: 'updated' });
-    expect(out.state_history.at(-1)).toEqual({ title: 'Expired', from: 'active', to: 'expired', at: NOW, reason: 'Edited Status' });
+    expect(out.state_history.at(-1)).toEqual({ title: 'Expired', from: 'active', to: 'expired', at: NOW, reason: 'Edited: Status' });
   });
 });
 

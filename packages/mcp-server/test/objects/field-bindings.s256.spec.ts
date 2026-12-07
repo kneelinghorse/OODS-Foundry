@@ -135,7 +135,7 @@ const s = store.createStore();
 const grant = s.list({ pageSize: 100 }).records.find(row => Boolean(row.scope));
 try { s.update({ ...grant, scope: ['Different work'] }); }
 catch (error) { process.stdout.write(JSON.stringify(error.message)); }`);
-    expect(out).toMatch(/Covers is kept as your product wrote it/);
+    expect(out).toBe('This grant\'s “Covers” is kept as your product wrote it, and this app does not change it.');
   });
 
   it('Revoke has no still-held comparison where the product keeps neither seat', async () => {

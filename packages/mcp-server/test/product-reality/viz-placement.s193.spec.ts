@@ -24,7 +24,10 @@ const fixtures = [
 ] as const;
 vi.mock('../../src/objects/object-loader.js', async importOriginal => {
   const original = await importOriginal<typeof import('../../src/objects/object-loader.js')>();
-  return { ...original, loadObject(name: string) {
+  // s259-m01: registered as a team's object is, listed with an entry beside its definition, so code_generate holds the
+  // description compose names it in to that object (a name the registry does not list is refused with OODS-V224).
+  return { ...original, listObjects: () => [...original.listObjects(), ...fixtures.map(([trait]) => `S193Viz${trait}`)].sort(),
+    objectEntry: (name: string) => name.startsWith('S193Viz') ? { ...original.objectEntry('Product')!, name } : original.objectEntry(name), loadObject(name: string) {
     if (!name.startsWith('S193Viz')) return original.loadObject(name);
     const fixture = fixtures.find(([trait]) => name === `S193Viz${trait}`);
     if (!fixture) throw new Error(`Unknown bounded fixture ${name}`);

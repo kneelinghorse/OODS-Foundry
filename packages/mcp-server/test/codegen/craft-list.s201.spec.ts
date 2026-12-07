@@ -185,12 +185,12 @@ describe('a saved edit is history', () => {
       expect(saved.plan_name).toBe('Team annual');
       expect(saved.updated_at).toBe('2026-09-15T12:00:00.000Z');
       expect(saved.state_history).toHaveLength(before.state_history.length + 1);
-      expect(saved.state_history.at(-1)).toEqual({ title: 'Updated', from: null, to: 'active', at: '2026-09-15T12:00:00.000Z', reason: 'Edited Amount, Plan name; a new billing period started' });
+      expect(saved.state_history.at(-1)).toEqual({ title: 'Updated', from: null, to: 'active', at: '2026-09-15T12:00:00.000Z', reason: 'Edited: Amount, Plan name; a new billing period started' });
       // Saving the same record again records nothing new.
       expect(store.update(store.get('sub_northwind_business')).state_history).toHaveLength(saved.state_history.length);
       // A status edit is a transition with its own title.
       const paused = store.update({ ...store.get('sub_northwind_business'), status: 'paused' });
-      expect(paused.state_history.at(-1)).toMatchObject({ title: 'Paused', from: 'active', to: 'paused', reason: 'Edited Status' });
+      expect(paused.state_history.at(-1)).toMatchObject({ title: 'Paused', from: 'active', to: 'paused', reason: 'Edited: Status' });
       // Cancellation still writes exactly one entry through its own path.
       const cancelled = store.cancel('sub_lindqvist_starter', 'Budget', 'customer_request', true);
       expect(cancelled.state_history.filter((entry: { to: string }) => entry.to === 'pending_cancellation')).toHaveLength(1);

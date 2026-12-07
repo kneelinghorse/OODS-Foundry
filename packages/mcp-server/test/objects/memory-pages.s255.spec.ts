@@ -97,7 +97,7 @@ describe('a person sees what is kept about them, and what was removed, closed un
       const removed = drawn[renderer]['removed-about']!;
       expect(removed.closed, renderer).toBe(true);
       expect(removed.text, renderer).toContain('Removed memories about Ruth Adeyemi (1)');
-      expect(removed.text, renderer).toContain('Memory about Ruth Adeyemi, 28 Sep 2026, 21:15 UTC');
+      expect(removed.text, renderer).toContain('Memory about Ruth Adeyemi, Sep 28, 2026, 9:15 PM UTC');
       expect(removed.text, renderer).toContain('Removed by: Ruth Adeyemi');
       expect(removed.text, renderer).toContain('What remains: A log of the removal is kept for 30 days. What it was concluded from is unchanged, and no copy went to another agent.');
       expect(removed.text, renderer).toContain('What remains is what the product that held each memory reports.');
@@ -110,7 +110,7 @@ describe('a person sees what is kept about them, and what was removed, closed un
       const dana = page('User', 'Dana Whitfield')[renderer];
       expect(dana['kept-about']!.text, renderer).toBe('What is kept about Dana Whitfield (0) No memory about Dana Whitfield is kept here now.');
       expect(dana['removed-about']!.text, renderer).toBe('Removed memories about Dana Whitfield (0) No memory about Dana Whitfield here has been removed.');
-      expect(page('User', 'Mei Chen')[renderer]['kept-about']!.text, renderer).toContain('Memory about Mei Chen, 24 Sep 2026, 02:00 UTC Paused');
+      expect(page('User', 'Mei Chen')[renderer]['kept-about']!.text, renderer).toContain('Memory about Mei Chen, Sep 24, 2026, 2:00 AM UTC Paused');
       const tomas = page('User', 'Tomas Lindqvist')[renderer]['kept-about']!.text;
       expect(tomas, renderer).toContain('What it says: Tomas Lindqvist wants the stock counted before 06:00, Stockholm time.');
       expect(tomas, renderer).toContain('Kept by: Inventory Agent');
@@ -125,9 +125,9 @@ describe('an agent\'s and a grant\'s pages list what is kept by it and under it'
       expect(billing, renderer).toMatch(/^What Billing Agent keeps \(6\)/);
       expect(billing, renderer).toContain('1 more not shown');
       expect(billing, renderer).toContain('About: Mei Chen');
-      expect(billing, renderer).not.toContain('Memory about Ruth Adeyemi, 28 Sep 2026, 21:15 UTC');
+      expect(billing, renderer).not.toContain('Memory about Ruth Adeyemi, Sep 28, 2026, 9:15 PM UTC');
       expect(billing, renderer).toContain(NOTE(''));
-      expect(page('Agent', 'Inventory Agent')[renderer]['keeps']!.text, renderer).toMatch(/^What Inventory Agent keeps \(1\) Memory about Tomas Lindqvist, 15 Oct 2026, 06:30 UTC/);
+      expect(page('Agent', 'Inventory Agent')[renderer]['keeps']!.text, renderer).toMatch(/^What Inventory Agent keeps \(1\) Memory about Tomas Lindqvist, Oct 15, 2026, 6:30 AM UTC/);
       expect(page('Agent', 'Support Agent')[renderer]['keeps']!.text, renderer).toBe('What Support Agent keeps (0) Support Agent keeps no memory here now.');
     }
   });

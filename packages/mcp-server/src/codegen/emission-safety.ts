@@ -54,6 +54,19 @@ export function javascriptSingleQuotedString(value: string): string {
   return `${literal}'`;
 }
 
+/**
+ * s259-m02 (settled 2.3): a record field generated code reads or writes. A trait's own name keeps its dot access and bare
+ * key, so today's text does not move; a name a team bound is read and written in single quotes, so no double quote
+ * reaches a Vue attribute.
+ */
+export function boundAccess(target: string, field: string, original: string): string {
+  return field === original ? `${target}.${field}` : `${target}[${javascriptSingleQuotedString(field)}]`;
+}
+
+export function boundKey(field: string, original: string): string {
+  return field === original ? field : javascriptSingleQuotedString(field);
+}
+
 export function serializeJavaScriptJson(value: unknown, space?: number): string {
   const serialized = JSON.stringify(value, null, space);
   if (serialized === undefined) return 'undefined';

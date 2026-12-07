@@ -10,6 +10,7 @@ import { resolveTraitRecipeProps } from './trait-recipes.js';
 import { isLevelOneHeading, RECORD_SUMMARY_INTENT } from '../codegen/screen-shell.js';
 import { isLongTextField, keepsTextArea } from './long-text.js';
 import { OMIT_EMPTY_PROP } from '../codegen/binding-utils.js';
+import { approvalFactFields, declaredActionEvents } from './approval-facts.js';
 
 /**
  * s249-m04 (next step 1864 item 1): what a form never offers, because a person does not edit it there: the record's own id
@@ -543,6 +544,42 @@ export function reconcileFormDetail(schema: UiSchema, context: string, composed:
     }
     tabs.children = tabs.children.filter(panel => panel.children?.length);
     for (const panel of tabs.children) orderRecordRows(panel);
+    keepApprovalFactsBesideActions(screen, tabs);
+  }
+
+  // s259-m04 (settled 4.3): a record that composes Decision is answered on its detail through the actions its lifecycle
+  // declares (an approval's Approve and Decline), which the generated app draws in the screen's action bar, outside every
+  // tab panel. A fact in any panel of a multi-panel Tabs is then not beside them (approval-facts.ts), so the read rows of
+  // the facts the approval rule holds leave the Tabs, in the order they had, for one Stack just before it in the same
+  // parent, with no new words. A panel or container the move empties is dropped. A single-panel Tabs hides nothing and is
+  // left as it is, and so is a record that declares no action or composes no Decision.
+  function keepApprovalFactsBesideActions(screen: UiElement, tabs: UiElement): void {
+    if ((tabs.children?.length ?? 0) < 2 || tabs.collectionControl) return;
+    const events = declaredActionEvents(composed);
+    if (!Object.keys(screen.bindings ?? {}).some(event => events.has(event))) return;
+    const facts = approvalFactFields(composed);
+    let parent: UiElement | undefined;
+    walk(screen, node => { if (!parent && node.children?.includes(tabs)) parent = node; });
+    if (!parent || !facts.size) return;
+    const moved: UiElement[] = [];
+    const lift = (node: UiElement): void => {
+      node.children = node.children?.filter(child => {
+        if (child.id.endsWith('-read-field')) {
+          const field = child.children?.find(item => item.meta?.intent === 'read-only-field')?.props?.field;
+          if (typeof field === 'string' && facts.has(field)) { moved.push(child); return false; }
+          return true;
+        }
+        const had = Boolean(child.children?.length);
+        lift(child);
+        return !(had && !child.children?.length && ['Stack', 'Card'].includes(child.component));
+      });
+    };
+    for (const panel of tabs.children!) lift(panel);
+    if (!moved.length) return;
+    tabs.children = tabs.children!.filter(panel => panel.children?.length);
+    const siblings = parent.children!;
+    const at = siblings.indexOf(tabs);
+    siblings.splice(at, tabs.children.length ? 0 : 1, { id: `${tabs.id}-approval-facts`, component: 'Stack', children: moved });
   }
 
   // s221-m02 (#2482 ruling 7; the website's Warehouse, message dfc707d1): a panel of read-only rows opens with the fields

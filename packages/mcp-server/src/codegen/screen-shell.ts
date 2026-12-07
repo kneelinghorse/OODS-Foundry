@@ -3,7 +3,7 @@ import type { CodegenOptions } from './types.js';
 import { composeObject } from '../objects/trait-composer.js';
 import { listObjects, loadObject } from '../objects/object-loader.js';
 import { declaredActions, declaredOrder, endsRecord, stateActionEvent, stateActionHandler, type StateAction } from '../objects/state-actions.js';
-import { statusFieldOf } from '../objects/field-bindings.js';
+import { archiveFieldOf, statusFieldOf } from '../objects/field-bindings.js';
 import { snakeToCamel } from './binding-utils.js';
 import { cancellableStates } from '../objects/cancellation-mode.js';
 import { declaredCancelOrder } from '../objects/declared-order.js';
@@ -51,9 +51,13 @@ const contextFromId = (id: string): string | undefined => /^screen-([a-z]+)-\d+$
 /**
  * s219-m01: the object a composition's records belong to. A workflow names it; a standalone screen carries its object's
  * title as its label (labelScreens). A label that is no object's title names no object.
+ * s259-m01 (settled 1.3): a description that names its object (`object`, set by design_compose) keeps it whatever its
+ * title, layout or bindings, so neither id rule applies to it. One that names an unregistered object is never matched by
+ * title: code_generate refuses it (OODS-V224).
  */
 export function compositionObject(schema: UiSchema, requireContext = false): string | undefined {
   if (schema.workflow?.object) return schema.workflow.object;
+  if (typeof schema.object === 'string') return listObjects().includes(schema.object) ? schema.object : undefined;
   for (const screen of schema.screens) {
     const label = screen.meta?.label;
     const context = contextFromId(screen.id);
@@ -182,22 +186,24 @@ export function screenActionLabel(event: string, objectName: string | undefined,
  * when no state governs it. Cancel needs a status its lifecycle can still cancel from (cancellableStates, the rule the
  * generated store enforces) and a record that is not archived; inside a workflow app the archiving action needs a record
  * not archived yet. `never` means no status allows the action, so it is not rendered. s247-m01: Cancel follows the order
- * an object that composes Cancellable declares (declared-order.ts), looked up by the object's name.
+ * an object that composes Cancellable declares (declared-order.ts), looked up by the object's name. s259-m02: the gate
+ * names the record's archive flag (`archivedField`, the name the team bound), and the action renders while it is false.
  */
-export interface ScreenActionGate { statuses?: readonly string[]; statusField?: string; notArchived?: boolean; never?: boolean }
+export interface ScreenActionGate { statuses?: readonly string[]; statusField?: string; archivedField?: string; never?: boolean }
 
 export function screenActionGate(event: string, objectSchema: Record<string, FieldSchemaEntry> | undefined, workflow: boolean, objectName?: string): ScreenActionGate | undefined {
   const statusField = statusFieldOf(objectSchema);
-  const archivable = objectSchema?.is_archived?.type === 'boolean';
+  const archivedField = archiveFieldOf(objectSchema);
+  const archivable = objectSchema?.[archivedField]?.type === 'boolean';
   if (event === 'onCancel') {
     const states = objectSchema?.[statusField]?.enum?.map(String);
     const statuses = states?.length ? cancellableStates(states, declaredCancelOrder(objectName)) : undefined;
     if (statuses?.length === 0) return { never: true };
     if (!statuses && !archivable) return undefined;
-    return { ...(statuses ? { statuses, statusField } : {}), ...(archivable ? { notArchived: true } : {}) };
+    return { ...(statuses ? { statuses, statusField } : {}), ...(archivable ? { archivedField } : {}) };
   }
   if (event === 'onDelete') {
-    if (workflow) return archivable ? { notArchived: true } : undefined;
+    if (workflow) return archivable ? { archivedField } : undefined;
     if (!objectName) return undefined;
     let definition: ReturnType<typeof loadObject>;
     try { definition = loadObject(objectName); } catch { return undefined; }
@@ -211,15 +217,15 @@ export function screenActionGate(event: string, objectSchema: Record<string, Fie
   // s249-m03: a declared action is offered only from the states it moves from, in every renderer: a revoked grant offers
   // no Revoke, Pause or Resume.
   const declared = declaredScreenAction(event, objectName);
-  if (declared) return declared.from.length ? { statuses: declared.from, statusField, ...(archivable ? { notArchived: true } : {}) } : { never: true };
+  if (declared) return declared.from.length ? { statuses: declared.from, statusField, ...(archivable ? { archivedField } : {}) } : { never: true };
   return undefined;
 }
 
-/** The expression a gated action renders under, over the screen's record props (`status`, `isArchived`). */
+/** The expression a gated action renders under, over the screen's record props (`status`, `isArchived`, or their bound names). */
 export function screenActionCondition(gate: ScreenActionGate): string {
   return [
     ...(gate.statuses ? [`[${gate.statuses.map(javascriptSingleQuotedString).join(', ')}].includes(String(${snakeToCamel(gate.statusField ?? 'status')}))`] : []),
-    ...(gate.notArchived ? ['!isArchived'] : []),
+    ...(gate.archivedField ? [`!${snakeToCamel(gate.archivedField)}`] : []),
   ].join(' && ');
 }
 

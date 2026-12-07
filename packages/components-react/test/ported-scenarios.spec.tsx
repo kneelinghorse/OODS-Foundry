@@ -130,8 +130,15 @@ describe('@oods/components-react ported scenarios', () => {
   });
 
   it('uses visible state text and honors an explicit aria-label', () => {
-    const { rerender } = render(<StatusBadge status="past_due" label="Answer" content="Payment overdue" />);
-    expect(screen.getByText('Payment overdue').hasAttribute('aria-label')).toBe(false);
+    const { container, rerender } = render(<StatusBadge status="past_due" label="Answer" content="Payment overdue" />);
+    // s259-m03 (settled 3.9, E2): the badge root, not its inner text span. A label prop names nothing (Sprint 256
+    // dropped the default "Answer: Payment overdue"): the root carries no name of its own and reads as its visible state.
+    const badge = container.querySelector('[data-oods-component="StatusBadge"]')!;
+    expect(badge.hasAttribute('aria-label')).toBe(false);
+    expect(badge.hasAttribute('aria-labelledby')).toBe(false);
+    const spoken = badge.cloneNode(true) as Element;
+    spoken.querySelectorAll('[aria-hidden="true"]').forEach((node) => node.remove());
+    expect(spoken.textContent?.trim()).toBe('Payment overdue');
     rerender(<StatusBadge status="past_due" label="Answer" aria-label="Custom wording" />);
     expect(screen.getByLabelText('Custom wording')).toBeTruthy();
   });

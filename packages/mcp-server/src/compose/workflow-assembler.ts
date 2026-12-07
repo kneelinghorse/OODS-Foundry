@@ -74,7 +74,9 @@ export async function seedSchema(
   if (list.status !== 'ok' || !list.schema || !list.objectUsed) throw new Error(`Seed composition failed: ${JSON.stringify(list.errors ?? list)}`);
   // The seed carries the workflow's data descriptor only: it assembles no screens, so none are listed.
   const screens = [] as unknown as NonNullable<UiSchema['workflow']>['screens'];
-  return { ...list.schema, workflow: { object: list.objectUsed.name, screens, transitions: [], states: [...UI_WORKFLOW_STATES], data: workflowData(list) } };
+  // s259-m01 (settled 1.2): a workflow names its object only through workflow.object.
+  const { object: _screenObject, ...listSchema } = list.schema;
+  return { ...listSchema, workflow: { object: list.objectUsed.name, screens, transitions: [], states: [...UI_WORKFLOW_STATES], data: workflowData(list) } };
 }
 
 /** Assemble public compositions. Trait actions are already present on each source screen. */
@@ -130,7 +132,9 @@ export async function assembleWorkflow(
       if (transition) workflow.transitions.push({ action, from: context, to: transition[0], effect: transition[1] });
     }
   }
-  const schema: UiSchema = { ...first.schema, screens: [screens[0]!, ...screens.slice(1)], workflow };
+  // s259-m01 (settled 1.2): a workflow names its object only through workflow.object, never its screens' top-level object.
+  const { object: _screenObject, ...firstSchema } = first.schema;
+  const schema: UiSchema = { ...firstSchema, screens: [screens[0]!, ...screens.slice(1)], workflow };
   let validation: DesignComposeOutput['validation'] = { status: 'skipped' };
   if (input.options?.validate !== false) {
     const result = await validate({ mode: 'full', schema, options: { checkComponents: true } });

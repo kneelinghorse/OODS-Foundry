@@ -1,6 +1,6 @@
 object:
   name: Grant
-  version: 1.0.2
+  version: 1.0.3
   domain: core.governance
   description: A standing yes that one actor may act for a person or organization, on stated terms, until it ends.
   tags:
@@ -129,6 +129,9 @@ metadata:
   steward: Design team
   maturity: alpha
   changelog:
+    - version: 1.0.3
+      date: "2026-12-06"
+      description: "The Tidewater grant's last use names the memory it kept by that memory's kept name as it now reads (\"Memory about Ruth Adeyemi, Oct 6, 2026, 9:00 AM UTC\")."
     - version: 1.0.2
       date: "2026-11-27"
       description: "The Tidewater grant's go-ahead line names keeping notes about the people the Billing Agent deals with, and each memory the Billing Agent makes under it is one of its uses, its last use among them. A grant's page lists what was kept under it, and its work lists name the kinds of record they read: tasks, approvals, payments and grants."
@@ -238,7 +241,7 @@ samples:
     ends_note: 'At the end of 31 Dec 2026, Tauranga time'
     uses: 11
     last_used_at: '2026-10-06T09:00:00Z'
-    last_use: '6 Oct: kept Memory about Ruth Adeyemi, 6 Oct 2026, 09:00 UTC'
+    last_use: '6 Oct: kept Memory about Ruth Adeyemi, Oct 6, 2026, 9:00 AM UTC'
     owner_id: '8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0d02'
     owner_type: user
     owner_name: Ruth Adeyemi

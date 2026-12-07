@@ -63,6 +63,11 @@ export function placeRememberedFacts(schema: UiSchema, composed: Pick<ComposedOb
             type: composed.schema[gateField]!.type, required: false,
             ...(gateField === lifecycleField ? { semanticType: 'status.state' } : {}),
           };
+          // s259-m01 (settled 1.5): the record's state is read from the registered object's own lifecycle field, even where
+          // the view's copy of that field has lost its semantic type (the renderers find the state by it, statusFieldOf).
+          else if (gateField === lifecycleField && fields[gateField]!.semanticType !== 'status.state') {
+            fields[gateField] = { ...fields[gateField]!, semanticType: 'status.state' };
+          }
         }
       }
       const allowed = node.props?.[STATUSES_PROP];

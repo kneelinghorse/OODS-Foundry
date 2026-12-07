@@ -60,7 +60,7 @@
       ]
     }
   ],
-  "head": "ca2513ae2ac768ea51b5030993872fc0d98488f1",
+  "head": "d1ccba4831d101429d1146651ae409b4433d8bdc",
   "builderSelfCertified": false,
   "methodology": {
     "testImportLocation": "Where a spec that imports the tool's handler module lives: packages/mcp-server/test/product-reality, then test/contracts, then any other mcp-server spec. A literal runtime import is source evidence that a test reaches the handler, not proof of invocation, passing execution or browser certification. Grouped action imports roll up to their registered family. Transitive imports and constructed imports/dispatch are not followed; type-only and schema-only imports do not count.",
@@ -1346,6 +1346,11 @@
             "handler": "packages/mcp-server/src/tools/code.generate.ts"
           },
           {
+            "path": "packages/mcp-server/test/codegen/record-identity.s259.spec.ts",
+            "line": 15,
+            "handler": "packages/mcp-server/src/tools/code.generate.ts"
+          },
+          {
             "path": "packages/mcp-server/test/codegen/record-rules.s256.spec.ts",
             "line": 4,
             "handler": "packages/mcp-server/src/tools/code.generate.ts"
@@ -1373,6 +1378,11 @@
           {
             "path": "packages/mcp-server/test/codegen/store-labels.s255.spec.ts",
             "line": 19,
+            "handler": "packages/mcp-server/src/tools/code.generate.ts"
+          },
+          {
+            "path": "packages/mcp-server/test/codegen/team-field-names.s259.spec.ts",
+            "line": 12,
             "handler": "packages/mcp-server/src/tools/code.generate.ts"
           },
           {
@@ -1463,6 +1473,11 @@
           {
             "path": "packages/mcp-server/test/objects/actor.s244.spec.ts",
             "line": 21,
+            "handler": "packages/mcp-server/src/tools/code.generate.ts"
+          },
+          {
+            "path": "packages/mcp-server/test/objects/approval-buttons.s259.spec.ts",
+            "line": 20,
             "handler": "packages/mcp-server/src/tools/code.generate.ts"
           },
           {
@@ -2221,6 +2236,11 @@
             "handler": "packages/mcp-server/src/tools/design.compose.ts"
           },
           {
+            "path": "packages/mcp-server/test/codegen/record-identity.s259.spec.ts",
+            "line": 14,
+            "handler": "packages/mcp-server/src/tools/design.compose.ts"
+          },
+          {
             "path": "packages/mcp-server/test/codegen/record-rules.s256.spec.ts",
             "line": 3,
             "handler": "packages/mcp-server/src/tools/design.compose.ts"
@@ -2253,6 +2273,11 @@
           {
             "path": "packages/mcp-server/test/codegen/store-labels.s255.spec.ts",
             "line": 18,
+            "handler": "packages/mcp-server/src/tools/design.compose.ts"
+          },
+          {
+            "path": "packages/mcp-server/test/codegen/team-field-names.s259.spec.ts",
+            "line": 11,
             "handler": "packages/mcp-server/src/tools/design.compose.ts"
           },
           {
@@ -2428,6 +2453,11 @@
           {
             "path": "packages/mcp-server/test/objects/actor.s244.spec.ts",
             "line": 20,
+            "handler": "packages/mcp-server/src/tools/design.compose.ts"
+          },
+          {
+            "path": "packages/mcp-server/test/objects/approval-buttons.s259.spec.ts",
+            "line": 19,
             "handler": "packages/mcp-server/src/tools/design.compose.ts"
           },
           {
@@ -2922,7 +2952,7 @@
           "kind": "documented-limit",
           "file": "packages/mcp-server/src/tools/design.preview.ts",
           "reason": "Requires a reachable preview host: the HTTP bridge hosts it in-process and the stdio adapter starts it; a native server run on its own, a host reading another schema store root, or a platform without a bundled esbuild binary returns retryable OODS-N021.",
-          "line": 53
+          "line": 54
         },
         {
           "kind": "documented-limit",
@@ -3073,6 +3103,11 @@
           {
             "path": "packages/mcp-server/test/a11y/built-screen.s216.spec.ts",
             "line": 8,
+            "handler": "packages/mcp-server/src/tools/pipeline.ts"
+          },
+          {
+            "path": "packages/mcp-server/test/codegen/record-identity.s259.spec.ts",
+            "line": 18,
             "handler": "packages/mcp-server/src/tools/pipeline.ts"
           },
           {
@@ -4765,6 +4800,11 @@
         ],
         "other-spec": [
           {
+            "path": "packages/mcp-server/test/codegen/record-identity.s259.spec.ts",
+            "line": 16,
+            "handler": "packages/mcp-server/src/tools/schema/save.ts"
+          },
+          {
             "path": "packages/mcp-server/test/e2e/tier1-acceptance.e2e.spec.ts",
             "line": 13,
             "handler": "packages/mcp-server/src/tools/schema/load.ts"
@@ -4899,6 +4939,11 @@
         "test/contracts": [],
         "other-spec": [
           {
+            "path": "packages/mcp-server/test/codegen/record-identity.s259.spec.ts",
+            "line": 17,
+            "handler": "packages/mcp-server/src/tools/schema.read.ts"
+          },
+          {
             "path": "packages/mcp-server/src/tools/schema.group.test.ts",
             "line": 7,
             "handler": "packages/mcp-server/src/tools/schema.read.ts"
@@ -4999,6 +5044,16 @@
           }
         ],
         "other-spec": [
+          {
+            "path": "packages/mcp-server/test/codegen/record-identity.s259.spec.ts",
+            "line": 21,
+            "handler": "packages/mcp-server/src/tools/object.register.ts"
+          },
+          {
+            "path": "packages/mcp-server/test/codegen/team-field-names.s259.spec.ts",
+            "line": 13,
+            "handler": "packages/mcp-server/src/tools/object.validate.ts"
+          },
           {
             "path": "packages/mcp-server/test/compose/grant-items.s250.spec.ts",
             "line": 43,
@@ -5103,6 +5158,11 @@
             "path": "packages/mcp-server/test/objects/actor.s244.spec.ts",
             "line": 23,
             "handler": "packages/mcp-server/src/tools/object.validate.ts"
+          },
+          {
+            "path": "packages/mcp-server/test/objects/approval-buttons.s259.spec.ts",
+            "line": 21,
+            "handler": "packages/mcp-server/src/tools/object.register.ts"
           },
           {
             "path": "packages/mcp-server/test/objects/approval-followups.s246.spec.ts",
@@ -5479,6 +5539,11 @@
             "handler": "packages/mcp-server/src/tools/repl.render.ts"
           },
           {
+            "path": "packages/mcp-server/test/codegen/record-identity.s259.spec.ts",
+            "line": 19,
+            "handler": "packages/mcp-server/src/tools/repl.validate.ts"
+          },
+          {
             "path": "packages/mcp-server/test/compose/landing-template.spec.ts",
             "line": 15,
             "handler": "packages/mcp-server/src/tools/repl.render.ts"
@@ -5683,6 +5748,11 @@
         ],
         "test/contracts": [],
         "other-spec": [
+          {
+            "path": "packages/mcp-server/test/codegen/record-identity.s259.spec.ts",
+            "line": 20,
+            "handler": "packages/mcp-server/src/tools/object.import.ts"
+          },
           {
             "path": "packages/mcp-server/test/compose/small-fixes.s246.spec.ts",
             "line": 25,

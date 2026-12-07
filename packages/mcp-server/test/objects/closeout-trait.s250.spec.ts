@@ -56,7 +56,7 @@ describe('core/Closeout is a shipped trait', () => {
   it('holds the record\'s fields, every id a plain string, none required, none editable, and no state of its own', () => {
     expect(listTraits()).toContain('Closeout');
     const trait = loadTrait('core/Closeout');
-    expect(trait.trait).toMatchObject({ name: 'Closeout', version: '1.0.1', category: 'core' });
+    expect(trait.trait).toMatchObject({ name: 'Closeout', version: '1.0.2', category: 'core' });
     expect(Object.keys(trait.schema)).toEqual(FIELDS);
     for (const field of FIELDS.filter(name => name.endsWith('_id'))) expect(trait.schema[field]!.type, field).toBe('string');
     for (const field of INSTANTS) expect(trait.schema[field]!.type, field).toBe('datetime');
@@ -211,9 +211,8 @@ describe('the record trait composed onto a team\'s own revocation record, in eve
       const page = await pages(context, [full]);
       for (const renderer of RENDERERS) {
         const body = shown(page[renderer]);
-        const facts = context === 'list'
-          ? ['What ended', 'Northwind customer replies', 'For', 'Northwind Traders']
-          : ['Northwind customer replies', 'What ended', 'Northwind Traders', 'For'];
+        // s259-m03 (settled 3.7): a card reads each caption before its value, as a list row does.
+        const facts = ['What ended', 'Northwind customer replies', 'For', 'Northwind Traders'];
         inOrder(body, ['Take-back of Northwind customer replies', ...facts], `${renderer} ${context}`);
         expect(body, `${renderer} ${context}`).not.toMatch(RAW_INSTANT);
       }

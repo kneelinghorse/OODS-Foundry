@@ -2260,6 +2260,9 @@ export async function handle(input: DesignComposeInput): Promise<DesignComposeOu
   if (composed) warnings.push(...enforceApprovalFacts(schema, recordSchema ? { ...composed, schema: recordSchema } : composed));
   // Every screen root is named after its object and context: the generated shell's heading when the screen places none.
   labelScreens(schema, effectiveObject, effectiveContext);
+  // s259-m01 (settled 1.2): the description names the object it was composed from, so code_generate holds the screen to that
+  // object's record rules after its title, layout or bindings change. A composition with no object names none.
+  if (composed && effectiveObject) schema.object = effectiveObject;
 
   // Presentation changes the composed view before validation, hashing and persistence, never the source record.
   if (input.presentation === 'stage1-inspection' && effectiveObject === 'Run') {

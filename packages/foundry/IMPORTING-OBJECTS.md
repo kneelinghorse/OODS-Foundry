@@ -62,7 +62,7 @@ A person or other principal is a record whose name is user, account, organizatio
 
 ### Approval records
 
-An approval is a decision, not a status: one person's answer about one thing, kept as a record of its own (see [Approvals as decisions](https://github.com/kneelinghorse/OODS-Foundry/blob/v0.22.0/docs/concepts/approvals-as-decisions.md)). Where another system keeps a table of approvals, one answer per row, the importer proposes `Decision` for it, graded on structure:
+An approval is a decision, not a status: one person's answer about one thing, kept as a record of its own (see [Approvals as decisions](https://github.com/kneelinghorse/OODS-Foundry/blob/v0.23.0/docs/concepts/approvals-as-decisions.md)). Where another system keeps a table of approvals, one answer per row, the importer proposes `Decision` for it, graded on structure:
 
 | Evidence in the schema | Proposal | Grade |
 |---|---|---|
@@ -74,7 +74,7 @@ The two structural facts decide; names only say where the rest goes. Beside them
 
 The record's lifecycle is its answer, even where another enum sorts first (Bitbucket's `participant` has `role`, then `state`); the other enum is reported as an alternative. A record does not start in an answer: where an enum's first value is one (Jira's `approved`, `declined`, `pending` is alphabetical), the first pending value in the source's order is the proposed initial state. The pending values are pending, waiting, awaiting, requested, not requested, request review, review requested, awaiting approval, pending approval and not yet asked. A default the schema names still wins, and a lifecycle that starts before it waits (new, open, pending) keeps its first value.
 
-Accepting `Decision` never fails for a fact the source lacks. The screen where an answer is given places the available facts on the answer screen. The shipped Approval form shows them above its Answer select. The five facts are the thing, exactly what was shown, the level, the meaning and who is asking, with who it is asked for when the record keeps it. A bound asker is read on the form as a fact, by its id when its name is not bound, and is not edited there. Where the record keeps none of some of them, the accepted object's form composes, and `design_compose`'s reply warns `OODS-V222`, naming them; the warning is not shown at acceptance, so compose the form to see it. If you bind a fact and a screen leaves it out, or puts it in another tab or on the other side of a dialog from the answer, `design_compose` refuses that screen (`OODS-V221`).
+Accepting `Decision` never fails for a fact the source lacks. The screen where an answer is given places the available facts on the answer screen. The shipped Approval form shows them above its Answer select. The five facts are the thing, exactly what was shown, the level, the meaning and who is asking, with who it is asked for when the record keeps it. A bound asker is read on the form as a fact, by its id when its name is not bound, and is not edited there. Where the record keeps none of some of them, the accepted object's form composes, and `design_compose`'s reply warns `OODS-V222`, naming them; the warning is not shown at acceptance, so compose the form to see it. If you bind a fact and a screen leaves it out, or puts it in another tab or on the other side of a dialog from the answer, `design_compose` refuses that screen (`OODS-V221`). The answer is the record's status control, or a button for an action its lifecycle declares (Stateful `actions`, such as Approve or Decline), which compose binds at the screen's root; a button that is no declared action is not an answer, since what it does is your product's own code.
 
 Measured on three published schemas: Jira Service Management's `ApproverDTO` is proposed `Decision` with its approver and answer, keeping neither the thing, what was shown, the level, the meaning nor who asked; Gitea's `PullReview` with its reviewer, answer, submission time, body and commit; Bitbucket Cloud's `participant` with its user, answer and time of taking part. Jira's `ApprovalDTO`, the ask that holds its approvers and their final decision, has no person beside its outcome, so it gets no `Decision`; its two dates are links to `DateDTO`, a record of three text renderings and a number, not date fields.
 
@@ -82,7 +82,7 @@ The importer does not propose `Approvable`: an approval outcome kept as a field 
 
 ### Records of work
 
-A task is an ask, not a ticket: one ask to one person or agent to do one piece of work, and what became of it (see [Tasks as asks](https://github.com/kneelinghorse/OODS-Foundry/blob/v0.22.0/docs/concepts/tasks-as-asks.md)). Where another system keeps a record of work, the importer proposes `Assignment` for it, graded on structure:
+A task is an ask, not a ticket: one ask to one person or agent to do one piece of work, and what became of it (see [Tasks as asks](https://github.com/kneelinghorse/OODS-Foundry/blob/v0.23.0/docs/concepts/tasks-as-asks.md)). Where another system keeps a record of work, the importer proposes `Assignment` for it, graded on structure:
 
 | Evidence in the schema | Proposal | Grade |
 |---|---|---|
@@ -130,7 +130,7 @@ Not placed, because their schemas say too little: Linear's `stale` and `stopping
 
 ### Records of a grant
 
-A grant is a standing yes, not a setting: one set of terms on which one actor may act for one person or organization, until it ends (see [Grants as standing yeses](https://github.com/kneelinghorse/OODS-Foundry/blob/v0.22.0/docs/concepts/grants-as-standing-yeses.md)). Where another system keeps a record of a grant, a consent or a connection, the importer proposes `Mandate` for it, graded on structure:
+A grant is a standing yes, not a setting: one set of terms on which one actor may act for one person or organization, until it ends (see [Grants as standing yeses](https://github.com/kneelinghorse/OODS-Foundry/blob/v0.23.0/docs/concepts/grants-as-standing-yeses.md)). Where another system keeps a record of a grant, a consent or a connection, the importer proposes `Mandate` for it, graded on structure:
 
 | Evidence in the schema | Proposal | Grade |
 |---|---|---|
@@ -158,7 +158,7 @@ Measured on four published grant schemas and a team's table, downloaded on 14 No
 
 ### Records of what an assistant keeps
 
-A memory is a claim, not a fact: what an assistant or an agent keeps about a person, which may be what they said or what it concluded on its own (see [Memories as claims](https://github.com/kneelinghorse/OODS-Foundry/blob/v0.22.0/docs/concepts/memories-as-claims.md)). Where a team's own store keeps memories, the importer proposes `Remembered`, graded on structure:
+A memory is a claim, not a fact: what an assistant or an agent keeps about a person, which may be what they said or what it concluded on its own (see [Memories as claims](https://github.com/kneelinghorse/OODS-Foundry/blob/v0.23.0/docs/concepts/memories-as-claims.md)). Where a team's own store keeps memories, the importer proposes `Remembered`, graded on structure:
 
 | Evidence in the schema | Proposal | Grade |
 |---|---|---|
@@ -170,7 +170,7 @@ A `scope` is never read as a person: stores use it for a user, a team or anythin
 
 **How it was made.** A field named origin, origin type, provenance, source type, memory origin or created via binds as how a memory was made (`origin`), and its values read by their words: told, stated, said, explicit, user or direct reads "Said by the person it is about"; inferred, concluded, derived, implicit, assistant or guessed, "Concluded, not said by the person"; combined, synthesized, merged, consolidated or summary, "Made from other memories"; imported, import, copied or migrated, "Copied in from another store"; and added, admin, manual or operator, "Added by someone else". A value whose words name none of them, or two, reads "Not known". Accepting the proposal writes those labels on the field. Where the source has no such field, how it was made stays the trait's own field and reads "Not known": the importer never guesses it from a flag or a state.
 
-**The other seats.** A reference to an agent's own record, or a field named agent, assistant, bot or kept by, is who keeps it (`kept_by_id`). A key named replaced by or superseded by is the memory that replaced it (`replaced_by_id`); a key named supersedes or replaces names the memory this one replaced, which the trait does not hold, so it binds nothing and is no signal. A declared self-reference is also proposed as `Supersedable`, so accept the one that fits. A date-time named expires, expiry or expiration is when it expires (`expires_at`). Every other field binds only to one of its own name and type. `Remembered`'s ids bind a uuid key as well as a text one; every other trait's ids bind text only. The person and the agent it binds are not also proposed as an owner. A memory is never named by its words: where the store keeps no name of its own, the draft names it by its id, and its pages title it with the person it is about. Add a name field to name it as the shipped `Memory` does ("Memory about Ruth Adeyemi, 28 Sep 2026, 21:12 UTC").
+**The other seats.** A reference to an agent's own record, or a field named agent, assistant, bot or kept by, is who keeps it (`kept_by_id`). A key named replaced by or superseded by is the memory that replaced it (`replaced_by_id`); a key named supersedes or replaces names the memory this one replaced, which the trait does not hold, so it binds nothing and is no signal. A declared self-reference is also proposed as `Supersedable`, so accept the one that fits. A date-time named expires, expiry or expiration is when it expires (`expires_at`). Every other field binds only to one of its own name and type. `Remembered`'s ids bind a uuid key as well as a text one; every other trait's ids bind text only. The person and the agent it binds are not also proposed as an owner. A memory is never named by its words: where the store keeps no name of its own, the draft names it by its id, and its pages title it with the person it is about. Add a name field to name it as the shipped `Memory` does ("Memory about Ruth Adeyemi, Sep 28, 2026, 9:12 PM UTC").
 
 **Accepting it.** The accepted object is read-only, as the shipped `Memory` is: your product's store writes it, so it composes no form, and so no workflow, Edit or Delete. It shows on a card as well as a list and a detail page. A state named removed, forgotten, deleted or erased is read as its removal: a memory in it shows no words, no note on its source and no statement. Where the store does not say what removing a memory would leave, or what remains once it is removed, those stay the trait's own fields and read "Not reported", as how it was made reads "Not known".
 
@@ -246,7 +246,7 @@ Hand-written objects can use `metadata.listColumns: [{field: name, label: Name},
 
 ## Accepted trait field bindings
 
-A proposal carries one configuration per trait and all of its evidence. Accepting a Timestampable or Stateful proposal records `fieldBindings` on the trait reference, so screens and generated React and Vue apps use the original source fields. An alternative configuration stays in the report with its reason; review the selected binding before accepting.
+A proposal carries one configuration per trait and all of its evidence. Accepting a Timestampable or Stateful proposal records `fieldBindings` on the trait reference. Screens and generated React and Vue apps then use the bound source fields for the record's status, history, created and updated times, and last event and its time, and, in an object that binds them, its archive flag and archive time. Related lists read a history only as `state_history`; they do not follow its binding. An alternative configuration stays in the report with its reason; review the selected binding before accepting.
 
 Hand-written object definitions can use the same declaration:
 

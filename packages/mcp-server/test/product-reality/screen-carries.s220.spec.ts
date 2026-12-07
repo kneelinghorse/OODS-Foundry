@@ -81,7 +81,7 @@ process.stdout.write(JSON.stringify({ before, saved, events, cancelled }));`);
     expect(out.saved).toMatchObject({ amount: 1999, billing_interval: 'yearly', current_period_start: now, current_period_end: '2027-09-28T15:10:00.000Z', next_payment_due_at: now, payment_status: 'pending', last_payment_at: '2026-09-15T08:00:00Z', last_event: 'billing_cycle_started', last_event_at: now });
     expect(out.saved.current_period_progress).toBeUndefined();
     expect(out.saved.payment_history).toEqual(out.before.payment_history);
-    expect(out.saved.state_history.at(-1)).toMatchObject({ title: 'Updated', reason: 'Edited Amount, Billing interval, Plan name; a new billing period started' });
+    expect(out.saved.state_history.at(-1)).toMatchObject({ title: 'Updated', reason: 'Edited: Amount, Billing interval, Plan name; a new billing period started' });
     expect(out.events).toEqual([
       ['Last payment', '2026-09-15T08:00:00Z', '€19.00'],
       ['Next payment', now, '€19.99 · yearly'],
@@ -100,7 +100,7 @@ process.stdout.write(JSON.stringify({ own, paused, spruce }));`);
     // A paused record bills nothing now: its authored period, next payment and payment status stand.
     expect(out.paused).toMatchObject({ status: 'paused', amount: 9900 });
     for (const field of ['current_period_start', 'current_period_end', 'current_period_progress', 'next_payment_due_at', 'payment_status']) expect(out.paused[field], field).toEqual(out.spruce[field]);
-    expect(out.paused.state_history.at(-1).reason).toBe('Edited Amount');
+    expect(out.paused.state_history.at(-1).reason).toBe('Edited: Amount');
   });
 
   it('keeps recorded payments in the currency they were paid in', async () => {

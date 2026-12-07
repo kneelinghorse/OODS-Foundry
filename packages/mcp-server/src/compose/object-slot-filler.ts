@@ -510,6 +510,8 @@ export function populateObjectSchema(
   const objectSchema: Record<string, FieldSchemaEntry> = {};
   const lifecycle = traits.find(trait => trait.ref.name.split('/').pop() === 'Stateful');
   const lifecycleField = lifecycle && boundField({ traits: [lifecycle.ref] }, 'Stateful', 'status', fieldSchema);
+  const timestamps = traits.find(trait => trait.ref.name.split('/').pop() === 'Timestampable');
+  const lastEventField = timestamps && boundField({ traits: [timestamps.ref] }, 'Timestampable', 'last_event', fieldSchema);
 
   for (const [fieldName, fieldDef] of Object.entries(fieldSchema)) {
     const entry: FieldSchemaEntry = {
@@ -557,9 +559,11 @@ export function populateObjectSchema(
       entry.description = fieldDef.description;
     }
 
-    // A renamed Stateful field still takes its lifecycle's enum when the object's schema only declares its type.
+    // A renamed Stateful field still takes its lifecycle's enum when the object's schema only declares its type. s259-m02
+    // (settled 2.4): so does a renamed last event, which takes recordedEvents, and its samples are checked against them.
     const enumParameter = fieldDef.validation?.enumFromParameter
-      ?? (fieldName !== 'status' && fieldName === lifecycleField ? lifecycle?.definition.schema[fieldName]?.validation?.enumFromParameter : undefined);
+      ?? (fieldName !== 'status' && fieldName === lifecycleField ? lifecycle?.definition.schema[fieldName]?.validation?.enumFromParameter : undefined)
+      ?? (fieldName !== 'last_event' && fieldName === lastEventField ? timestamps?.definition.schema[fieldName]?.validation?.enumFromParameter : undefined);
     const parameterValues = parameterValue(enumParameter);
     if (Array.isArray(parameterValues)) entry.enum = parameterValues.map(String);
 

@@ -47,9 +47,12 @@ export function collectionProps(nodes: readonly UiElement[], fields: Record<stri
 /** The record keys recordCollectionEvents reads besides a record's history and payment fields. */
 const RECORD_EVENT_KEYS = ['payment_history', 'amount', 'currency', 'billing_interval', 'created_at', 'last_event', 'last_event_at', 'issued_at', 'period_start', 'ownership_transferred_at', 'archived_at', 'restored_at', 'archive_reason', 'cancellation_requested_at', 'cancellation_reason'];
 
-/** The shared event formatter keeps its canonical API; only explicitly bound audit semantics supply aliases. */
+/**
+ * The shared event formatter keeps its canonical API; only explicitly bound audit semantics supply aliases. s259-m02: an
+ * archive's time, its restore and its reason are read by the timeline rail under the names the team bound, too.
+ */
 export function recordEventAliases(fields: Record<string, FieldSchemaEntry>): Record<string, string> {
-  const aliases = Object.fromEntries([['created_at', 'audit.created_at'], ['updated_at', 'audit.updated_at'], ['last_event', 'audit.event.type'], ['last_event_at', 'audit.event.timestamp']].flatMap(([canonical, semantic]) => {
+  const aliases = Object.fromEntries([['created_at', 'audit.created_at'], ['updated_at', 'audit.updated_at'], ['last_event', 'audit.event.type'], ['last_event_at', 'audit.event.timestamp'], ['archived_at', 'status.archive.timestamp'], ['restored_at', 'status.archive.restore_timestamp'], ['archive_reason', 'status.archive.reason']].flatMap(([canonical, semantic]) => {
     const source = Object.keys(fields).find(field => !fields[field].unavailable && fields[field].semanticType === semantic);
     return source && source !== canonical ? [[canonical, source]] : [];
   }));

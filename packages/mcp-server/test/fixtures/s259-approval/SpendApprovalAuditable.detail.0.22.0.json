@@ -1,0 +1,1511 @@
+{
+  "version": "2026.02",
+  "screens": [
+    {
+      "id": "screen-detail-13",
+      "component": "Stack",
+      "layout": {
+        "type": "stack",
+        "gapToken": "cluster-default"
+      },
+      "children": [
+        {
+          "id": "detail-header-1",
+          "component": "Stack",
+          "layout": {
+            "type": "stack",
+            "align": "space-between",
+            "gapToken": "stack-default"
+          },
+          "children": [
+            {
+              "id": "detail-header-1-record-title",
+              "component": "DetailHeader",
+              "props": {
+                "titleField": "name",
+                "headingLevel": 1
+              }
+            },
+            {
+              "id": "screen-detail-13-record-summary",
+              "component": "Stack",
+              "layout": {
+                "type": "inline",
+                "gapToken": "cluster-tight"
+              },
+              "meta": {
+                "intent": "record-summary"
+              },
+              "children": [
+                {
+                  "id": "screen-detail-13-record-summary-1",
+                  "component": "StatusBadge",
+                  "props": {
+                    "tone": "lifecycle",
+                    "statusField": "status",
+                    "domain": "lifecycle"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "slot-header-2",
+              "component": "StatusTimeline",
+              "meta": {
+                "intent": "slot:header",
+                "label": "header"
+              },
+              "props": {
+                "field": "status",
+                "historyField": "state_history",
+                "statesParameter": "states",
+                "showActorId": true,
+                "showReason": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "detail-body-10",
+          "component": "Card",
+          "layout": {
+            "type": "stack",
+            "gapToken": "cluster-default"
+          },
+          "children": [
+            {
+              "id": "detail-tabs-9",
+              "component": "Tabs",
+              "children": [
+                {
+                  "id": "detail-tab-panel-3",
+                  "component": "Stack",
+                  "layout": {
+                    "type": "stack",
+                    "gapToken": "cluster-default"
+                  },
+                  "props": {
+                    "label": "Details"
+                  },
+                  "children": [
+                    {
+                      "id": "detail-tabs-9-approval_id-read-field",
+                      "component": "Stack",
+                      "children": [
+                        {
+                          "id": "detail-tabs-9-approval_id-label",
+                          "component": "Text",
+                          "props": {
+                            "as": "strong",
+                            "content": "Approval"
+                          }
+                        },
+                        {
+                          "id": "detail-tabs-9-approval_id-value",
+                          "meta": {
+                            "intent": "read-only-field"
+                          },
+                          "component": "Text",
+                          "props": {
+                            "field": "approval_id"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "ve-tab-1-27-read-field",
+                      "component": "Stack",
+                      "children": [
+                        {
+                          "id": "ve-tab-1-27-label",
+                          "component": "Text",
+                          "props": {
+                            "as": "strong",
+                            "content": "Approving"
+                          }
+                        },
+                        {
+                          "id": "ve-tab-1-27-value",
+                          "meta": {
+                            "intent": "read-only-field"
+                          },
+                          "component": "Text",
+                          "props": {
+                            "field": "subject_name"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "ve-tab-2-30-read-field",
+                      "component": "Stack",
+                      "children": [
+                        {
+                          "id": "ve-tab-2-30-label",
+                          "component": "Text",
+                          "props": {
+                            "as": "strong",
+                            "content": "Kind of thing"
+                          }
+                        },
+                        {
+                          "id": "ve-tab-2-30-value",
+                          "meta": {
+                            "intent": "read-only-field"
+                          },
+                          "component": "Text",
+                          "props": {
+                            "field": "subject_type"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "ve-tab-3-33-read-field",
+                      "component": "Stack",
+                      "children": [
+                        {
+                          "id": "ve-tab-3-33-label",
+                          "component": "Text",
+                          "props": {
+                            "as": "strong",
+                            "content": "What was shown"
+                          }
+                        },
+                        {
+                          "id": "ve-tab-3-33-value",
+                          "meta": {
+                            "intent": "read-only-field"
+                          },
+                          "component": "Text",
+                          "props": {
+                            "field": "shown"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "ve-tab-4-36-read-field",
+                      "component": "Stack",
+                      "children": [
+                        {
+                          "id": "ve-tab-4-36-label",
+                          "component": "Text",
+                          "props": {
+                            "as": "strong",
+                            "content": "Level"
+                          }
+                        },
+                        {
+                          "id": "ve-tab-4-36-value",
+                          "meta": {
+                            "intent": "read-only-field"
+                          },
+                          "component": "Text",
+                          "props": {
+                            "field": "level"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "ve-tab-5-39-read-field",
+                      "component": "Stack",
+                      "children": [
+                        {
+                          "id": "ve-tab-5-39-label",
+                          "component": "Text",
+                          "props": {
+                            "as": "strong",
+                            "content": "What this yes means"
+                          }
+                        },
+                        {
+                          "id": "ve-tab-5-39-value",
+                          "meta": {
+                            "intent": "read-only-field"
+                          },
+                          "component": "Text",
+                          "props": {
+                            "field": "meaning"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "ve-tab-7-45-read-field",
+                      "component": "Stack",
+                      "children": [
+                        {
+                          "id": "ve-tab-7-45-label",
+                          "component": "Text",
+                          "props": {
+                            "as": "strong",
+                            "content": "Asked by"
+                          }
+                        },
+                        {
+                          "id": "ve-tab-7-45-value",
+                          "meta": {
+                            "intent": "read-only-field"
+                          },
+                          "component": "Text",
+                          "props": {
+                            "field": "requested_by_name"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "ve-tab-0-25-read-field",
+                      "component": "Stack",
+                      "children": [
+                        {
+                          "id": "ve-tab-0-25-label",
+                          "component": "Text",
+                          "props": {
+                            "as": "strong",
+                            "content": "Kind of asker"
+                          }
+                        },
+                        {
+                          "id": "ve-tab-0-25-value",
+                          "meta": {
+                            "intent": "read-only-field"
+                          },
+                          "component": "Text",
+                          "props": {
+                            "field": "requested_by_kind"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "ve-tab-2-31-read-field",
+                      "component": "Stack",
+                      "children": [
+                        {
+                          "id": "ve-tab-2-31-label",
+                          "component": "Text",
+                          "props": {
+                            "as": "strong",
+                            "content": "Asked for"
+                          }
+                        },
+                        {
+                          "id": "ve-tab-2-31-value",
+                          "meta": {
+                            "intent": "read-only-field"
+                          },
+                          "component": "Text",
+                          "props": {
+                            "field": "requested_for_name"
+                          }
+                        }
+                      ],
+                      "props": {
+                        "data-oods-omit-empty": true
+                      }
+                    },
+                    {
+                      "id": "ve-tab-4-37-read-field",
+                      "component": "Stack",
+                      "children": [
+                        {
+                          "id": "ve-tab-4-37-label",
+                          "component": "Text",
+                          "props": {
+                            "as": "strong",
+                            "content": "Asked of"
+                          }
+                        },
+                        {
+                          "id": "ve-tab-4-37-value",
+                          "meta": {
+                            "intent": "read-only-field"
+                          },
+                          "component": "Text",
+                          "props": {
+                            "field": "asked_of_name"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "ve-tab-7-46-read-field",
+                      "component": "Stack",
+                      "children": [
+                        {
+                          "id": "ve-tab-7-46-label",
+                          "component": "Text",
+                          "props": {
+                            "as": "strong",
+                            "content": "Kind of answerer"
+                          }
+                        },
+                        {
+                          "id": "ve-tab-7-46-value",
+                          "meta": {
+                            "intent": "read-only-field"
+                          },
+                          "component": "Text",
+                          "props": {
+                            "field": "answered_by_kind"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "ve-tab-1-29-read-field",
+                      "component": "Stack",
+                      "children": [
+                        {
+                          "id": "ve-tab-1-29-label",
+                          "component": "Text",
+                          "props": {
+                            "as": "strong",
+                            "content": "Answered for"
+                          }
+                        },
+                        {
+                          "id": "ve-tab-1-29-value",
+                          "meta": {
+                            "intent": "read-only-field"
+                          },
+                          "component": "Text",
+                          "props": {
+                            "field": "answered_for_name"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "ve-tab-2-32-read-field",
+                      "component": "Stack",
+                      "children": [
+                        {
+                          "id": "ve-tab-2-32-label",
+                          "component": "Text",
+                          "props": {
+                            "as": "strong",
+                            "content": "Asked"
+                          }
+                        },
+                        {
+                          "id": "ve-tab-2-32-value",
+                          "meta": {
+                            "intent": "read-only-field"
+                          },
+                          "component": "Text",
+                          "props": {
+                            "field": "asked_at"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "ve-tab-3-35-read-field",
+                      "component": "Stack",
+                      "children": [
+                        {
+                          "id": "ve-tab-3-35-label",
+                          "component": "Text",
+                          "props": {
+                            "as": "strong",
+                            "content": "Due"
+                          }
+                        },
+                        {
+                          "id": "ve-tab-3-35-value",
+                          "meta": {
+                            "intent": "read-only-field"
+                          },
+                          "component": "Text",
+                          "props": {
+                            "field": "due_at"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "ve-tab-4-38-read-field",
+                      "component": "Stack",
+                      "children": [
+                        {
+                          "id": "ve-tab-4-38-label",
+                          "component": "Text",
+                          "props": {
+                            "as": "strong",
+                            "content": "Answered"
+                          }
+                        },
+                        {
+                          "id": "ve-tab-4-38-value",
+                          "meta": {
+                            "intent": "read-only-field"
+                          },
+                          "component": "Text",
+                          "props": {
+                            "field": "answered_at"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "ve-tab-5-41-read-field",
+                      "component": "Stack",
+                      "children": [
+                        {
+                          "id": "ve-tab-5-41-label",
+                          "component": "Text",
+                          "props": {
+                            "as": "strong",
+                            "content": "Comment"
+                          }
+                        },
+                        {
+                          "id": "ve-tab-5-41-value",
+                          "meta": {
+                            "intent": "read-only-field"
+                          },
+                          "component": "Text",
+                          "props": {
+                            "field": "comment"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "detail-tabs-9-created_at-read-field",
+                      "component": "Stack",
+                      "children": [
+                        {
+                          "id": "detail-tabs-9-created_at-label",
+                          "component": "Text",
+                          "props": {
+                            "as": "strong",
+                            "content": "Created at"
+                          }
+                        },
+                        {
+                          "id": "detail-tabs-9-created_at-value",
+                          "meta": {
+                            "intent": "read-only-field"
+                          },
+                          "component": "Text",
+                          "props": {
+                            "field": "created_at"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "pg-status-timeline-49-read-field",
+                      "component": "Stack",
+                      "children": [
+                        {
+                          "id": "pg-status-timeline-49-label",
+                          "component": "Text",
+                          "props": {
+                            "as": "strong",
+                            "content": "Updated at"
+                          }
+                        },
+                        {
+                          "id": "pg-status-timeline-49-value",
+                          "meta": {
+                            "intent": "read-only-field"
+                          },
+                          "component": "Text",
+                          "props": {
+                            "field": "updated_at"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "detail-tabs-9-last_event-read-field",
+                      "component": "Stack",
+                      "children": [
+                        {
+                          "id": "detail-tabs-9-last_event-label",
+                          "component": "Text",
+                          "props": {
+                            "as": "strong",
+                            "content": "Last event"
+                          }
+                        },
+                        {
+                          "id": "detail-tabs-9-last_event-value",
+                          "meta": {
+                            "intent": "read-only-field"
+                          },
+                          "component": "Text",
+                          "props": {
+                            "field": "last_event"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "detail-tabs-9-last_event_at-read-field",
+                      "component": "Stack",
+                      "children": [
+                        {
+                          "id": "detail-tabs-9-last_event_at-label",
+                          "component": "Text",
+                          "props": {
+                            "as": "strong",
+                            "content": "Last event at"
+                          }
+                        },
+                        {
+                          "id": "detail-tabs-9-last_event_at-value",
+                          "meta": {
+                            "intent": "read-only-field"
+                          },
+                          "component": "Text",
+                          "props": {
+                            "field": "last_event_at"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "detail-tab-panel-20",
+                  "component": "Stack",
+                  "layout": {
+                    "type": "stack",
+                    "gapToken": "cluster-default"
+                  },
+                  "props": {
+                    "label": "Status & History"
+                  },
+                  "children": [
+                    {
+                      "id": "slot-tab-6-21",
+                      "component": "Stack",
+                      "meta": {
+                        "intent": "slot:tab-6",
+                        "label": "tab-6"
+                      },
+                      "children": [
+                        {
+                          "id": "ve-tab-6-43-read-field",
+                          "component": "Stack",
+                          "children": [
+                            {
+                              "id": "ve-tab-6-43-label",
+                              "component": "Text",
+                              "props": {
+                                "as": "strong",
+                                "content": "Answered by"
+                              }
+                            },
+                            {
+                              "id": "ve-tab-6-43-value",
+                              "meta": {
+                                "intent": "read-only-field"
+                              },
+                              "component": "Text",
+                              "props": {
+                                "field": "answered_by_name"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "ve-tab-6-44",
+                          "component": "AuditSummaryCard",
+                          "props": {
+                            "auditLogField": "audit_log",
+                            "lastN": 5,
+                            "showTransitionCount": true,
+                            "showLastTransitionTime": true,
+                            "showLastActor": true
+                          }
+                        }
+                      ],
+                      "layout": {
+                        "type": "stack",
+                        "gapToken": "cluster-default"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "props": {
+                "ariaLabel": "Record details"
+              }
+            }
+          ]
+        }
+      ],
+      "bindings": {
+        "onEdit": "handleEdit",
+        "onViewTimeline": "handleViewTimeline",
+        "onApprove": "handleApprove",
+        "onDecline": "handleDecline"
+      },
+      "meta": {
+        "label": "Spend Approval Auditable"
+      }
+    }
+  ],
+  "objectSchema": {
+    "requested_by_id": {
+      "type": "string",
+      "required": false,
+      "readOnly": true,
+      "description": "Who asked for the yes, by the id the product knows them by.",
+      "semanticType": "decision.requested_by.id",
+      "displayLabel": "Asked by",
+      "displayLabelField": "requested_by_name",
+      "examples": [
+        "6a1e2b3c-4d5e-4f60-8a7b-9c0d1e2f3a01",
+        "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e02",
+        "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e03",
+        "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e03",
+        "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e02",
+        "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e02",
+        "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e01",
+        "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e03"
+      ]
+    },
+    "requested_by_name": {
+      "type": "string",
+      "required": false,
+      "readOnly": true,
+      "description": "Who asked, as shown (\"Billing Agent\"). Kept on the record.",
+      "semanticType": "decision.requested_by.name",
+      "displayLabel": "Asked by",
+      "examples": [
+        "Billing Agent",
+        "Marcus Hale",
+        "Ines Duarte",
+        "Ines Duarte",
+        "Marcus Hale",
+        "Marcus Hale",
+        "Elena Park",
+        "Ines Duarte"
+      ]
+    },
+    "requested_by_kind": {
+      "type": "string",
+      "required": false,
+      "readOnly": true,
+      "description": "What kind of actor asked (person, agent or system), as the Actor trait names them.",
+      "enum": [
+        "person",
+        "agent",
+        "system"
+      ],
+      "semanticType": "decision.requested_by.kind",
+      "displayLabel": "Kind of asker",
+      "examples": [
+        "agent",
+        "person",
+        "person",
+        "person",
+        "person",
+        "person",
+        "person",
+        "person"
+      ]
+    },
+    "requested_for_id": {
+      "type": "string",
+      "required": false,
+      "readOnly": true,
+      "description": "Who the asker acted for, when an agent or a delegate asked for someone.",
+      "semanticType": "decision.requested_for.id",
+      "displayLabel": "Asked for",
+      "displayLabelField": "requested_for_name",
+      "examples": [
+        "3f1c2a4e-5b6d-4e7f-8a9b-0c1d2e3f4a05",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "requested_for_name": {
+      "type": "string",
+      "required": false,
+      "readOnly": true,
+      "description": "Who the asker acted for, as shown (\"Tidewater Co-op\"). Kept on the record.",
+      "semanticType": "decision.requested_for.name",
+      "displayLabel": "Asked for",
+      "examples": [
+        "Tidewater Co-op",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "asked_of_id": {
+      "type": "string",
+      "required": false,
+      "readOnly": true,
+      "description": "Who was asked, by the id the product knows them by. One record is one ask to one actor.",
+      "semanticType": "decision.asked_of.id",
+      "displayLabel": "Asked of",
+      "displayLabelField": "asked_of_name",
+      "examples": [
+        "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0d02",
+        "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e04",
+        "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e05",
+        "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e05",
+        "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e09",
+        "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e06",
+        "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e07",
+        "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e05"
+      ]
+    },
+    "asked_of_name": {
+      "type": "string",
+      "required": false,
+      "readOnly": true,
+      "description": "Who was asked, as shown (\"Ruth Adeyemi\"). Kept on the record.",
+      "semanticType": "decision.asked_of.name",
+      "displayLabel": "Asked of",
+      "examples": [
+        "Ruth Adeyemi",
+        "Sofia Brandt",
+        "Kwame Asante",
+        "Kwame Asante",
+        "Lena Hoffmann",
+        "Nadia Farouk",
+        "Maya Lindgren",
+        "Kwame Asante"
+      ]
+    },
+    "answered_by_id": {
+      "type": "string",
+      "required": false,
+      "readOnly": true,
+      "description": "Who answered, when someone has. A delegate or an agent may answer for the one who was asked.",
+      "semanticType": "decision.answered_by.id",
+      "displayLabel": "Answered by",
+      "displayLabelField": "answered_by_name",
+      "examples": [
+        "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0d02",
+        "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e04",
+        "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e08",
+        "",
+        "",
+        "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e06",
+        "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e07",
+        "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e05"
+      ]
+    },
+    "answered_by_name": {
+      "type": "string",
+      "required": false,
+      "readOnly": true,
+      "description": "Who answered, as shown. Kept on the record.",
+      "semanticType": "decision.answered_by.name",
+      "displayLabel": "Answered by",
+      "examples": [
+        "Ruth Adeyemi",
+        "Sofia Brandt",
+        "Theo Nakamura",
+        "",
+        "",
+        "Nadia Farouk",
+        "Maya Lindgren",
+        "Kwame Asante"
+      ]
+    },
+    "answered_by_kind": {
+      "type": "string",
+      "required": false,
+      "readOnly": true,
+      "description": "What kind of actor answered (person, agent or system), so a rule can say which levels an agent's yes may satisfy.",
+      "enum": [
+        "person",
+        "agent",
+        "system"
+      ],
+      "semanticType": "decision.answered_by.kind",
+      "displayLabel": "Kind of answerer",
+      "examples": [
+        "person",
+        "person",
+        "person",
+        null,
+        null,
+        "person",
+        "person",
+        "person"
+      ]
+    },
+    "answered_for_id": {
+      "type": "string",
+      "required": false,
+      "readOnly": true,
+      "description": "Who the answer was given for, when a delegate or an agent answered for the one who was asked.",
+      "semanticType": "decision.answered_for.id",
+      "displayLabel": "Answered for",
+      "displayLabelField": "answered_for_name",
+      "examples": [
+        "",
+        "",
+        "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e05",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "answered_for_name": {
+      "type": "string",
+      "required": false,
+      "readOnly": true,
+      "description": "Who the answer was given for, as shown. Kept on the record.",
+      "semanticType": "decision.answered_for.name",
+      "displayLabel": "Answered for",
+      "examples": [
+        "",
+        "",
+        "Kwame Asante",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "subject_type": {
+      "type": "string",
+      "required": false,
+      "readOnly": true,
+      "description": "What kind of thing is approved (\"Transaction\", \"Article\").",
+      "semanticType": "decision.subject.type",
+      "displayLabel": "Kind of thing",
+      "examples": [
+        "Transaction",
+        "Article",
+        "Article",
+        "Article",
+        "Article",
+        "Article",
+        "Article",
+        "Article"
+      ]
+    },
+    "subject_id": {
+      "type": "string",
+      "required": false,
+      "readOnly": true,
+      "description": "The thing approved, by the id the product calls it by (a payment's reference, an article's slug).",
+      "semanticType": "decision.subject.id",
+      "displayLabel": "Approving",
+      "displayLabelField": "subject_name",
+      "examples": [
+        "PAY-2026-0429",
+        "how-prorations-work",
+        "set-up-automatic-payment-retries",
+        "refund-a-duplicate-charge",
+        "invoice-numbers-tax-ids",
+        "invoice-numbers-tax-ids",
+        "introducing-usage-based-billing",
+        "pause-a-subscription"
+      ]
+    },
+    "subject_name": {
+      "type": "string",
+      "required": true,
+      "readOnly": true,
+      "description": "The thing approved, as shown. Kept on the record, so it still reads after the thing is deleted.",
+      "semanticType": "decision.subject.name",
+      "displayLabel": "Approving",
+      "examples": [
+        "PAY-2026-0429",
+        "How prorations work when plans change",
+        "Set up automatic payment retries",
+        "Refund a duplicate charge",
+        "Invoice numbers, tax IDs and legal names",
+        "Invoice numbers, tax IDs and legal names",
+        "Introducing usage-based billing",
+        "Pause a subscription for the off-season"
+      ]
+    },
+    "shown": {
+      "type": "string",
+      "required": true,
+      "readOnly": true,
+      "maxLength": 240,
+      "description": "Exactly what the person was shown, in one line, which is what a yes approves: for a document, its version\n(\"Version 3, saved 1 Jul 2026\"); for an agent's action, the action and its particulars, with anything it must do\ndifferently this time:\n\"Resend $12,000.00 by bank transfer for INV-2026-0155, with the invoice number in the reference\".\nA comment never changes it.\n",
+      "semanticType": "text.summary",
+      "displayLabel": "What was shown",
+      "examples": [
+        "Resend $12,000.00 by bank transfer for INV-2026-0155, with the invoice number in the reference",
+        "Version 3, saved 1 Jul 2026",
+        "Version 2, saved 11 Aug 2026",
+        "Version 1, saved 24 Sep 2026",
+        "Version 2, saved 15 Sep 2026",
+        "Version 2, saved 15 Sep 2026",
+        "Version 4, saved 23 Sep 2026",
+        "Version 2, saved 18 May 2026"
+      ]
+    },
+    "level": {
+      "type": "string",
+      "required": true,
+      "readOnly": true,
+      "description": "The level of yes asked for, one of the levels the product declares.",
+      "enum": [
+        "acknowledgement",
+        "review",
+        "approval",
+        "sign_off"
+      ],
+      "semanticType": "decision.level",
+      "displayLabel": "Level",
+      "enumLabels": {
+        "sign_off": "Sign-off"
+      },
+      "examples": [
+        "approval",
+        "approval",
+        "approval",
+        "approval",
+        "sign_off",
+        "review",
+        "approval",
+        "approval"
+      ]
+    },
+    "meaning": {
+      "type": "string",
+      "required": true,
+      "readOnly": true,
+      "maxLength": 240,
+      "description": "What this yes means and permits, in words, kept on the record (\"Sign-off: you answer for this release\"). The\nproduct writes it when it asks; OODS Foundry keeps it and shows it.\n",
+      "semanticType": "decision.meaning",
+      "displayLabel": "What this yes means",
+      "examples": [
+        "Approval: go ahead with the change as shown; it is yours to decide",
+        "Approval: go ahead with the change as shown; it is yours to decide",
+        "Approval: go ahead with the change as shown; it is yours to decide",
+        "Approval: go ahead with the change as shown; it is yours to decide",
+        "Sign-off: you answer for its tax and legal content",
+        "Review: you have read it and it looks right; someone else decides",
+        "Approval: go ahead with the change as shown; it is yours to decide",
+        "Approval: go ahead with the change as shown; it is yours to decide"
+      ]
+    },
+    "asked_at": {
+      "type": "datetime",
+      "required": false,
+      "readOnly": true,
+      "description": "When the person was asked. Absent while the ask is not yet theirs.",
+      "semanticType": "decision.asked_at",
+      "displayLabel": "Asked",
+      "examples": [
+        "2026-09-28T20:41:00Z",
+        "2026-07-01T10:00:00Z",
+        "2026-08-12T09:00:00Z",
+        "2026-09-25T11:00:00Z",
+        null,
+        "2026-09-16T08:00:00Z",
+        "2026-09-15T09:00:00Z",
+        "2026-05-19T10:00:00Z"
+      ]
+    },
+    "due_at": {
+      "type": "datetime",
+      "required": false,
+      "readOnly": true,
+      "description": "When an answer is due, when the product sets a date.",
+      "semanticType": "decision.due_at",
+      "displayLabel": "Due",
+      "examples": [
+        null,
+        null,
+        null,
+        "2026-10-02T11:00:00Z",
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "answered_at": {
+      "type": "datetime",
+      "required": false,
+      "readOnly": true,
+      "description": "When the answer was given. Absent while it is waiting.",
+      "semanticType": "decision.answered_at",
+      "displayLabel": "Answered",
+      "examples": [
+        "2026-09-28T20:55:00Z",
+        "2026-07-08T13:30:00Z",
+        "2026-08-19T12:30:00Z",
+        null,
+        null,
+        "2026-09-18T08:00:00Z",
+        "2026-09-24T15:30:00Z",
+        "2026-05-26T11:30:00Z"
+      ]
+    },
+    "comment": {
+      "type": "string",
+      "required": false,
+      "maxLength": 500,
+      "description": "What the person who answered said with their answer.",
+      "semanticType": "decision.comment",
+      "displayLabel": "Comment",
+      "examples": [
+        "Go ahead, with the invoice number in the reference",
+        "",
+        "Approving for Kwame while he is away",
+        "",
+        "",
+        "Needs the EU VAT section before it can go out",
+        "",
+        ""
+      ]
+    },
+    "status": {
+      "type": "string",
+      "required": true,
+      "default": "not_yet_asked",
+      "description": "Canonical lifecycle state derived from the states parameter. This is the single source\nof truth for the entity's current lifecycle position. Consumed by Colorized to resolve\nvisual tokens, and by view extensions to render StatusBadge and StatusTimeline.\n",
+      "enum": [
+        "not_yet_asked",
+        "waiting",
+        "approved",
+        "declined",
+        "out_of_date",
+        "taken_back",
+        "expired",
+        "withdrawn",
+        "not_needed",
+        "used"
+      ],
+      "semanticType": "status.state",
+      "displayLabel": "Answer",
+      "examples": [
+        "used",
+        "approved",
+        "approved",
+        "waiting",
+        "not_needed",
+        "declined",
+        "out_of_date",
+        "approved"
+      ]
+    },
+    "state_history": {
+      "type": "StateTransition[]",
+      "required": false,
+      "default": [],
+      "description": "Chronological log of state transitions. Each entry records the before/after states,\ntimestamp, and (when governance is enabled) the actor, reason, and transition metadata.\nRendered by StatusTimeline in the detail and timeline views.\n\nEntry structure:\n  - from: string (previous state)\n  - to: string (new state)\n  - timestamp: ISO 8601 datetime\n  - actor_id: string (user/system who triggered the transition, optional)\n  - reason: string (human-readable justification, required when requireTransitionReason is true)\n  - transition_metadata: Record<string, unknown> (arbitrary context, optional)\n\nEvery recorded change can name who acted, who it acted for and who approved it. All optional,\nfollowing Relationship's source_id/source_name pattern; only a *_name names a party, and an entry that names\nno one renders as it always has:\n  - actor_name: string (who acted, as shown: \"Billing Agent\")\n  - actor_kind: string (person, agent or system: the Actor trait's kinds)\n  - on_behalf_of_name / on_behalf_of_id: string (the person or organization it acted for)\n  - approved_by_name / approved_by_id: string (who approved the change, when someone did)\nStatusTimeline then reads \"Billing Agent for Tidewater Co-op · approved by Ruth Adeyemi\".\n\nA change someone approved can also say which approval it belongs to and what level of yes it was. Both\noptional; the id stays in the record's data, a pointer and not a link, and an entry without them renders as it\nalways has:\n  - approval_id: string (the Approval record the yes is kept in)\n  - approval_level: string (the level of yes, one of the levels the product declares: \"approval\")\nStatusTimeline then reads \"Billing Agent for Tidewater Co-op · approved by Ruth Adeyemi (level: Approval)\".\n\nA change made as part of a task can also say which task it was. Both optional; the id stays in the record's\ndata, a pointer and not a link, and an entry without them renders as it always has:\n  - task_id: string (the Task record the change was made under)\n  - task_name: string (the task, as shown: \"Get INV-2026-0155 paid\")\nStatusTimeline then reads \"… · approved by Ruth Adeyemi (level: Approval) · task: Get INV-2026-0155 paid\".\n\nA change made under a grant, the standing yes an actor acts under for a person or organization, can also say\nwhich grant it was. Both optional; the id stays in the record's data, a pointer and not a link, and an entry\nwithout them renders as it always has:\n  - grant_id: string (the Grant record the change was made under)\n  - grant_name: string (the grant, as shown: \"Resend returned transfers\")\nStatusTimeline names the grant after any approval and before the task: \"Billing Agent for Tidewater Co-op ·\ngrant: Resend returned transfers\".\n",
+      "semanticType": "timeline.state_transition",
+      "examples": [
+        [
+          {
+            "title": "Created",
+            "from": null,
+            "to": "not_yet_asked",
+            "at": "2026-09-28T20:40:00Z",
+            "reason": "Created to ask for a yes before resending PAY-2026-0429",
+            "actor_id": "6a1e2b3c-4d5e-4f60-8a7b-9c0d1e2f3a01",
+            "actor_name": "Billing Agent",
+            "actor_kind": "agent",
+            "on_behalf_of_id": "3f1c2a4e-5b6d-4e7f-8a9b-0c1d2e3f4a05",
+            "on_behalf_of_name": "Tidewater Co-op",
+            "grant_id": "4d7a9c2e-1b3f-4e6a-9c8d-5e2f7a1b3c01",
+            "grant_name": "Tidewater invoices and payments"
+          },
+          {
+            "title": "Asked",
+            "from": "not_yet_asked",
+            "to": "waiting",
+            "at": "2026-09-28T20:41:00Z",
+            "reason": "Asked Ruth Adeyemi before resending",
+            "actor_id": "6a1e2b3c-4d5e-4f60-8a7b-9c0d1e2f3a01",
+            "actor_name": "Billing Agent",
+            "actor_kind": "agent",
+            "on_behalf_of_id": "3f1c2a4e-5b6d-4e7f-8a9b-0c1d2e3f4a05",
+            "on_behalf_of_name": "Tidewater Co-op",
+            "grant_id": "4d7a9c2e-1b3f-4e6a-9c8d-5e2f7a1b3c01",
+            "grant_name": "Tidewater invoices and payments"
+          },
+          {
+            "title": "Approved",
+            "from": "waiting",
+            "to": "approved",
+            "at": "2026-09-28T20:55:00Z",
+            "reason": "Approved for one resend with the invoice number",
+            "actor_id": "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0d02",
+            "actor_name": "Ruth Adeyemi",
+            "actor_kind": "person"
+          },
+          {
+            "title": "Used",
+            "from": "approved",
+            "to": "used",
+            "at": "2026-09-28T21:00:00Z",
+            "reason": "Used by the resend of PAY-2026-0429",
+            "actor_id": "6a1e2b3c-4d5e-4f60-8a7b-9c0d1e2f3a01",
+            "actor_name": "Billing Agent",
+            "actor_kind": "agent",
+            "on_behalf_of_id": "3f1c2a4e-5b6d-4e7f-8a9b-0c1d2e3f4a05",
+            "on_behalf_of_name": "Tidewater Co-op",
+            "grant_id": "4d7a9c2e-1b3f-4e6a-9c8d-5e2f7a1b3c01",
+            "grant_name": "Tidewater invoices and payments"
+          }
+        ],
+        [
+          {
+            "title": "Created",
+            "from": null,
+            "to": "not_yet_asked",
+            "at": "2026-07-01T10:00:00Z",
+            "reason": "Created when the article went to review",
+            "actor_id": "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e02",
+            "actor_name": "Marcus Hale",
+            "actor_kind": "person"
+          },
+          {
+            "title": "Asked",
+            "from": "not_yet_asked",
+            "to": "waiting",
+            "at": "2026-07-01T10:00:00Z",
+            "reason": "Asked the billing lead",
+            "actor_id": "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e02",
+            "actor_name": "Marcus Hale",
+            "actor_kind": "person"
+          },
+          {
+            "title": "Approved",
+            "from": "waiting",
+            "to": "approved",
+            "at": "2026-07-08T13:30:00Z",
+            "reason": "Approved for publishing",
+            "actor_id": "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e04",
+            "actor_name": "Sofia Brandt",
+            "actor_kind": "person"
+          }
+        ],
+        [
+          {
+            "title": "Created",
+            "from": null,
+            "to": "not_yet_asked",
+            "at": "2026-08-12T09:00:00Z",
+            "reason": "Created when the article went to review",
+            "actor_id": "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e03",
+            "actor_name": "Ines Duarte",
+            "actor_kind": "person"
+          },
+          {
+            "title": "Asked",
+            "from": "not_yet_asked",
+            "to": "waiting",
+            "at": "2026-08-12T09:00:00Z",
+            "reason": "Asked the support lead",
+            "actor_id": "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e03",
+            "actor_name": "Ines Duarte",
+            "actor_kind": "person"
+          },
+          {
+            "title": "Approved",
+            "from": "waiting",
+            "to": "approved",
+            "at": "2026-08-19T12:30:00Z",
+            "reason": "Approved by a delegate while the support lead was away",
+            "actor_id": "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e08",
+            "actor_name": "Theo Nakamura",
+            "actor_kind": "person",
+            "on_behalf_of_id": "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e05",
+            "on_behalf_of_name": "Kwame Asante"
+          }
+        ],
+        [
+          {
+            "title": "Created",
+            "from": null,
+            "to": "not_yet_asked",
+            "at": "2026-09-25T11:00:00Z",
+            "reason": "Created when the article went to review",
+            "actor_id": "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e03",
+            "actor_name": "Ines Duarte",
+            "actor_kind": "person"
+          },
+          {
+            "title": "Asked",
+            "from": "not_yet_asked",
+            "to": "waiting",
+            "at": "2026-09-25T11:00:00Z",
+            "reason": "Asked the support lead",
+            "actor_id": "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e03",
+            "actor_name": "Ines Duarte",
+            "actor_kind": "person"
+          }
+        ],
+        [
+          {
+            "title": "Created",
+            "from": null,
+            "to": "not_yet_asked",
+            "at": "2026-09-16T08:00:00Z",
+            "reason": "Created to follow the finance review",
+            "actor_id": "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e02",
+            "actor_name": "Marcus Hale",
+            "actor_kind": "person"
+          },
+          {
+            "title": "Not needed",
+            "from": "not_yet_asked",
+            "to": "not_needed",
+            "at": "2026-09-18T08:00:00Z",
+            "reason": "Not needed: Nadia Farouk sent the article back",
+            "actor_id": "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e02",
+            "actor_name": "Marcus Hale",
+            "actor_kind": "person"
+          }
+        ],
+        [
+          {
+            "title": "Created",
+            "from": null,
+            "to": "not_yet_asked",
+            "at": "2026-09-16T08:00:00Z",
+            "reason": "Created when the article went to review",
+            "actor_id": "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e02",
+            "actor_name": "Marcus Hale",
+            "actor_kind": "person"
+          },
+          {
+            "title": "Asked",
+            "from": "not_yet_asked",
+            "to": "waiting",
+            "at": "2026-09-16T08:00:00Z",
+            "reason": "Asked Nadia Farouk to review the article",
+            "actor_id": "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e02",
+            "actor_name": "Marcus Hale",
+            "actor_kind": "person"
+          },
+          {
+            "title": "Declined",
+            "from": "waiting",
+            "to": "declined",
+            "at": "2026-09-18T08:00:00Z",
+            "reason": "Needs the EU VAT section",
+            "actor_id": "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e06",
+            "actor_name": "Nadia Farouk",
+            "actor_kind": "person"
+          }
+        ],
+        [
+          {
+            "title": "Created",
+            "from": null,
+            "to": "not_yet_asked",
+            "at": "2026-09-15T09:00:00Z",
+            "reason": "Created when the article went to review",
+            "actor_id": "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e01",
+            "actor_name": "Elena Park",
+            "actor_kind": "person"
+          },
+          {
+            "title": "Asked",
+            "from": "not_yet_asked",
+            "to": "waiting",
+            "at": "2026-09-15T09:00:00Z",
+            "reason": "Asked product marketing",
+            "actor_id": "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e01",
+            "actor_name": "Elena Park",
+            "actor_kind": "person"
+          },
+          {
+            "title": "Approved",
+            "from": "waiting",
+            "to": "approved",
+            "at": "2026-09-24T15:30:00Z",
+            "reason": "Approved for the October 6 launch",
+            "actor_id": "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e07",
+            "actor_name": "Maya Lindgren",
+            "actor_kind": "person"
+          },
+          {
+            "title": "Out of date",
+            "from": "approved",
+            "to": "out_of_date",
+            "at": "2026-09-30T10:00:00Z",
+            "reason": "Out of date: the article was edited after the approval",
+            "actor_id": "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e01",
+            "actor_name": "Elena Park",
+            "actor_kind": "person"
+          }
+        ],
+        [
+          {
+            "title": "Created",
+            "from": null,
+            "to": "not_yet_asked",
+            "at": "2026-05-19T10:00:00Z",
+            "reason": "Created when the article went to review",
+            "actor_id": "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e03",
+            "actor_name": "Ines Duarte",
+            "actor_kind": "person"
+          },
+          {
+            "title": "Asked",
+            "from": "not_yet_asked",
+            "to": "waiting",
+            "at": "2026-05-19T10:00:00Z",
+            "reason": "Asked the support lead",
+            "actor_id": "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e03",
+            "actor_name": "Ines Duarte",
+            "actor_kind": "person"
+          },
+          {
+            "title": "Approved",
+            "from": "waiting",
+            "to": "approved",
+            "at": "2026-05-26T11:30:00Z",
+            "reason": "Approved for publishing",
+            "actor_id": "8b2e4d6f-1a3c-4e5b-9d7f-2c4e6a8b0e05",
+            "actor_name": "Kwame Asante",
+            "actor_kind": "person"
+          }
+        ]
+      ]
+    },
+    "allowed_transitions": {
+      "type": "string[]",
+      "required": false,
+      "default": [],
+      "description": "Materialized list of the next states the product allows from the current status, written\nby the product from the transitionRules parameter. When transitionRules is null (open model),\nthis contains all states except the current one. The detail page's StatusTimeline lists it\nwhen the record holds it. A generated StatusSelector reads transitionRules instead: it offers the\ncurrent state and the moves the order allows (every state where no order is declared).\n",
+      "semanticType": "status.navigation"
+    },
+    "audit_log": {
+      "type": "AuditEntry[]",
+      "required": true,
+      "default": [],
+      "description": "Append-only chronological log of state transition events.\nEach entry captures the full context of a state change.\n",
+      "semanticType": "timeline.audit"
+    },
+    "created_at": {
+      "type": "datetime",
+      "required": true,
+      "description": "Timestamp recording when the entity was first created.",
+      "semanticType": "audit.created_at",
+      "examples": [
+        "2026-09-28T20:40:00Z",
+        "2026-07-01T10:00:00Z",
+        "2026-08-12T09:00:00Z",
+        "2026-09-25T11:00:00Z",
+        "2026-09-16T08:00:00Z",
+        "2026-09-16T08:00:00Z",
+        "2026-09-15T09:00:00Z",
+        "2026-05-19T10:00:00Z"
+      ]
+    },
+    "updated_at": {
+      "type": "datetime",
+      "required": false,
+      "description": "Timestamp for the most recent modification, when available.",
+      "semanticType": "audit.updated_at",
+      "examples": [
+        "2026-09-28T21:00:00Z",
+        "2026-07-08T13:30:00Z",
+        "2026-08-19T12:30:00Z",
+        "2026-09-25T11:00:00Z",
+        "2026-09-18T08:00:00Z",
+        "2026-09-18T08:00:00Z",
+        "2026-09-30T10:00:00Z",
+        "2026-05-26T11:30:00Z"
+      ]
+    },
+    "last_event": {
+      "type": "string",
+      "required": true,
+      "description": "Lifecycle event associated with the most recent timestamp mutation.",
+      "enum": [
+        "created",
+        "asked",
+        "answered",
+        "ended",
+        "updated"
+      ],
+      "semanticType": "audit.event.type",
+      "examples": [
+        "ended",
+        "answered",
+        "answered",
+        "asked",
+        "ended",
+        "answered",
+        "ended",
+        "answered"
+      ]
+    },
+    "last_event_at": {
+      "type": "datetime",
+      "required": false,
+      "description": "Timestamp for the lifecycle event captured in last_event.",
+      "semanticType": "audit.event.timestamp",
+      "examples": [
+        "2026-09-28T21:00:00Z",
+        "2026-07-08T13:30:00Z",
+        "2026-08-19T12:30:00Z",
+        "2026-09-25T11:00:00Z",
+        "2026-09-18T08:00:00Z",
+        "2026-09-18T08:00:00Z",
+        "2026-09-30T10:00:00Z",
+        "2026-05-26T11:30:00Z"
+      ]
+    },
+    "approval_id": {
+      "type": "uuid",
+      "required": true,
+      "description": "Primary identifier for the approval, the id a history entry's approval_id points at.",
+      "semanticType": "governance.approval.id",
+      "examples": [
+        "7b3d5f9a-1c2e-4a6b-8d0f-2e4a6c8e0a01",
+        "7b3d5f9a-1c2e-4a6b-8d0f-2e4a6c8e0a02",
+        "7b3d5f9a-1c2e-4a6b-8d0f-2e4a6c8e0a03",
+        "7b3d5f9a-1c2e-4a6b-8d0f-2e4a6c8e0a04",
+        "7b3d5f9a-1c2e-4a6b-8d0f-2e4a6c8e0a05",
+        "7b3d5f9a-1c2e-4a6b-8d0f-2e4a6c8e0a06",
+        "7b3d5f9a-1c2e-4a6b-8d0f-2e4a6c8e0a07",
+        "7b3d5f9a-1c2e-4a6b-8d0f-2e4a6c8e0a08"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "required": true,
+      "readOnly": true,
+      "maxLength": 120,
+      "minLength": 1,
+      "description": "What is asked, in a few words (\"Approve the resend of PAY-2026-0429\").",
+      "semanticType": "text.label",
+      "examples": [
+        "Approve the resend of PAY-2026-0429",
+        "Approve publishing How prorations work when plans change",
+        "Approve publishing Set up automatic payment retries",
+        "Approve publishing Refund a duplicate charge",
+        "Sign-off for Invoice numbers, tax IDs and legal names",
+        "Review Invoice numbers, tax IDs and legal names",
+        "Approve publishing Introducing usage-based billing",
+        "Approve publishing Pause a subscription for the off-season"
+      ]
+    }
+  }
+}

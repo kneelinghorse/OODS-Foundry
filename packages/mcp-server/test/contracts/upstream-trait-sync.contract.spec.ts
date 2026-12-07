@@ -67,7 +67,8 @@ describe('Colorized v2 tones reflected in structured data', () => {
     const traits = await fetchTraits();
     const colorized = findTrait(traits, 'Colorized');
 
-    expect(colorized.version).toBe('2.0.4');
+    // s259-m03 (settled 3.2): Colorized 2.0.5 records 2.0.4 in its history and names OODS Foundry in full.
+    expect(colorized.version).toBe('2.0.5');
     const paramNames = colorized.parameters.map((p) => p.name);
 
     expect(paramNames).toContain('colorStates');
@@ -111,7 +112,8 @@ describe('New traits discoverable in structured data', () => {
     const traits = await fetchTraits();
     const statusable = findTrait(traits, 'Statusable');
 
-    expect(statusable.version).toBe('1.0.3');
+    // s259-m03 (settled 3.2): Statusable 1.0.4 records 1.0.3 in its history.
+    expect(statusable.version).toBe('1.0.4');
     expect(statusable.category).toBe('visual');
     const paramNames = statusable.parameters.map((p) => p.name);
     expect(paramNames).toContain('domains');

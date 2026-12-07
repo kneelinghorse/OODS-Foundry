@@ -60,9 +60,9 @@ const inOrder = (body: string, list: string[], where: string) => {
 const samples = () => (loadObject('Memory').samples ?? []) as Sample[];
 const named = (name: string) => samples().find(sample => sample.name === name)!;
 const ALL_WORDS = () => samples().flatMap(sample => typeof sample.words === 'string' ? [sample.words as string] : []);
-const RUTH_REMOVED = 'Memory about Ruth Adeyemi, 28 Sep 2026, 21:15 UTC', MEI = 'Memory about Mei Chen, 24 Sep 2026, 02:00 UTC';
-const OLD_CALL = 'Memory about Ruth Adeyemi, 14 Sep 2026, 03:40 UTC', NEW_CALL = 'Memory about Ruth Adeyemi, 30 Sep 2026, 22:10 UTC';
-const NOTES_FILE = 'Memory about Ruth Adeyemi, 2 Sep 2026, 01:00 UTC';
+const RUTH_REMOVED = 'Memory about Ruth Adeyemi, Sep 28, 2026, 9:15 PM UTC', MEI = 'Memory about Mei Chen, Sep 24, 2026, 2:00 AM UTC';
+const OLD_CALL = 'Memory about Ruth Adeyemi, Sep 14, 2026, 3:40 AM UTC', NEW_CALL = 'Memory about Ruth Adeyemi, Sep 30, 2026, 10:10 PM UTC';
+const NOTES_FILE = 'Memory about Ruth Adeyemi, Sep 2, 2026, 1:00 AM UTC';
 const composed: Partial<Record<(typeof CONTEXTS)[number], UiSchema>> = {};
 const code: Record<string, Record<'react' | 'vue', { code: string; actions: string[] }>> = {};
 let seed: UiSchema;
@@ -170,7 +170,7 @@ describe('a memory\'s page: what it says and how it was made, who keeps it and f
       const body = read(pages('detail', record));
       for (const renderer of RENDERERS) {
         inOrder(body[renderer], [RUTH_REMOVED, 'Removed', 'Made', 'Sep 28, 2026, 9:15 PM UTC', 'Billing Agent', 'Removed', 'Oct 2, 2026, 8:05 PM UTC', 'Active → Removed', 'Ruth Adeyemi',
-          'Last happened', 'Removed by Ruth Adeyemi on 2 Oct 2026 at 20:05 UTC.', 'How it was made', 'Concluded, not said by the person', 'Kept under', 'Tidewater invoices and payments',
+          'Last happened', 'Removed by Ruth Adeyemi on Oct 2, 2026, 8:05 PM UTC.', 'How it was made', 'Concluded, not said by the person', 'Kept under', 'Tidewater invoices and payments',
           'Removed', 'Oct 2, 2026, 8:05 PM UTC', 'Removed by', 'Ruth Adeyemi', 'What remains', 'A log of the removal is kept for 30 days. What it was concluded from is unchanged, and no copy went to another agent.'], renderer);
         // Even where a product still sends them, the page shows none of them.
         expect(body[renderer], renderer).not.toMatch(/What it says|answers resend requests|Where it came from|An approval on 28 Sep|answered an approval|The person's own statement|I never said that|Removing it would leave|Nothing else/);

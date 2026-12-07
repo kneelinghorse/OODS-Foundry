@@ -284,7 +284,7 @@ const authoredContracts: Readonly<Record<NucleusComponentId, ComponentContract>>
     compatibility: 'Mirrors renderInlineLabel with label/text/value precedence, numeric maxLength truncation and authored children replacing the label. The generic field binds label so its datum retains truncation semantics instead of becoming authored children.',
   },
   Input: {
-    id: 'Input', version: COMPONENT_CONTRACT_VERSION,
+    id: 'Input', version: '1.2.0',
     requiredProps: ['id', 'label'],
     props: ['id', 'label', 'type', 'value', 'defaultValue', 'placeholder', 'required', 'disabled', 'readOnly', 'help', 'validation', 'minLength', 'maxLength', 'pattern', 'min', 'max', 'step'], slots: ['label', 'help', 'validation'], events: ['input', 'change', 'update'],
     states: ['empty', 'valued', 'disabled', 'readOnly', 'invalid'], tokenRoles: ['input.background', 'input.border', 'input.text', 'input.placeholder', 'input.focus', 'field.message'],
@@ -594,7 +594,7 @@ const authoredContracts: Readonly<Record<NucleusComponentId, ComponentContract>>
     compatibility: 'Defaults to span.',
   },
   Textarea: {
-    id: 'Textarea', version: COMPONENT_CONTRACT_VERSION,
+    id: 'Textarea', version: '1.2.0',
     requiredProps: ['id', 'label'],
     props: ['id', 'label', 'value', 'defaultValue', 'rows', 'placeholder', 'required', 'disabled', 'readOnly', 'help', 'validation', 'minLength', 'maxLength'], slots: ['label', 'help', 'validation'], events: ['input', 'change', 'update'],
     states: ['empty', 'valued', 'disabled', 'readOnly', 'invalid'], tokenRoles: ['input.background', 'input.border', 'input.text', 'input.placeholder', 'input.focus', 'field.message'],

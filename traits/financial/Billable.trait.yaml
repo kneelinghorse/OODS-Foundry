@@ -1,10 +1,13 @@
 trait:
   name: Billable
-  version: 2.1.1
+  version: 2.1.2
   description: >-
     The billing cycle of a recurring charge, as the product's billing system records it, including the amount,
-    interval, current period and the latest payment's status. When a generated workflow store restarts an
-    active term, it defaults the next payment to due now and pending and keeps any explicit period edits.
+    interval, current period and the latest payment's status. Its list rows and cards show the amount and
+    interval, its detail page shows how far the current period has run, the last and next payment dates, the
+    latest payment's status and the payment method, its form sets the interval and the amount, and its
+    timeline shows the last and next payment. When a generated workflow store restarts an active term, it
+    defaults the next payment to due now and pending and keeps any explicit period edits.
 
     Billable holds when a recurring charge falls due. Priceable holds a one-off price. Subscription composes
     Billable and keeps its own amount and currency.
@@ -344,7 +347,7 @@ dependencies: []
 
 metadata:
   created: "2025-10-16"
-  updated: "2026-06-24"
+  updated: "2026-12-07"
   owners:
     - Billing team
     - Finance team

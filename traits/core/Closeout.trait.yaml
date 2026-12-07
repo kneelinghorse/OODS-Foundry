@@ -1,6 +1,6 @@
 trait:
   name: Closeout
-  version: 1.0.1
+  version: 1.0.2
   description: |
     The record of what became of the work after something ended: what ended, how and when, who it was for, what the
     record covers and where it stands now. It also keeps when your product stops waiting for answers, until when access
@@ -234,13 +234,13 @@ view_extensions:
       position: after
       props:
         field: closes_id
-        description: What ended
+        caption: What ended
         data-oods-omit-empty: true
     - component: LabelCell
       position: after
       props:
         field: for_id
-        description: For
+        caption: For
         data-oods-omit-empty: true
   detail:
     - component: Text
@@ -437,6 +437,9 @@ dependencies:
 
 metadata:
   changelog:
+    - version: 1.0.2
+      date: "2026-12-06"
+      description: "Puts each caption above its value on a card, so a card reads each fact label first, as a list row does."
     - version: 1.0.1
       date: "2026-11-22"
       description: "Corrects the reading order of a captioned fact on lists and cards."
@@ -446,7 +449,7 @@ metadata:
   maturity: alpha
   accessibility:
     keyboard: The record's facts add no interactive control.
-    screenreader: Each fact is read with its visible label, label first on a list row, the detail page and the form ("For, Northwind Traders") and value first on a card ("Northwind Traders, For").
+    screenreader: Each fact is read with its visible label first, on a list row, a card, the detail page and the form ("For, Northwind Traders").
   regionsUsed:
     - list
     - card

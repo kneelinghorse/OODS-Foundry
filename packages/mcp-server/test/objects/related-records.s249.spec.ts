@@ -108,8 +108,8 @@ const EXPECTED: Record<string, Record<string, Record<string, string[] | 'does no
       'sponsors': ["Billing Agent [active]"],
       'approved': ["PAY-2026-0429 [pending] (1 lines)"],
       // s255-m04: what is kept about her, oldest first, and, closed until opened, the one removed.
-      'kept-about': ["Memory about Ruth Adeyemi, 2 Sep 2026, 01:00 UTC [active]","Memory about Ruth Adeyemi, 14 Sep 2026, 03:40 UTC [replaced]","Memory about Ruth Adeyemi, 28 Sep 2026, 21:12 UTC [active]","Memory about Ruth Adeyemi, 30 Sep 2026, 22:10 UTC [active]","Memory about Ruth Adeyemi, 6 Oct 2026, 09:00 UTC [active]"],
-      'removed-about': ["Memory about Ruth Adeyemi, 28 Sep 2026, 21:15 UTC [removed]"],
+      'kept-about': ["Memory about Ruth Adeyemi, Sep 2, 2026, 1:00 AM UTC [active]","Memory about Ruth Adeyemi, Sep 14, 2026, 3:40 AM UTC [replaced]","Memory about Ruth Adeyemi, Sep 28, 2026, 9:12 PM UTC [active]","Memory about Ruth Adeyemi, Sep 30, 2026, 10:10 PM UTC [active]","Memory about Ruth Adeyemi, Oct 6, 2026, 9:00 AM UTC [active]"],
+      'removed-about': ["Memory about Ruth Adeyemi, Sep 28, 2026, 9:15 PM UTC [removed]"],
     },
     "Priya Raman": {
       'gave': ["Blue Harbor session bookings [paused]"],
@@ -119,14 +119,14 @@ const EXPECTED: Record<string, Record<string, Record<string, string[] | 'does no
     "Tomas Lindqvist": {
       'sponsors': ["Inventory Agent [draft]"],
       // s255-m04: kept by the Inventory Agent for its own sponsor, under no grant.
-      'kept-about': ["Memory about Tomas Lindqvist, 15 Oct 2026, 06:30 UTC [active]"],
+      'kept-about': ["Memory about Tomas Lindqvist, Oct 15, 2026, 6:30 AM UTC [active]"],
     },
     "Grace Okafor": {
       'gave': ["Kestrel overdue invoices [active]"],
     },
     "Mei Chen": {
       // s255-m04: added by Ruth Adeyemi, paused when it expired.
-      'kept-about': ["Memory about Mei Chen, 24 Sep 2026, 02:00 UTC [paused]"],
+      'kept-about': ["Memory about Mei Chen, Sep 24, 2026, 2:00 AM UTC [paused]"],
     },
     "Jonah Marlow": {
       // s250-m03: the closures of its ended grants.
@@ -145,7 +145,7 @@ const EXPECTED: Record<string, Record<string, Record<string, string[] | 'does no
       'acts-for': ["Tidewater invoices and payments [active] {Resend returned transfers [active]}"],
       'work': ["Get INV-2026-0155 paid [waiting] (4 lines)","Approve the resend of PAY-2026-0429 [used] (3 lines)","PAY-2026-0429 [pending] (1 lines)","Resend returned transfers [active] (1 lines)"],
       // s255-m04: what it keeps, oldest first; the removed one is not listed here.
-      'keeps': ["Memory about Ruth Adeyemi, 2 Sep 2026, 01:00 UTC [active]","Memory about Ruth Adeyemi, 14 Sep 2026, 03:40 UTC [replaced]","Memory about Mei Chen, 24 Sep 2026, 02:00 UTC [paused]","Memory about Ruth Adeyemi, 28 Sep 2026, 21:12 UTC [active]","Memory about Ruth Adeyemi, 30 Sep 2026, 22:10 UTC [active]","Memory about Ruth Adeyemi, 6 Oct 2026, 09:00 UTC [active]"],
+      'keeps': ["Memory about Ruth Adeyemi, Sep 2, 2026, 1:00 AM UTC [active]","Memory about Ruth Adeyemi, Sep 14, 2026, 3:40 AM UTC [replaced]","Memory about Mei Chen, Sep 24, 2026, 2:00 AM UTC [paused]","Memory about Ruth Adeyemi, Sep 28, 2026, 9:12 PM UTC [active]","Memory about Ruth Adeyemi, Sep 30, 2026, 10:10 PM UTC [active]","Memory about Ruth Adeyemi, Oct 6, 2026, 9:00 AM UTC [active]"],
     },
     "Support Agent": {
       'work': ["Reply about order NW-2207 [needs_input] (2 lines)"],
@@ -161,7 +161,7 @@ const EXPECTED: Record<string, Record<string, Record<string, string[] | 'does no
     },
     "Inventory Agent": {
       'work': ["Count flour and butter for Monday's order [handed_over] (1 lines)"],
-      'keeps': ["Memory about Tomas Lindqvist, 15 Oct 2026, 06:30 UTC [active]"],
+      'keeps': ["Memory about Tomas Lindqvist, Oct 15, 2026, 6:30 AM UTC [active]"],
     },
     "Collections Agent": {
       'acts-for': ["Kestrel overdue invoices [active]"],
@@ -177,7 +177,7 @@ const EXPECTED: Record<string, Record<string, Record<string, string[] | 'does no
       'inside': ["Resend returned transfers [active]"],
       'recorded': ["Get INV-2026-0155 paid [waiting] (4 lines)","Approve the resend of PAY-2026-0429 [used] (3 lines)","PAY-2026-0429 [pending] (1 lines)","Resend returned transfers [active] (1 lines)"],
       // s255-m04: the memories kept under it; Memory stays out of its work lists.
-      'kept': ["Memory about Ruth Adeyemi, 2 Sep 2026, 01:00 UTC [active]","Memory about Ruth Adeyemi, 14 Sep 2026, 03:40 UTC [replaced]","Memory about Mei Chen, 24 Sep 2026, 02:00 UTC [paused]","Memory about Ruth Adeyemi, 28 Sep 2026, 21:12 UTC [active]","Memory about Ruth Adeyemi, 30 Sep 2026, 22:10 UTC [active]","Memory about Ruth Adeyemi, 6 Oct 2026, 09:00 UTC [active]"],
+      'kept': ["Memory about Ruth Adeyemi, Sep 2, 2026, 1:00 AM UTC [active]","Memory about Ruth Adeyemi, Sep 14, 2026, 3:40 AM UTC [replaced]","Memory about Mei Chen, Sep 24, 2026, 2:00 AM UTC [paused]","Memory about Ruth Adeyemi, Sep 28, 2026, 9:12 PM UTC [active]","Memory about Ruth Adeyemi, Sep 30, 2026, 10:10 PM UTC [active]","Memory about Ruth Adeyemi, Oct 6, 2026, 9:00 AM UTC [active]"],
       'under-way': ["Get INV-2026-0155 paid [waiting] (4 lines)","PAY-2026-0429 [pending] (1 lines)","Resend returned transfers [active] (1 lines)"],
       'after-end': 'does not apply',
       'parties': ["Given by: Ruth Adeyemi [active]","Held by: Billing Agent [active]","For: Tidewater Co-op [active]","Answers for it: Ruth Adeyemi [active]"],
@@ -325,7 +325,7 @@ describe('the resolver returns, for every sample of the four objects, the rows t
   it('nests a grant inside another under its grant, so a heading counts the grants that can act, and shows a seat with no record here by its kept name', () => {
     const acting = list('Organization', 'Tidewater Co-op', 'acting-for');
     expect(acting.rows).toHaveLength(1);
-    expect(acting.rows[0]).toMatchObject({ title: 'Tidewater invoices and payments', line: ['Billing Agent', 'Invoices and payments', '6 Oct: kept Memory about Ruth Adeyemi, 6 Oct 2026, 09:00 UTC'], time: { field: 'ends_note', value: 'At the end of 31 Dec 2026, Tauranga time', instant: false } });
+    expect(acting.rows[0]).toMatchObject({ title: 'Tidewater invoices and payments', line: ['Billing Agent', 'Invoices and payments', '6 Oct: kept Memory about Ruth Adeyemi, Oct 6, 2026, 9:00 AM UTC'], time: { field: 'ends_note', value: 'At the end of 31 Dec 2026, Tauranga time', instant: false } });
     expect(acting.rows[0]!.inner!.map(row => ({ title: row.title, line: row.line }))).toEqual([{ title: 'Resend returned transfers', line: ['Billing Agent', 'Resend a payment the bank returned', 'No uses counted'] }]);
     const parties = list('Grant', 'Kestrel overdue invoices', 'parties').rows;
     expect(parties.map(row => [row.seat, row.title, row.state ?? row.kept?.kind])).toEqual([['Given by', 'Grace Okafor', 'suspended'], ['Held by', 'Collections Agent', 'paused'], ['For', 'Kestrel Print Co.', 'active'], ['Answers for it', 'Accounts team', 'team']]);

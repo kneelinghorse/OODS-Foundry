@@ -273,7 +273,7 @@ describe('Grant is the fifteenth public object', () => {
   it('composes the record trait, its lifecycle, its times and the one who answers, and no Cancel', () => {
     const grant = loadObject('Grant');
     // s255-m03: 1.0.2, the Tidewater grant's go-ahead line names keeping notes about people (settled 9).
-    expect(grant.object).toMatchObject({ name: 'Grant', version: '1.0.2', domain: 'core.governance' });
+    expect(grant.object).toMatchObject({ name: 'Grant', version: '1.0.3', domain: 'core.governance' });
     expect(grant.object).not.toHaveProperty('visibility');
     expect(grant.traits.map(trait => trait.name)).toEqual(['core/Mandate', 'lifecycle/Stateful', 'lifecycle/Timestampable', 'structural/Ownerable']);
     const lifecycle = grant.traits[1]!.parameters!;

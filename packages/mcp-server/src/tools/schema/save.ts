@@ -130,7 +130,8 @@ export async function handle(input: SchemaSaveInput): Promise<SchemaSaveOutput> 
     schemaRef: input.schemaRef,
     tags: input.tags,
     author: input.author,
-    object: input.object ?? inferObject(resolved.schema),
+    // s259-m01 (settled 1.8): a composition names its object; only a description that does not is guessed from its fields.
+    object: input.object ?? resolved.schema.object ?? inferObject(resolved.schema),
     context: inferContext(resolved.schema),
   });
 

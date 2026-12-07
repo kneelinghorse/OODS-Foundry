@@ -57,7 +57,7 @@ A note for the record is optional. Asked from an active grant's Revoke button, t
 
 **Pause asks nothing,** and its result says how to resume. **Resume gives the grant again,** so a paused grant's page says who should: "Only someone who may give grants for Tidewater Co-op should resume this grant; this app does not check."
 
-A move the lifecycle declares no action for (to expired, replaced, declined or withdrawn, or a requested grant given) saves as an edit, from the form's status select or from your product: its line is titled with the new state, and its reason says what was edited ("Edited Status").
+A move the lifecycle declares no action for (to expired, replaced, declined or withdrawn, or a requested grant given) saves as an edit, from the form's status select or from your product: its line is titled with the new state, and its reason says what was edited ("Edited: Status").
 
 ![The Tidewater grant after it was revoked: its state, why it ended, that the app was not told who ended it, and the grant inside it ended with it](the-persons-side/revoked-light.png)
 

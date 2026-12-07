@@ -858,6 +858,67 @@ describe('s170 m01 — 44-fixture corpus sweep (zero findings)', () => {
     }
   });
 
+  // s259-m03 (settled 3.9, E1): each fixture's own count of rules that resolved their operand, and its own notes, in
+  // order. Sprint 256 loosened this to their sum (rulesEvaluated + notes = 4), which a rule that both ran and noted,
+  // or one note swapped for another, still met.
+  const NOTE = {
+    V150: 'The chart has no bar mark, so the bar baseline rule (OODS-V150) had nothing to check.',
+    V151: 'The chart declares no LayoutLayer, so the dual-axis rule (OODS-V151) had nothing to check.',
+    V152: 'The chart has no area filled from a baseline (bands are excluded), so the area linearity rule (OODS-V152) had nothing to check.',
+    V153: 'No aggregation is declared, so the aggregation disclosure rule (OODS-V153) had nothing to check.',
+    unread: 'the compiled Vega-Lite spec could not be read, so no compiled-scale rule was evaluated',
+  } as const;
+  const FIXTURE_RULES: Record<string, readonly [rulesEvaluated: number, notes: readonly (keyof typeof NOTE)[]]> = {
+    'examples/viz/bar-chart.spec.json': [2, ['V151', 'V152']],
+    'examples/viz/before-after/accessibility-tighten/after.spec.json': [0, ['unread', 'V153']],
+    'examples/viz/before-after/accessibility-tighten/before.spec.json': [0, ['unread', 'V153']],
+    'examples/viz/before-after/facet-small-multiples/after.spec.json': [0, ['unread', 'V153']],
+    'examples/viz/before-after/facet-small-multiples/before.spec.json': [1, ['V151', 'V152', 'V153']],
+    'examples/viz/before-after/renderer-density-upgrade/after.spec.json': [0, ['unread', 'V153']],
+    'examples/viz/before-after/renderer-density-upgrade/before.spec.json': [0, ['unread', 'V153']],
+    'examples/viz/facet-layout.spec.json': [2, ['V151', 'V152']],
+    'examples/viz/line-chart.spec.json': [1, ['V150', 'V151', 'V152']],
+    'examples/viz/patterns-v2/bubble-distribution.spec.json': [0, ['V150', 'V151', 'V152', 'V153']],
+    'examples/viz/patterns-v2/correlation-matrix.spec.json': [0, ['V150', 'V151', 'V152', 'V153']],
+    'examples/viz/patterns-v2/correlation-scatter.spec.json': [0, ['V150', 'V151', 'V152', 'V153']],
+    'examples/viz/patterns-v2/detail-overview-bar.spec.json': [1, ['V151', 'V152', 'V153']],
+    'examples/viz/patterns-v2/diverging-bar.spec.json': [1, ['V151', 'V152', 'V153']],
+    'examples/viz/patterns-v2/drilldown-stacked-bar.spec.json': [2, ['V151', 'V152']],
+    'examples/viz/patterns-v2/facet-small-multiples-line.spec.json': [0, ['V150', 'V151', 'V152', 'V153']],
+    'examples/viz/patterns-v2/facet-target-band.spec.json': [0, ['V150', 'V151', 'V152', 'V153']],
+    'examples/viz/patterns-v2/focus-context-line.spec.json': [0, ['V150', 'V151', 'V152', 'V153']],
+    'examples/viz/patterns-v2/grouped-bar.spec.json': [1, ['V151', 'V152', 'V153']],
+    'examples/viz/patterns-v2/histogram.spec.json': [1, ['V151', 'V152', 'V153']],
+    'examples/viz/patterns-v2/layered-line-area.spec.json': [2, ['V150', 'V153']],
+    'examples/viz/patterns-v2/linked-brush-scatter.spec.json': [1, ['V150', 'V152', 'V153']],
+    'examples/viz/patterns-v2/multi-series-line.spec.json': [0, ['V150', 'V151', 'V152', 'V153']],
+    'examples/viz/patterns-v2/running-total-area.spec.json': [1, ['V150', 'V151', 'V153']],
+    'examples/viz/patterns-v2/simple-bar.spec.json': [1, ['V151', 'V152', 'V153']],
+    'examples/viz/patterns-v2/sparkline-grid.spec.json': [0, ['V150', 'V151', 'V152', 'V153']],
+    'examples/viz/patterns-v2/stacked-100-bar.spec.json': [1, ['V151', 'V152', 'V153']],
+    'examples/viz/patterns-v2/stacked-area-projection.spec.json': [3, ['V150']],
+    'examples/viz/patterns-v2/stacked-bar.spec.json': [2, ['V151', 'V152']],
+    'examples/viz/patterns-v2/target-band-line.spec.json': [0, ['V150', 'V151', 'V152', 'V153']],
+    'examples/viz/patterns-v2/time-grid-heatmap.spec.json': [0, ['V150', 'V151', 'V152', 'V153']],
+    'examples/viz/patterns-v2/waterfall.spec.json': [1, ['V151', 'V152', 'V153']],
+    'examples/viz/patterns/bubble-distribution.spec.json': [0, ['V150', 'V151', 'V152', 'V153']],
+    'examples/viz/patterns/correlation-matrix.spec.json': [0, ['V150', 'V151', 'V152', 'V153']],
+    'examples/viz/patterns/correlation-scatter.spec.json': [0, ['V150', 'V151', 'V152', 'V153']],
+    'examples/viz/patterns/diverging-bar.spec.json': [1, ['V151', 'V152', 'V153']],
+    'examples/viz/patterns/grouped-bar.spec.json': [1, ['V151', 'V152', 'V153']],
+    'examples/viz/patterns/multi-series-line.spec.json': [0, ['V150', 'V151', 'V152', 'V153']],
+    'examples/viz/patterns/running-total-area.spec.json': [1, ['V150', 'V151', 'V153']],
+    'examples/viz/patterns/stacked-100-bar.spec.json': [1, ['V151', 'V152', 'V153']],
+    'examples/viz/patterns/stacked-bar.spec.json': [2, ['V151', 'V152']],
+    'examples/viz/patterns/target-band-line.spec.json': [0, ['V150', 'V151', 'V152', 'V153']],
+    'examples/viz/patterns/time-grid-heatmap.spec.json': [0, ['V150', 'V151', 'V152', 'V153']],
+    'examples/viz/scatter-chart.spec.json': [0, ['V150', 'V151', 'V152', 'V153']],
+  };
+
+  it('the table names every fixture of the corpus, and no other', () => {
+    expect(Object.keys(FIXTURE_RULES).sort()).toEqual(FIXTURES.map((file) => path.relative(REPO_ROOT, file)));
+  });
+
   for (const file of FIXTURES) {
     const name = path.relative(REPO_ROOT, file);
     it(`${name}: evaluates to zero accuracy findings`, () => {
@@ -880,8 +941,9 @@ describe('s170 m01 — 44-fixture corpus sweep (zero findings)', () => {
       }
       const result = evaluateAccuracyRules(raw, compiled);
       expect(result.findings).toEqual([]);
-      if (isFailSafeExerciser) expect(result.rulesEvaluated).toBe(0);
-      else expect(result.rulesEvaluated + result.notes.length).toBe(4);
+      const [rulesEvaluated, notes] = FIXTURE_RULES[name] ?? [undefined, []];
+      expect(result.rulesEvaluated, name).toBe(rulesEvaluated);
+      expect(result.notes, name).toEqual(notes.map((note) => NOTE[note]));
     });
   }
 });

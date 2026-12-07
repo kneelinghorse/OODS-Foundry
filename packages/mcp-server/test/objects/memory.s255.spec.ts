@@ -1,27 +1,32 @@
 /**
  * s255-m03: Memory, the seventeenth public object (Interface 2, settled 5, 6, 9 and 11). A memory is a claim, not a
  * fact: what an assistant or an agent keeps about a person, as the product that holds it shows it. These specs hold its
- * eight samples to the shipped samples they name, by ten rules, each with a bite that removes its fact:
+ * eight samples to the shipped samples they name, by eleven rules, each with a bite that removes its fact:
  * 1. every seat names a shipped sample by id and kept name, its kind agreeing, and it is kept for a person or an
  *    organization, never an agent;
  * 2. a memory kept under a grant names a grant held by its keeper, for its party, active when it was made, whose
  *    go-ahead lines name keeping notes; one kept under no grant is kept by an agent for that agent's own sponsor;
  * 3. the words appear only on the memory: a removed memory holds no words, no note on its source, no statement and no
  *    "removing it would leave", every other holds words, and no line, summary or name holds any memory's words; its name
- *    is who it is about and when it was made, in UTC;
+ *    is who it is about and when it was made, in UTC, in the form its page's fields use (formatDateTime);
  * 4. its history starts active when it was made, follows the declared order, keeps the state on a line from null, ends
  *    at its state, names who acted on every line, and runs forward;
  * 5. a replaced memory names the one sample that took its place, about the same person and kept by the same keeper,
  *    made at the instant it was replaced;
- * 6. a removed memory keeps who removed it and when, as its last line says, and its summary says the same;
+ * 6. a removed memory keeps who removed it and when, as its last line says, and its summary says the same, the time in
+ *    the form its page's fields use;
  * 7. an expiry that has passed decides the state: one that hides is a pause, at its expiry;
  * 8. between them the samples rest in every state, are made in every way and one way not known, and show a summary
  *    and a file, a grant and none, a correction, a replaced pair, a removal with what remains, a person's own
  *    statement, an expiry and a rewrite no one asked for;
  * 9. a time of day in a memory's words names its person's own zone;
- * 10. every memory is about a person.
+ * 10. every memory is about a person;
+ * 11. every time a summary gives is one its own history holds, in the form its page's fields use (formatDateTime), and
+ *     a summary writes no date or time in another form (s259-m03, settled 3.8; until then "on 2 Oct" and "at the end
+ *     of 12 Nov, Tauranga time" beside fields that read "Nov 12, 2026, 10:59 AM UTC").
  */
 import { describe, expect, it } from 'vitest';
+import { formatDateTime } from '@oods/component-contracts';
 import { loadObject } from '../../src/objects/object-loader.js';
 
 type Sample = Record<string, any>;
@@ -36,9 +41,9 @@ const user = (id: unknown, name: unknown) => users.find(sample => sample.user_id
 const agent = (id: unknown, name: unknown) => agents.find(sample => sample.agent_id === id && sample.name === name);
 const organization = (id: unknown, name: unknown) => organizations.find(sample => sample.organization_id === id && sample.label === name);
 const items = (line: unknown) => String(line ?? 'None') === 'None' ? [] : String(line).split('; ');
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-/** "28 Sep 2026, 21:12 UTC": the instant a memory was made, as its name says it. */
-const madeAt = (instant: string) => { const d = new Date(instant); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}, ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')} UTC`; };
+/** "Sep 28, 2026, 9:12 PM UTC": the instant a memory was made, as its name says it, in the form its page's fields use
+ * (s259-m03, settled 3.8; until then "28 Sep 2026, 21:12 UTC"). */
+const madeAt = (instant: string) => formatDateTime(instant);
 /** Whether the record's own history says it is in a state at the instant: a move at that instant already applies. */
 const inState = (record: Sample, at: number, state: string) => {
   let now: unknown;
@@ -46,8 +51,12 @@ const inState = (record: Sample, at: number, state: string) => {
   return now === state;
 };
 const WORDLESS = ['words', 'source_note', 'persons_statement', 'removing_leaves'];
+const MONTH = '(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)';
+/** A time as a page's fields write it, and any date or time written another way ("2 Oct", "Oct 2" alone, "20:05"). */
+const FIELD_TIME = new RegExp(`\\b${MONTH} \\d{1,2}, \\d{4}, \\d{1,2}:\\d{2} [AP]M UTC`, 'g');
+const OTHER_TIME = new RegExp(`\\b\\d{1,2} ${MONTH}\\b|\\b${MONTH} \\d{1,2}\\b(?!, \\d{4}, \\d{1,2}:\\d{2} [AP]M UTC)|\\b\\d{2}:\\d{2}\\b(?! [AP]M)`);
 
-/** The ten rules, as one list of what breaks; an empty list is samples that hold. */
+/** The eleven rules, as one list of what breaks; an empty list is samples that hold. */
 function broken(memories: Sample[]): string[] {
   const out: string[] = [];
   const allWords = memories.flatMap(memory => typeof memory.words === 'string' ? [memory.words] : []);
@@ -113,6 +122,7 @@ function broken(memories: Sample[]): string[] {
       const last = history.at(-1)!;
       if (memory.removed_at !== last.at || memory.removed_by_id !== last.actor_id || memory.removed_by_name !== last.actor_name || memory.removed_by_kind !== last.actor_kind) out.push(`6: ${at} and its last line disagree on who removed it and when`);
       if (!String(memory.summary).includes(String(memory.removed_by_name))) out.push(`6: ${at}'s summary does not say who removed it`);
+      if (!String(memory.summary).includes(formatDateTime(memory.removed_at))) out.push(`6: ${at}'s summary does not say when it was removed as its page's fields do`);
     } else if (memory.removed_at !== undefined || memory.removed_by_name !== undefined || memory.remains !== undefined) out.push(`6: ${at} is not removed and says who removed it or what remains`);
     // 7
     if (memory.expires_at !== undefined && Date.parse(memory.expires_at) <= Date.parse(memory.updated_at)) {
@@ -127,6 +137,10 @@ function broken(memories: Sample[]): string[] {
     }
     // 10
     if (memory.about_kind !== undefined && memory.about_kind !== 'person') out.push(`10: ${at} is about something other than a person`);
+    // 11
+    const stamps = new Set(history.map(line => formatDateTime(line.at)));
+    for (const [time] of String(memory.summary).matchAll(FIELD_TIME)) if (!stamps.has(time)) out.push(`11: ${at}'s summary gives ${time}, which no line of its history holds`);
+    if (OTHER_TIME.test(String(memory.summary))) out.push(`11: ${at}'s summary writes a date or time in a form its page's fields do not use`);
   }
   // 8
   const has = (test: (memory: Sample) => boolean) => memories.some(test);
@@ -146,8 +160,8 @@ function broken(memories: Sample[]): string[] {
 
 const shipped = () => structuredClone(samplesOf('Memory'));
 const find = (samples: Sample[], name: string) => samples.find(sample => sample.name === name)!;
-const RUTH_EMAIL = 'Memory about Ruth Adeyemi, 28 Sep 2026, 21:12 UTC', RUTH_REMOVED = 'Memory about Ruth Adeyemi, 28 Sep 2026, 21:15 UTC';
-const TOMAS = 'Memory about Tomas Lindqvist, 15 Oct 2026, 06:30 UTC', OLD_CALL = 'Memory about Ruth Adeyemi, 14 Sep 2026, 03:40 UTC', MEI = 'Memory about Mei Chen, 24 Sep 2026, 02:00 UTC';
+const RUTH_EMAIL = 'Memory about Ruth Adeyemi, Sep 28, 2026, 9:12 PM UTC', RUTH_REMOVED = 'Memory about Ruth Adeyemi, Sep 28, 2026, 9:15 PM UTC';
+const TOMAS = 'Memory about Tomas Lindqvist, Oct 15, 2026, 6:30 AM UTC', OLD_CALL = 'Memory about Ruth Adeyemi, Sep 14, 2026, 3:40 AM UTC', MEI = 'Memory about Mei Chen, Sep 24, 2026, 2:00 AM UTC';
 
 describe('the eight memories tell true stories about the shipped samples they name', () => {
   it('ships eight memories about Ruth Adeyemi, Mei Chen and Tomas Lindqvist, and every rule holds', () => {
@@ -166,19 +180,24 @@ describe('the eight memories tell true stories about the shipped samples they na
     ['1, a keeper no agent is', (s: Sample[]) => { find(s, RUTH_EMAIL).kept_by_id = 'agt_elsewhere'; }, /^1: .* is kept by no shipped agent/],
     ['1, kept for an agent', (s: Sample[]) => { const m = find(s, MEI); m.kept_for_id = m.kept_by_id; m.kept_for_name = m.kept_by_name; m.kept_for_kind = 'agent'; }, /^1: .* is kept for no shipped person or organization/],
     ['2, a grant whose lines do not name keeping notes', (s: Sample[]) => { const m = find(s, RUTH_EMAIL); m.grant_id = '4d7a9c2e-1b3f-4e6a-9c8d-5e2f7a1b3c02'; m.grant_name = 'Resend returned transfers'; }, /^2: .* whose go-ahead lines do not name keeping notes/],
-    ['2, made before its grant stood', (s: Sample[]) => { const m = find(s, RUTH_EMAIL); m.created_at = '2026-08-30T09:00:00Z'; m.state_history[0].at = m.created_at; m.name = 'Memory about Ruth Adeyemi, 30 Aug 2026, 09:00 UTC'; }, /^2: .* was made when its grant was not active/],
+    ['2, made before its grant stood', (s: Sample[]) => { const m = find(s, RUTH_EMAIL); m.created_at = '2026-08-30T09:00:00Z'; m.state_history[0].at = m.created_at; m.name = 'Memory about Ruth Adeyemi, Aug 30, 2026, 9:00 AM UTC'; }, /^2: .* was made when its grant was not active/],
     ['2, no grant and not for the sponsor', (s: Sample[]) => { const m = find(s, RUTH_EMAIL); delete m.grant_id; delete m.grant_name; }, /^2: .* is kept under no grant and not for its keeper's own sponsor/],
     ['3, a removed memory with its words', (s: Sample[]) => { find(s, RUTH_REMOVED).words = 'Ruth Adeyemi answers resend requests within minutes.'; }, /^3: .* is removed and holds words/],
     ['3, the words in a line', (s: Sample[]) => { const m = find(s, RUTH_EMAIL); m.state_history[1].reason = `Corrected to: ${m.words}`; }, /^3: .* line 2 holds a memory's words/],
     ['3, a name that is not who and when', (s: Sample[]) => { find(s, TOMAS).name = 'Stock counts before six'; }, /^3: .* is not named for who it is about and when it was made/],
+    ['3, a name that writes the time another way', (s: Sample[]) => { find(s, TOMAS).name = 'Memory about Tomas Lindqvist, 15 Oct 2026, 06:30 UTC'; }, /^3: .* is not named for who it is about and when it was made/],
     ['4, a move the order refuses', (s: Sample[]) => { const m = find(s, OLD_CALL); m.state_history.push({ title: 'Used again', from: 'replaced', to: 'active', at: '2026-10-01T09:00:00Z', reason: 'Used again', actor_name: 'Tidewater billing', actor_kind: 'system' }); m.status = 'active'; m.updated_at = '2026-10-01T09:00:00Z'; }, /^4: .* moves replaced to active, which the order does not allow/],
     ['4, a line with no one who acted', (s: Sample[]) => { delete find(s, MEI).state_history[1].actor_name; }, /^4: .* names no one who acted/],
     ['5, a replacement made at another time', (s: Sample[]) => { find(s, OLD_CALL).state_history[1].at = '2026-09-30T22:00:00Z'; }, /^5: .* is replaced at .* not when its replacement was made/],
     ['6, a removal its record does not keep', (s: Sample[]) => { find(s, RUTH_REMOVED).removed_by_name = 'Mei Chen'; }, /^6: .* disagree on who removed it and when/],
+    ['6, a summary that writes the time another way', (s: Sample[]) => { find(s, RUTH_REMOVED).summary = 'Removed by Ruth Adeyemi on 2 Oct 2026 at 20:05 UTC.'; }, /^6: .* summary does not say when it was removed as its page's fields do/],
     ['7, an expiry that hides and a memory still active', (s: Sample[]) => { const m = find(s, MEI); m.state_history.pop(); m.status = 'active'; m.updated_at = m.state_history[0].at; m.expires_at = '2026-09-25T00:00:00Z'; m.updated_at = '2026-09-26T00:00:00Z'; m.state_history.push({ title: 'Kept', from: null, to: 'active', at: '2026-09-26T00:00:00Z', reason: 'Kept', actor_name: 'Tidewater billing', actor_kind: 'system' }); }, /^7: .* expired and does not rest where its expiry puts it/],
     ['8, no memory paused', (s: Sample[]) => { const m = find(s, MEI); delete m.expires_at; delete m.expires_how; m.state_history[1] = { ...m.state_history[1], title: 'Removed', to: 'removed', reason: 'Removed by Tidewater billing' }; m.status = 'removed'; }, /^8: no memory rests paused/],
     ['8, no origin not known', (s: Sample[]) => { for (const m of s) m.origin ??= 'told'; }, /^8: no memory says how it was made is not known/],
     ['9, a time of day with no zone', (s: Sample[]) => { find(s, TOMAS).words = 'Tomas Lindqvist wants the stock counted before 06:00.'; }, /^9: .* names 06:00 without Tomas Lindqvist's own zone/],
+    ['11, a summary that writes a date another way', (s: Sample[]) => { find(s, MEI).summary = 'Added by Ruth Adeyemi; paused when it expired at the end of 12 Nov, Tauranga time.'; }, /^11: .* summary writes a date or time in a form its page's fields do not use/],
+    ['11, a summary that writes a day alone', (s: Sample[]) => { find(s, RUTH_EMAIL).summary = 'Kept by the Billing Agent for Tidewater Co-op; corrected by Ruth Adeyemi on 2 Oct.'; }, /^11: .* summary writes a date or time in a form its page's fields do not use/],
+    ['11, a summary time its history does not hold', (s: Sample[]) => { find(s, RUTH_EMAIL).summary = 'Kept by the Billing Agent for Tidewater Co-op; corrected by Ruth Adeyemi on Oct 2, 2026, 8:05 PM UTC.'; }, /^11: .* summary gives Oct 2, 2026, 8:05 PM UTC, which no line of its history holds/],
   ])('the rule breaks without its fact: %s', (_name, mutate, says) => {
     const memories = shipped();
     mutate(memories);

@@ -1,6 +1,6 @@
 trait:
   name: Statusable
-  version: 1.0.3
+  version: 1.0.4
   description: >-
     Describes the status table a badge reads, with each domain's statuses, tones, labels and token sets. The
     working table ships in the component contracts. It includes a subscription map, an invoice map and a shared
@@ -222,6 +222,12 @@ dependencies: []
 
 metadata:
   changelog:
+    - version: 1.0.4
+      date: "2026-12-06"
+      description: "Records 1.0.3 in its change history."
+    - version: 1.0.3
+      date: "2026-11-29"
+      description: "Describes the shared status table a badge reads, what an unrecognized state shows and the settings OODS Foundry keeps."
     - version: 1.0.2
       date: "2026-11-27"
       description: "Records 1.0.1 in its change history."

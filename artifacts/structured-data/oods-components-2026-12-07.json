@@ -8,7 +8,7 @@
     "approvedRuntimeCensus": null,
     "classificationStatus": "proposed-awaiting-approval"
   },
-  "generatedAt": "2026-11-29T07:57:39Z",
+  "generatedAt": "2026-12-07T08:22:55Z",
   "stats": {
     "componentCount": 114,
     "traitCount": 56,
@@ -6109,7 +6109,7 @@
           "priority": null,
           "props": {
             "field": "asked_of_id",
-            "description": "Doing it",
+            "caption": "Doing it",
             "data-oods-omit-empty": true
           },
           "source": "traits/core/Assignment.trait.yaml"
@@ -6122,7 +6122,7 @@
           "priority": null,
           "props": {
             "field": "waiting_on_id",
-            "description": "Waiting on",
+            "caption": "Waiting on",
             "data-oods-omit-empty": true
           },
           "source": "traits/core/Assignment.trait.yaml"
@@ -6161,7 +6161,7 @@
           "priority": null,
           "props": {
             "field": "closes_id",
-            "description": "What ended",
+            "caption": "What ended",
             "data-oods-omit-empty": true
           },
           "source": "traits/core/Closeout.trait.yaml"
@@ -6174,7 +6174,7 @@
           "priority": null,
           "props": {
             "field": "for_id",
-            "description": "For",
+            "caption": "For",
             "data-oods-omit-empty": true
           },
           "source": "traits/core/Closeout.trait.yaml"
@@ -6227,7 +6227,7 @@
           "priority": null,
           "props": {
             "field": "granted_to_id",
-            "description": "Held by",
+            "caption": "Held by",
             "data-oods-omit-empty": true
           },
           "source": "traits/core/Mandate.trait.yaml"
@@ -6240,7 +6240,7 @@
           "priority": null,
           "props": {
             "field": "granted_for_id",
-            "description": "For",
+            "caption": "For",
             "data-oods-omit-empty": true
           },
           "source": "traits/core/Mandate.trait.yaml"
@@ -6253,7 +6253,7 @@
           "priority": null,
           "props": {
             "field": "ends_note",
-            "description": "Ends",
+            "caption": "Ends",
             "data-oods-omit-empty": true
           },
           "source": "traits/core/Mandate.trait.yaml"
@@ -6319,7 +6319,7 @@
           "priority": null,
           "props": {
             "field": "words",
-            "description": "What it says",
+            "caption": "What it says",
             "data-oods-omit-empty": true
           },
           "source": "traits/core/Remembered.trait.yaml"
@@ -6332,7 +6332,7 @@
           "priority": null,
           "props": {
             "field": "origin",
-            "description": "How it was made"
+            "caption": "How it was made"
           },
           "source": "traits/core/Remembered.trait.yaml"
         },
@@ -6344,7 +6344,7 @@
           "priority": null,
           "props": {
             "field": "kept_by_id",
-            "description": "Kept by",
+            "caption": "Kept by",
             "data-oods-omit-empty": true
           },
           "source": "traits/core/Remembered.trait.yaml"
@@ -19197,8 +19197,8 @@
     },
     {
       "name": "Archivable",
-      "version": "2.0.1",
-      "description": "Whether a record is archived, when and why, as the product records it. A list dims archived rows and keeps them on their own Archived tab. A detail page shows the archive date and reason once a record is archived. A card marks an archived record. A generated app's store sets is_archived and archived_at when it archives or restores a record. Your product manages retention, the restore window, partial restore and purging. OODS Foundry keeps those settings, applies none of them and deletes nothing.",
+      "version": "2.0.2",
+      "description": "Whether a record is archived, when and why, as the product records it. A list dims archived rows and keeps them on their own Archived tab. A detail page shows the archive date and reason once a record is archived. A card marks an archived record. A generated app's store sets the record's archive flag and archive time when it archives or restores a record: is_archived and archived_at, or the fields an object binds them to. Your product manages retention, the restore window, partial restore and purging. OODS Foundry keeps those settings, applies none of them and deletes nothing.",
       "category": "lifecycle",
       "tags": [
         "lifecycle",
@@ -19417,7 +19417,7 @@
       ],
       "metadata": {
         "created": "2025-10-12",
-        "updated": "2026-02-28",
+        "updated": "2026-12-06",
         "owners": [
           "Lifecycle team",
           "Compliance team"
@@ -19588,7 +19588,7 @@
     },
     {
       "name": "Assignment",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "description": "The record of one ask to one person or agent to do one piece of work, and what became of it: who asked, and for\nwhom; who is doing it; exactly what was asked; what the work is about; what it waits on; where it came from; and\nhow it ended. A task is an ask, not a ticket: the thing the work is about (an invoice, a payment, an issue) stays\nthe product's own record, and the task points at it. The Task object composes this trait, and the importer\nproposes it for another system's record of work, so every field lives here and a proposal can bind what the\nsource has.\n\nThe state of the work is not a field of this trait. It is the record's own lifecycle, through Stateful: for a\nTask, not started, working, needs input, waiting, paused, outcome unknown, and its five endings. A changed ask is\na new task. Handing the whole of the work on ends this one and starts another that names it as the one it came\nfrom; asking for help with a part starts another while this one waits.\n\nA reference to a person, an agent, a task or a thing is an id and a kept name. The name is kept on the record, so\nit still reads after the person leaves or the thing is deleted, and the record's rows show it in place of the id;\nthe closed Reference details block lists the ids themselves. The kinds are the Actor trait's words: who asked can\nbe a person, an agent or a system (an automation); the one doing the work is a person or an agent. No field says\nwhat the one doing the work may do: their authority lives on their own record, a person's account and roles, an\nagent's rules and any grant it holds from the one the work is for.\n\nOODS Foundry keeps and shows this record. It does not run, retry, pause, cancel or time out the work, check who may\ndo it, or keep the try count, what a task waits on or the first ask true.",
       "category": "core",
       "tags": [
@@ -19633,7 +19633,7 @@
           "priority": null,
           "props": {
             "field": "asked_of_id",
-            "description": "Doing it",
+            "caption": "Doing it",
             "data-oods-omit-empty": true
           }
         },
@@ -19644,7 +19644,7 @@
           "priority": null,
           "props": {
             "field": "waiting_on_id",
-            "description": "Waiting on",
+            "caption": "Waiting on",
             "data-oods-omit-empty": true
           }
         },
@@ -20340,6 +20340,11 @@
       "metadata": {
         "changelog": [
           {
+            "version": "1.0.2",
+            "date": "2026-12-06",
+            "description": "Puts each caption above its value on a card, so a card reads each fact label first, as a list row does."
+          },
+          {
             "version": "1.0.1",
             "date": "2026-11-22",
             "description": "Corrects the reading order of a captioned fact on lists and cards."
@@ -20352,7 +20357,7 @@
         "maturity": "alpha",
         "accessibility": {
           "keyboard": "The record's facts add no interactive control; the three fields the doer writes are labelled form inputs.",
-          "screenreader": "Each fact is read with its visible label, label first on a list row, the detail page and the form (\"Doing it, Billing Agent\") and value first on a card (\"Billing Agent, Doing it\")."
+          "screenreader": "Each fact is read with its visible label first, on a list row, a card, the detail page and the form (\"Doing it, Billing Agent\")."
         },
         "regionsUsed": [
           "list",
@@ -20848,8 +20853,8 @@
     },
     {
       "name": "Billable",
-      "version": "2.1.1",
-      "description": "The billing cycle of a recurring charge, as the product's billing system records it, including the amount, interval, current period and the latest payment's status. When a generated workflow store restarts an active term, it defaults the next payment to due now and pending and keeps any explicit period edits.\nBillable holds when a recurring charge falls due. Priceable holds a one-off price. Subscription composes Billable and keeps its own amount and currency.\nA generated app's store starts a new period when an active record's amount, currency or interval changes. The period starts now and its payment is due now and pending, whatever paymentTiming says. The billing system handles proration and sets the billing anchor. The proration_amount and proration_date fields hold what it computed. OODS Foundry computes neither. SaaSBillingBillable has no proration fields.",
+      "version": "2.1.2",
+      "description": "The billing cycle of a recurring charge, as the product's billing system records it, including the amount, interval, current period and the latest payment's status. Its list rows and cards show the amount and interval, its detail page shows how far the current period has run, the last and next payment dates, the latest payment's status and the payment method, its form sets the interval and the amount, and its timeline shows the last and next payment. When a generated workflow store restarts an active term, it defaults the next payment to due now and pending and keeps any explicit period edits.\nBillable holds when a recurring charge falls due. Priceable holds a one-off price. Subscription composes Billable and keeps its own amount and currency.\nA generated app's store starts a new period when an active record's amount, currency or interval changes. The period starts now and its payment is due now and pending, whatever paymentTiming says. The billing system handles proration and sets the billing anchor. The proration_amount and proration_date fields hold what it computed. OODS Foundry computes neither. SaaSBillingBillable has no proration fields.",
       "category": "financial",
       "tags": [
         "billing",
@@ -21246,7 +21251,7 @@
       "dependencies": [],
       "metadata": {
         "created": "2025-10-16",
-        "updated": "2026-06-24",
+        "updated": "2026-12-07",
         "owners": [
           "Billing team",
           "Finance team"
@@ -21701,7 +21706,7 @@
     },
     {
       "name": "Closeout",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "description": "The record of what became of the work after something ended: what ended, how and when, who it was for, what the\nrecord covers and where it stands now. It also keeps when your product stops waiting for answers, until when access\nalready given may still work, and the receipt your product sent, each as your product reports it. The Closure object,\nthe third part of the Grant story, composes this trait for a grant that was given and then ended; a team's own record of\na revocation or an offboarding can compose it too.\n\nWho was told, what each answered and what became of each piece of work are not fields of this trait. They are the\nrecord's history, through Stateful: each line names who reported it, and a line that reports without moving the\nrecord's state keeps that state. The state is the record's own lifecycle.\n\nA reference to what ended, or to who it was for, is an id and a kept name, so it still reads after that record is\ngone. Every field is written by your product when it reports, so a form reads them as facts and edits none. An\ninstant is shown in UTC, labelled so.\n\nOODS Foundry models and shows this record. It does not close anything, tell anyone, stop a token, send a receipt or\nwork out whether everything stopped. Only a report should move the record, and that rule is your product's to keep:\nOODS Foundry does not check who moves it, and on an object with a form its status can be changed there.",
       "category": "core",
       "tags": [
@@ -21746,7 +21751,7 @@
           "priority": null,
           "props": {
             "field": "closes_id",
-            "description": "What ended",
+            "caption": "What ended",
             "data-oods-omit-empty": true
           }
         },
@@ -21757,7 +21762,7 @@
           "priority": null,
           "props": {
             "field": "for_id",
-            "description": "For",
+            "caption": "For",
             "data-oods-omit-empty": true
           }
         },
@@ -22279,6 +22284,11 @@
       "metadata": {
         "changelog": [
           {
+            "version": "1.0.2",
+            "date": "2026-12-06",
+            "description": "Puts each caption above its value on a card, so a card reads each fact label first, as a list row does."
+          },
+          {
             "version": "1.0.1",
             "date": "2026-11-22",
             "description": "Corrects the reading order of a captioned fact on lists and cards."
@@ -22291,7 +22301,7 @@
         "maturity": "alpha",
         "accessibility": {
           "keyboard": "The record's facts add no interactive control.",
-          "screenreader": "Each fact is read with its visible label, label first on a list row, the detail page and the form (\"For, Northwind Traders\") and value first on a card (\"Northwind Traders, For\")."
+          "screenreader": "Each fact is read with its visible label first, on a list row, a card, the detail page and the form (\"For, Northwind Traders\")."
         },
         "regionsUsed": [
           "list",
@@ -22315,8 +22325,8 @@
     },
     {
       "name": "Colorized",
-      "version": "2.0.4",
-      "description": "A status's tone and its colour tokens, kept as fields of an object.\ncolorStates names the tones the object may use, and color_state the tone a record is in. Its components show the tone as a swatch on a list row, a legend on the detail page, a picker on the form and a badge on a card, with visible state labels. A status badge placed by another trait defaults to the tone from the component contracts' shared status table. The table holds a subscription map, an invoice map and the lifecycle table. An unrecognized state defaults to neutral, with no icon. A caller can supply an explicit tone.\nStatus text is graded at 4.5:1 and status icons at 3:1 (WCAG AA), on their own surface and on the canvas, raised and subtle panels. The test suite grades the shipped brands in light and dark. brand_read validates a team's brand and brand_create grades it at creation. Foundry does not enforce contrast on an individual screen. AAA is never graded.",
+      "version": "2.0.5",
+      "description": "A status's tone and its colour tokens, kept as fields of an object.\ncolorStates names the tones the object may use, and color_state the tone a record is in. Its components show the tone as a swatch on a list row, a legend on the detail page, a picker on the form and a badge on a card, with visible state labels. A status badge placed by another trait defaults to the tone from the component contracts' shared status table. The table holds a subscription map, an invoice map and the lifecycle table. An unrecognized state defaults to neutral, with no icon. A caller can supply an explicit tone.\nStatus text is graded at 4.5:1 and status icons at 3:1 (WCAG AA), on their own surface and on the canvas, raised and subtle panels. The test suite grades the shipped brands in light and dark. brand_read validates a team's brand and brand_create grades it at creation. OODS Foundry does not enforce contrast on an individual screen. AAA is never graded.",
       "category": "visual",
       "tags": [
         "color",
@@ -22543,6 +22553,16 @@
       "metadata": {
         "changelog": [
           {
+            "version": "2.0.5",
+            "date": "2026-12-06",
+            "description": "Records 2.0.4 in its change history, and names OODS Foundry in full in its description."
+          },
+          {
+            "version": "2.0.4",
+            "date": "2026-11-29",
+            "description": "Describes the shared status table, the AA contrast grades and the settings OODS Foundry keeps."
+          },
+          {
             "version": "2.0.3",
             "date": "2026-11-27",
             "description": "Records 2.0.1 and 2.0.2 in its change history."
@@ -22559,7 +22579,7 @@
           }
         ],
         "created": "2025-10-12",
-        "updated": "2026-11-27",
+        "updated": "2026-12-06",
         "owners": [
           "Design team",
           "Engineering team"
@@ -26386,7 +26406,7 @@
     },
     {
       "name": "Mandate",
-      "version": "1.1.4",
+      "version": "1.1.5",
       "description": "The record of a grant: a standing yes that one actor may act for a person or organization, on stated terms,\nuntil it ends. It keeps who asked for it, who gave it and in what capacity, who holds it and who it is for; what it\ncovers in words, its three lines for that party, its limits and its end; its use as the product counts it; the\ngrant it sits inside or replaced; and who ended it and why. The Grant object composes this trait, and the importer\ncan propose it for another system's grant or consent record that keeps a state, an end and the agent or app that\nholds it, so every field lives here and a proposal can bind what the source has.\n\nThe state of the grant is not a field of this trait. It is the record's own lifecycle, through Stateful: for a\nGrant, requested, then active (or paused), declined or withdrawn, or expired when no one answers in time; a grant\nonce given ends revoked, expired or replaced. Its terms are not\nedited in place. A change of terms is a new grant that names the one it replaces, and a standing yes for one\naction is a new grant inside the first, with its own bounds and end.\n\nA reference to a person, an agent, an organization or another grant is an id and a kept name, so it still reads\nafter the person leaves or the grant ends. The kinds are the Actor trait's three words: person, agent or system.\nThe three lines follow the Agent's own: items separated by \"; \", and \"None\" when there are none. The money limits\nare whole numbers in the currency's minor units at two decimal places, so a currency with other decimals reads\nwrong. The end is kept three ways: the exact instant a product checks, the party's time zone, and one line in the\nparty's own words and zone, which is what people read.\n\nOODS Foundry keeps and shows this record. It does not check a grant against what an actor does, count its uses or\nspend, expire or renew one, stop a token or decide whether an action was allowed. A generated app's Revoke, Pause\nand Resume change the record when a person asks, and stop nothing outside it.",
       "category": "core",
       "tags": [
@@ -26454,7 +26474,7 @@
           "priority": null,
           "props": {
             "field": "granted_to_id",
-            "description": "Held by",
+            "caption": "Held by",
             "data-oods-omit-empty": true
           }
         },
@@ -26465,7 +26485,7 @@
           "priority": null,
           "props": {
             "field": "granted_for_id",
-            "description": "For",
+            "caption": "For",
             "data-oods-omit-empty": true
           }
         },
@@ -26476,7 +26496,7 @@
           "priority": null,
           "props": {
             "field": "ends_note",
-            "description": "Ends",
+            "caption": "Ends",
             "data-oods-omit-empty": true
           }
         },
@@ -27877,6 +27897,11 @@
       "metadata": {
         "changelog": [
           {
+            "version": "1.1.5",
+            "date": "2026-12-06",
+            "description": "Puts each caption above its value on a card, so a card reads each fact label first, as a list row does."
+          },
+          {
             "version": "1.1.4",
             "date": "2026-11-22",
             "description": "Corrects the reading order of a captioned fact on lists and cards."
@@ -27899,7 +27924,7 @@
         "maturity": "alpha",
         "accessibility": {
           "keyboard": "The record's facts add no interactive control; on an open grant, why it is ending is a labelled form input.",
-          "screenreader": "Each fact is read with its visible label, label first on a list row, the detail page and the form (\"Held by, Billing Agent\") and value first on a card (\"Billing Agent, Held by\")."
+          "screenreader": "Each fact is read with its visible label first, on a list row, a card, the detail page and the form (\"Held by, Billing Agent\")."
         },
         "regionsUsed": [
           "list",
@@ -30360,7 +30385,7 @@
     },
     {
       "name": "Remembered",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "description": "What an assistant or an agent keeps about a person, as the product that holds it shows it: what it says, who made it\nand how, the grant it is kept under, and what removing it would leave. A memory is a claim, not a fact: it may be\nwhat the person said or what the assistant concluded on its own, and the page says which. Where your product does\nnot say how a memory was made, the page reads \"Not known\", never as something the person said.\n\nOne memory is what its holder can remove by itself, as your product shows it: an entry, a summary or a file. A summary\nis one memory; OODS Foundry never splits it into facts. A memory gives no authority: a habit it records never stands in\nfor a yes.\n\nThe words appear only where the memory itself is shown, never in another record's kept name or in a history line, and\na removed memory holds none: no words, no note on its source and no statement from the person. Its page then says who\nremoved it and when, and what your product reports remains. The words are hidden if the record keeps a removal\ntime or its state is removed, forgotten, deleted or erased. Who it is about and when it was made are the only facts\nevery memory must hold. An instant is shown in UTC, labelled so.\n\nOODS Foundry models and shows this record. The memory lives in your product's own store: OODS Foundry does not store,\nremove, share or check a memory, and does not work out what removing it leaves. Removing a memory removes the entry,\nnot what it shaped.",
       "category": "core",
       "tags": [
@@ -30414,7 +30439,7 @@
           "priority": null,
           "props": {
             "field": "words",
-            "description": "What it says",
+            "caption": "What it says",
             "data-oods-omit-empty": true
           }
         },
@@ -30425,7 +30450,7 @@
           "priority": null,
           "props": {
             "field": "origin",
-            "description": "How it was made"
+            "caption": "How it was made"
           }
         },
         {
@@ -30435,7 +30460,7 @@
           "priority": null,
           "props": {
             "field": "kept_by_id",
-            "description": "Kept by",
+            "caption": "Kept by",
             "data-oods-omit-empty": true
           }
         },
@@ -31409,7 +31434,7 @@
         "maturity": "alpha",
         "accessibility": {
           "keyboard": "The memory's facts add no interactive control.",
-          "screenreader": "Each fact is read with its visible label, label first on a list row, the detail page and the form (\"How it was made, Said by the person it is about\") and value first on a card."
+          "screenreader": "Each fact is read with its visible label first, on a list row, a card, the detail page and the form (\"How it was made, Said by the person it is about\")."
         },
         "regionsUsed": [
           "list",
@@ -33324,7 +33349,7 @@
     },
     {
       "name": "Statusable",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "description": "Describes the status table a badge reads, with each domain's statuses, tones, labels and token sets. The working table ships in the component contracts. It includes a subscription map, an invoice map and a shared lifecycle table keyed by state name. A status badge defaults to the table's tone, label and icon. An unrecognized state defaults to neutral, with no icon. A caller can supply a tone or label.",
       "category": "visual",
       "tags": [
@@ -33562,6 +33587,16 @@
       "dependencies": [],
       "metadata": {
         "changelog": [
+          {
+            "version": "1.0.4",
+            "date": "2026-12-06",
+            "description": "Records 1.0.3 in its change history."
+          },
+          {
+            "version": "1.0.3",
+            "date": "2026-11-29",
+            "description": "Describes the shared status table a badge reads, what an unrecognized state shows and the settings OODS Foundry keeps."
+          },
           {
             "version": "1.0.2",
             "date": "2026-11-27",
@@ -36086,7 +36121,7 @@
     },
     {
       "name": "Grant",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "domain": "core.governance",
       "description": "A standing yes that one actor may act for a person or organization, on stated terms, until it ends.",
       "tags": [
@@ -36244,6 +36279,11 @@
         "steward": "Design team",
         "maturity": "alpha",
         "changelog": [
+          {
+            "version": "1.0.3",
+            "date": "2026-12-06",
+            "description": "The Tidewater grant's last use names the memory it kept by that memory's kept name as it now reads (\"Memory about Ruth Adeyemi, Oct 6, 2026, 9:00 AM UTC\")."
+          },
           {
             "version": "1.0.2",
             "date": "2026-11-27",
@@ -36790,7 +36830,7 @@
     },
     {
       "name": "Memory",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "domain": "core.governance",
       "description": "What an assistant or an agent keeps about a person, as the product that holds it shows it. A memory is a claim, not a fact.",
       "tags": [
@@ -36903,6 +36943,11 @@
           "timeline"
         ],
         "changelog": [
+          {
+            "version": "1.0.1",
+            "date": "2026-12-06",
+            "description": "Its kept names, and every time its Last happened summaries give, read as its page's field values do (\"Sep 28, 2026, 9:12 PM UTC\")."
+          },
           {
             "version": "1.0.0",
             "date": "2026-11-27",

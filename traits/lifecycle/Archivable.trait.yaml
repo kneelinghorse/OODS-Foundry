@@ -1,12 +1,13 @@
 trait:
   name: Archivable
-  version: 2.0.1
+  version: 2.0.2
   description: >-
     Whether a record is archived, when and why, as the product records it. A list dims archived rows and keeps
     them on their own Archived tab. A detail page shows the archive date and reason once a record is archived. A
-    card marks an archived record. A generated app's store sets is_archived and archived_at when it archives or
-    restores a record. Your product manages retention, the restore window, partial restore and purging. OODS
-    Foundry keeps those settings, applies none of them and deletes nothing.
+    card marks an archived record. A generated app's store sets the record's archive flag and archive time when it
+    archives or restores a record: is_archived and archived_at, or the fields an object binds them to. Your
+    product manages retention, the restore window, partial restore and purging. OODS Foundry keeps those
+    settings, applies none of them and deletes nothing.
   category: lifecycle
   tags:
     - lifecycle
@@ -211,7 +212,7 @@ dependencies:
 
 metadata:
   created: "2025-10-12"
-  updated: "2026-02-28"
+  updated: "2026-12-06"
   owners:
     - Lifecycle team
     - Compliance team

@@ -657,16 +657,20 @@ const registry: ReadonlyMap<string, ErrorDefinition> = new Map<string, ErrorDefi
     cause: 'Source, references, staging integrity, accepted proposals or composed batch failed validation.',
     fix: 'Read the source pointer or rollback details, correct the input, draft again and explicitly accept the intended objects.' }],
   // The approval-facts rule (s245-m02, s246-m01, traits/core/Decision): an answer is given only beside the five facts it is
-  // about, on its own screen and not in another tab or across a dialog's edge.
+  // about, on its own screen, in its tab panel and not across a dialog's edge.
   ['OODS-V221', { code: 'OODS-V221', category: 'validation', message: 'Approval answer screen leaves out a fact the record keeps', retryable: false, severity: 'error',
-    cause: 'A screen where an approval can be answered does not show, beside the answer, the thing, exactly what was shown, the level, the meaning, who is asking, or who it is asked for, though the record keeps it; a fact in another tab, in a dialog the answer is not in or on another screen is not beside it.',
-    fix: "Place the Decision trait's form views for the facts, or bind a node beside the answer to each fact the record keeps, on its screen, in its tab and inside the same dialog." }],
+    cause: 'A screen where an approval can be answered does not show, beside the answer, the thing, exactly what was shown, the level, the meaning, who is asking, or who it is asked for, though the record keeps it; a fact in a tab panel the answer is not in, in a dialog the answer is not in or on another screen is not beside it. An answer is a control that edits the record\'s status, or one of the actions its lifecycle declares (such as Approve or Decline) bound at the screen\'s root, which is in no tab panel; a button that is no declared action is not, since what it does is the product\'s own code.',
+    fix: "Place the Decision trait's form views for the facts, or bind a node to each fact the record keeps, beside the answer: on its screen, inside the same dialog, and in the answer's tab panel, which for an action bound at the screen's root means outside every Tabs with more than one panel." }],
   ['OODS-V222', { code: 'OODS-V222', category: 'validation', message: 'Approval record keeps no fact its answer screen should show', retryable: false, severity: 'warning',
     cause: 'The record keeps no field for the thing, exactly what was shown, the level, the meaning or who is asking, so the screen where an answer is given cannot show it.',
     fix: 'Bind the Decision field for each missing fact to a field the source keeps, or accept that the person answering sees only what the record keeps.' }],
   ['OODS-V223', { code: 'OODS-V223', category: 'validation', message: 'A screen control edits a fact its form only shows', retryable: false, severity: 'error',
     cause: 'A control binds a field that a form view of the registered object declares as a displayed fact.',
     fix: 'Show the field as text or leave it off the screen.' }],
+  // A screen keeps the kind of record it shows (s259-m01, settled 1.4): the object a description names must be registered.
+  ['OODS-V224', { code: 'OODS-V224', category: 'validation', message: 'Screen description names an object the registry does not hold', retryable: false, severity: 'error',
+    cause: 'The screen description names an object that no shipped or team definition registers, so its record rules cannot be applied.',
+    fix: "Use a name the message suggests or lists (names are case-sensitive), correct the definition if the message says it was refused, register the intended object, or delete the description's `object` field if the screen shows no registered object." }],
 
   // ── Conflict ────────────────────────────────────────────────────────────
   ['OODS-C001', { code: 'OODS-C001', category: 'conflict', message: 'Schema ref missing after compose', retryable: false, severity: 'error',

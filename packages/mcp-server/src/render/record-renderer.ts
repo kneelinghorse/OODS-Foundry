@@ -1,4 +1,4 @@
-import { statusFieldOf } from '../objects/field-bindings.js';
+import { archiveFieldOf, statusFieldOf } from '../objects/field-bindings.js';
 import { addressCollectionSummary, formatDateTime, formatReadOnlyValue, formatRecordLabel, formatReferenceLabel, selectOptionsWithValue, statusOptionsInOrder } from '@oods/component-contracts';
 import type { UiElement, UiSchema } from '../schemas/generated.js';
 import type { CodegenOptions } from '../codegen/types.js';
@@ -175,12 +175,14 @@ export function renderRecordBody(schema: UiSchema, options: CodegenOptions): str
   const states = hasStates ? ['success', 'loading', 'error', 'empty'] : ['success'];
   const contexts = schema.workflow?.screens ?? [{ id: schema.screens[0]!.id, context: '', route: '' }];
   const views: string[] = [];
+  // s259-m02: the Archived tab lists the records whose archive flag is set, under the name the team bound.
+  const archivedField = archiveFieldOf(schema.objectSchema);
   for (const context of contexts) {
     const single = schema.workflow ? { ...prepared, screens: prepared.screens.filter(screen => screen.id === context.id) as UiSchema['screens'] } : prepared;
     if (schema.workflow) single.screens = single.screens.map(screen => ({ ...screen, meta: { ...screen.meta, label: screenTitle(schema.workflow!.object, context.context) } })) as UiSchema['screens'];
     const base = schema.workflow ? seedPreviewModel({ schema: single, context: context.context, object: schema.workflow.object, workflowSchema: schema }) : options.sampleModel ?? deriveConsumerModel(schema);
     for (const state of states) {
-      const archivedRows = (options.sampleRecords ?? []).filter(record => record.is_archived).map(record => Object.fromEntries(Object.entries(record).map(([key, value]) => [snakeToCamel(key), value])));
+      const archivedRows = (options.sampleRecords ?? []).filter(record => record[archivedField]).map(record => Object.fromEntries(Object.entries(record).map(([key, value]) => [snakeToCamel(key), value])));
       const model = { ...base, archivedRows, uiState: state, ...(state === 'empty' ? { rows: [], events: [], archivedRows: [] } : {}) };
       const bound = bindRecordSchema(single, model, options.objectName ?? compositionObject(expanded));
       if (hasStates) {

@@ -242,7 +242,7 @@ function checkObject(document: Record<string, unknown>, result: Checked, availab
       return typeof bound === 'string' ? [[bound, field]] : [];
     }));
     const named = recordNameField(definition.object.name, shape.objectSchema ?? {}, definition);
-    if (named && Object.hasOwn(texts, named)) errors.push({ kind: 'invalid-field', path: `schema.${named}`, message: `${name}'s records would be named by ${named}, the memory's ${texts[named] === 'words' ? 'words' : texts[named] === 'source_note' ? 'note on its source' : 'statement from the person'}. A memory's words, its note on its source and the person's statement appear only where the memory itself is shown, never as the name other records keep for it: give it a name field of its own that never takes them, such as "Memory about Ruth Adeyemi, 14 Oct 2026, 09:12 UTC".` });
+    if (named && Object.hasOwn(texts, named)) errors.push({ kind: 'invalid-field', path: `schema.${named}`, message: `${name}'s records would be named by ${named}, the memory's ${texts[named] === 'words' ? 'words' : texts[named] === 'source_note' ? 'note on its source' : 'statement from the person'}. A memory's words, its note on its source and the person's statement appear only where the memory itself is shown, never as the name other records keep for it: give it a name field of its own that never takes them, such as "Memory about Ruth Adeyemi, Oct 14, 2026, 9:12 AM UTC".` });
   }
   const columns = definition.metadata.listColumns;
   if (columns !== undefined && (!Array.isArray(columns) || columns.some(column => !isMap(column) || typeof column.field !== 'string' || !Object.hasOwn(composed.schema, column.field) || (column.label !== undefined && typeof column.label !== 'string')))) {

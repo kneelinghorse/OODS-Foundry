@@ -8,7 +8,10 @@ import type { UiElement } from '../../src/schemas/generated.js';
 
 vi.mock('../../src/objects/object-loader.js', async importOriginal => {
   const original = await importOriginal<typeof import('../../src/objects/object-loader.js')>();
-  return { ...original, loadObject(name: string) {
+  // s259-m01: registered as a team's object is, listed with an entry beside its definition, so code_generate holds the
+  // description compose names it in to that object (a name the registry does not list is refused with OODS-V224).
+  return { ...original, listObjects: () => [...original.listObjects(), 'S192AuditSort'].sort(),
+    objectEntry: (name: string) => name === 'S192AuditSort' ? { ...original.objectEntry('Product')!, name } : original.objectEntry(name), loadObject(name: string) {
     if (name !== 'S192AuditSort') return original.loadObject(name);
     const object = structuredClone(original.loadObject('Product'));
     object.object.name = name;

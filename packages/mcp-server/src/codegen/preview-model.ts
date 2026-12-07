@@ -1,6 +1,7 @@
 import { recordCollectionEvents } from '@oods/component-contracts';
 import type { UiElement, UiSchema } from '../schemas/generated.js';
 import { snakeToCamel } from './binding-utils.js';
+import { archiveFieldOf, historyFieldOf } from '../objects/field-bindings.js';
 import { recordEventsProjection, recordEventAliases } from './collection-emitter.js';
 import { recordTitleField } from '../compose/record-label.js';
 import { resolveRelatedLists } from '../compose/related-records.js';
@@ -78,9 +79,11 @@ export function seedPreviewModel({ schema, context, object, workflowSchema, esta
   const model = deriveConsumerModel(schema, established);
   if (Array.isArray(established.rows)) model.collectionQuery = { page: 1, pageSize: Math.max(10, established.rows.length), total: established.rows.length };
   if (workflowSchema && context !== 'workflow' && object) {
-    const records = workflowSampleRecords(workflowSchema).filter(record => !record.is_archived);
+    // s259-m02: the archive flag and the history under the names the team bound (field-bindings.ts).
+    const archiveField = archiveFieldOf(workflowSchema.objectSchema);
+    const records = workflowSampleRecords(workflowSchema).filter(record => !record[archiveField]);
     const camel = (record: Record<string, unknown>) => Object.fromEntries(Object.entries(record).map(([key, value]) => [snakeToCamel(key), value]));
-    const shown = shownSampleRecord(records);
+    const shown = shownSampleRecord(records, archiveField);
     // Absence in the seed is meaningful (for example, an active record has no cancellation date).
     // Do not retain the consumer probe's invented values for omitted domain fields.
     for (const field of Object.keys(workflowSchema.objectSchema ?? {})) delete model[snakeToCamel(field)];
@@ -94,7 +97,7 @@ export function seedPreviewModel({ schema, context, object, workflowSchema, esta
     if (context === 'timeline' && !Object.hasOwn(established, 'events')) {
       const payment = schemaNodes(schema).find(node => node.component === 'PaymentEventTimeline');
       const payments = payment ? [{ field: payment.props?.lastPaymentField, title: 'Last payment' }, { field: payment.props?.nextPaymentField, title: 'Next payment' }].filter((entry): entry is { field: string; title: string } => typeof entry.field === 'string') : [];
-      model.events = recordCollectionEvents({ ...shown!, ...Object.fromEntries(Object.entries(recordEventAliases(schema.objectSchema ?? {})).map(([canonical, source]) => [canonical, shown?.[source]])) }, { payments, minorUnits: workflowSchema.workflow?.data.minorUnits });
+      model.events = recordCollectionEvents({ ...shown!, ...Object.fromEntries(Object.entries(recordEventAliases(schema.objectSchema ?? {})).map(([canonical, source]) => [canonical, shown?.[source]])) }, { historyField: historyFieldOf(workflowSchema.objectSchema), payments, minorUnits: workflowSchema.workflow?.data.minorUnits });
     }
     if (context === 'list' && !Object.hasOwn(established, 'rows')) {
       // s213-m01 (review finding 1): the list's sort control says "Name A–Z" before anyone sorts, so the seeded rows

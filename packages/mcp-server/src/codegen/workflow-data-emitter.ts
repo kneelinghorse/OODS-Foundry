@@ -1,6 +1,6 @@
-import { boundField, statusFieldOf } from '../objects/field-bindings.js';
+import { archiveFieldOf, archivedAtFieldOf, boundField, historyFieldOf, lastEventAtFieldOf, lastEventFieldOf, statusFieldOf } from '../objects/field-bindings.js';
 import { recordEventAliases } from './collection-emitter.js';
-import { javascriptSingleQuotedString } from './emission-safety.js';
+import { boundAccess, boundKey, javascriptSingleQuotedString } from './emission-safety.js';
 import { chartNodes } from './chart-declaration.js';
 import { VIZ_SVG_PROPS } from '@oods/component-contracts';
 import type { UiSchema, UiElement, FieldSchemaEntry } from '../schemas/generated.js';
@@ -127,8 +127,9 @@ export function sortRecordsAsStated<T extends Record<string, unknown>>(records: 
  * policy). s211-m02: the preview model and the chart a standalone screen bakes both take it, so the chart draws the
  * record on the page; it drew the first sample's payments beside the third record's price.
  */
-export function shownSampleRecord(records: ReadonlyArray<Record<string, unknown>>): Record<string, unknown> | undefined {
-  const live = records.filter(record => !record.is_archived);
+export function shownSampleRecord(records: ReadonlyArray<Record<string, unknown>>, archiveField = 'is_archived'): Record<string, unknown> | undefined {
+  // s259-m02: an archived record is the one its archive flag marks, under the name the object keeps it (archiveFieldOf).
+  const live = records.filter(record => !record[archiveField]);
   return live[2] ?? live[0];
 }
 
@@ -138,6 +139,14 @@ export function workflowDataFiles(schema: UiSchema): Array<{ path: string; conte
   const { idField } = workflow.data;
   const aliases = recordEventAliases(fields);
   const statusField = statusFieldOf(fields);
+  // s259-m02 (settled 2.2 to 2.5): the archive flag and its time, the history and the last event are read and written
+  // under the names the team bound (field-bindings.ts); a name that does not resolve is the trait's own, written as today.
+  const archiveField = archiveFieldOf(fields);
+  const archivedAtField = archivedAtFieldOf(fields);
+  const historyField = historyFieldOf(fields);
+  const lastEventField = lastEventFieldOf(fields);
+  const lastEventAtField = lastEventAtFieldOf(fields);
+  const keeps = (name: string) => Boolean(fields[name] && !fields[name]!.unavailable);
   const updatedField = aliases.updated_at ?? 'updated_at';
   const titleField = recordTitleField(workflow.object, fields, idField);
   const sortField = statedListSortField(schema, titleField);
@@ -145,10 +154,10 @@ export function workflowDataFiles(schema: UiSchema): Array<{ path: string; conte
   const nodes = (elements: UiElement[]): UiElement[] => elements.flatMap(node => [node, ...nodes(node.children ?? [])]);
   const declaredFilter = nodes(schema.screens).find(node => node.collectionControl === 'filter')?.props?.field;
   const filterField = typeof declaredFilter === 'string' && Object.hasOwn(fields, declaredFilter) ? declaredFilter : statusField;
-  const eventNames = workflow.data.recordedEvents?.length ? workflow.data.recordedEvents : fields.last_event?.enum?.map(String) ?? [];
+  const eventNames = workflow.data.recordedEvents?.length ? workflow.data.recordedEvents : fields[lastEventField]?.enum?.map(String) ?? [];
   // s220-m01 (#2458): a cancellation is the record's last event when its vocabulary names one (Subscription's
   // cancellation_requested); an edited, cancelled Subscription read "Last event: Payment received" a month earlier.
-  const cancelEvent = fields.last_event && !fields.last_event.unavailable ? eventNames.find(event => /cancel/.test(event)) : undefined;
+  const cancelEvent = keeps(lastEventField) ? eventNames.find(event => /cancel/.test(event)) : undefined;
   // s247-m01: an object that composes Cancellable and declares the order of its states is cancelled only from a state the
   // order lets move to where cancelling goes, as its detail's action bar offers it (cancellableStates, declared-order.ts).
   const cancelOrder = declaredCancelOrder(workflow.object);
@@ -259,7 +268,7 @@ ${chartNodes(schema.screens).length ? VIZ_SVG_PROPS.map(prop => `  ${prop}: ${ch
   };
 }
 export function history(record: DomainRecord): HistoryEntry[] {
-  const value = (record as Record<string, unknown>).state_history;
+  const value = ${boundAccess('(record as Record<string, unknown>)', historyField, 'state_history')};
   return Array.isArray(value) ? value.filter((entry): entry is HistoryEntry => !!entry && typeof entry === 'object' && typeof entry.to === 'string' && typeof entry.at === 'string') : [];
 }
 ${related ? `/**
@@ -302,7 +311,7 @@ export function createStore(options: StoreOptions = {}) {
     if (!previous) throw new Error('Cannot save a missing record');
     const values = record as Record<string, unknown>;
     const before = previous as Record<string, unknown>;
-    const changed = Object.keys(values).filter((name) => Object.hasOwn(fieldTypes, name) && name !== 'state_history' && name !== ${JSON.stringify(updatedField)} && JSON.stringify(values[name]) !== JSON.stringify(before[name]));${readOnly.length ? '' : '\n    if (changed.length === 0) return save(record);'}${order ? `
+    const changed = Object.keys(values).filter((name) => Object.hasOwn(fieldTypes, name) && name !== ${javascriptSingleQuotedString(historyField)} && name !== ${JSON.stringify(updatedField)} && JSON.stringify(values[name]) !== JSON.stringify(before[name]));${readOnly.length ? '' : '\n    if (changed.length === 0) return save(record);'}${order ? `
     // s249-m03 (Interface 10): the declared order is kept. A move it does not allow and any move out of a final state are
     // refused${locked.length ? ', and so is a change to how a final record ended' : ''}.
     const moving = changed.includes(${JSON.stringify(statusField)});
@@ -310,7 +319,7 @@ export function createStore(options: StoreOptions = {}) {
     if (isFinalState(stateOrder, ${status('before')}) && changed.some((name) => (${JSON.stringify(locked)} as readonly string[]).includes(name))) throw new Error("This ${stateWords.object}'s status is " + ((label) => label.charAt(0).toUpperCase() + label.slice(1))(String(stateWords.labels[String(${status('before')})] ?? ${status('before')}).replace(/[_-]+/g, ' ').toLowerCase()) + ', and how it ended stays as it was recorded.');` : ''}` : ''}${readOnly.length ? `
     const readOnlyChanged = (${JSON.stringify(readOnly)} as readonly string[]).filter((name) => JSON.stringify(values[name]) !== JSON.stringify(before[name]));
     if (readOnlyChanged.length) {
-      const labels = [...new Set(readOnlyChanged.map((name) => fieldLabels[name] ?? name))];
+      const labels = [...new Set(readOnlyChanged.map((name) => '“' + (fieldLabels[name] ?? name) + '”'))];
       const fields = labels.length > 1 ? labels.slice(0, -1).join(', ') + ' and ' + labels.at(-1) : labels[0];
       throw new Error("This ${recordNoun}'s " + fields + (labels.length > 1 ? ' are' : ' is') + ' kept as your product wrote ' + (labels.length > 1 ? 'them' : 'it') + ', and this app does not change ' + (labels.length > 1 ? 'them' : 'it') + '.');
     }
@@ -336,21 +345,21 @@ export function createStore(options: StoreOptions = {}) {
       if (field && !changed.includes(field)) target[field] = value;
     }`}
     if (changed.includes('currency') && Array.isArray(target.payment_history)) target.payment_history = target.payment_history.map((row) => row && typeof row === 'object' && !('currency' in row) ? { ...row, currency: before.currency } : row);` : ''}
-    if (Object.hasOwn(fieldTypes, 'state_history')) {
+    if (Object.hasOwn(fieldTypes, ${javascriptSingleQuotedString(historyField)})) {
       const status = String(target${statusField === 'status' ? '.status' : `[${JSON.stringify(statusField)}]`} ?? before${statusField === 'status' ? '.status' : `[${JSON.stringify(statusField)}]`} ?? '');
       const moved = changed.includes(${JSON.stringify(statusField)});
-      const entry: HistoryEntry = { title: moved ? enumOptionLabel(status${fields[statusField]?.enumLabels ? ', ' + JSON.stringify(fields[statusField]!.enumLabels) : ''}) : 'Updated', from: moved ? String(before${statusField === 'status' ? '.status' : `[${JSON.stringify(statusField)}]`} ?? '') : null, to: status, at, reason: 'Edited ' + Array.from(new Set(changed.map((name) => fieldLabels[name] ?? name))).join(', ')${billingCycle ? " + (restarted ? '; a new billing period started' : '')" : ''}, ...signature };
-      target.state_history = [...history(next), entry];
+      const entry: HistoryEntry = { title: moved ? enumOptionLabel(status${fields[statusField]?.enumLabels ? ', ' + JSON.stringify(fields[statusField]!.enumLabels) : ''}) : 'Updated', from: moved ? String(before${statusField === 'status' ? '.status' : `[${JSON.stringify(statusField)}]`} ?? '') : null, to: status, at, reason: 'Edited: ' + Array.from(new Set(changed.map((name) => fieldLabels[name] ?? name))).join(', ')${billingCycle ? " + (restarted ? '; a new billing period started' : '')" : ''}, ...signature };
+      ${boundAccess('target', historyField, 'state_history')} = [...history(next), entry];
     }
     const events: readonly string[] = ${JSON.stringify(eventNames)};
     const updateEvent = ${billingCycle ? "(restarted && events.includes('billing_cycle_started') ? 'billing_cycle_started' : undefined) ?? " : ''}events.find((event) => /updat|edit|profile|chang/.test(event));
-    if (updateEvent && Object.hasOwn(fieldTypes, 'last_event')) { target.last_event = updateEvent; if (Object.hasOwn(fieldTypes, 'last_event_at')) target.last_event_at = at; }
+    if (updateEvent && Object.hasOwn(fieldTypes, ${javascriptSingleQuotedString(lastEventField)})) { ${boundAccess('target', lastEventField, 'last_event')} = updateEvent; if (Object.hasOwn(fieldTypes, ${javascriptSingleQuotedString(lastEventAtField)})) ${boundAccess('target', lastEventAtField, 'last_event_at')} = at; }
     return save(next);
   };
   const setArchived = (id: string, archived: boolean) => {
     requireTrait('Archivable');
     const record = get(id);
-    Object.assign(record, { is_archived: archived, archived_at: archived ? now() : null });
+    Object.assign(record, { ${boundKey(archiveField, 'is_archived')}: archived, ${boundKey(archivedAtField, 'archived_at')}: archived ? now() : null });
     return save(record);
   };${stateActions.length ? `
   // s249-m03 (Interface 6): a declared action (a grant's Revoke) is one change: the new state, the note in its reason field
@@ -386,9 +395,9 @@ export function createStore(options: StoreOptions = {}) {
     const write = (target: Record<string, unknown>, reason: string) => {
       const entry: HistoryEntry = { title: stateWords.labels[action.to] ?? action.to, from: String(${status('target')} ?? ''), to: action.to, at, reason, ...signature };
       ${status('target')} = action.to;
-      if (action.bySeat && options.actor) for (const [suffix, value] of [['_id', options.actor.id], ['_name', options.actor.name], ['_kind', options.actor.kind]] as const) if (Object.hasOwn(fieldTypes, action.bySeat + suffix)) target[action.bySeat + suffix] = value;${fields.last_event && !fields.last_event.unavailable ? `
-      target.last_event = action.event;${fields.last_event_at && !fields.last_event_at.unavailable ? ' target.last_event_at = at;' : ''}` : ''}
-      if (Object.hasOwn(fieldTypes, 'state_history')) target.state_history = [...history(target as DomainRecord), entry];
+      if (action.bySeat && options.actor) for (const [suffix, value] of [['_id', options.actor.id], ['_name', options.actor.name], ['_kind', options.actor.kind]] as const) if (Object.hasOwn(fieldTypes, action.bySeat + suffix)) target[action.bySeat + suffix] = value;${keeps(lastEventField) ? `
+      ${boundAccess('target', lastEventField, 'last_event')} = action.event;${keeps(lastEventAtField) ? ` ${boundAccess('target', lastEventAtField, 'last_event_at')} = at;` : ''}` : ''}
+      if (Object.hasOwn(fieldTypes, ${javascriptSingleQuotedString(historyField)})) ${boundAccess('target', historyField, 'state_history')} = [...history(target as DomainRecord), entry];
       if (Object.hasOwn(fieldTypes, ${JSON.stringify(updatedField)})) target[${JSON.stringify(updatedField)}] = at;
     };
     const { moved } = inside(record, action);
@@ -445,7 +454,7 @@ export function createStore(options: StoreOptions = {}) {
       // One search rule (recordMatchesSearch): any text or number at any depth, its history included; never a key name.
       const filtered = records.filter((record) => {
         const values = record as Record<string, unknown>;
-        return Boolean(values.is_archived) === (query.archived ?? false)
+        return Boolean(${boundAccess('values', archiveField, 'is_archived')}) === (query.archived ?? false)
           && (!query.status || values${filterField === 'status' ? '.status' : `[${JSON.stringify(filterField)}]`} === query.status)
           && recordMatchesSearch(record, query.search);
       });
@@ -469,7 +478,7 @@ export function createStore(options: StoreOptions = {}) {
       const immediate = mode === 'immediate';
       const target = immediate ? '${cancelled}' : 'pending_cancellation';
       ${cancelFrom ? `// The object's declared order decides the states a record may be cancelled from.
-      if (values.is_archived || !(${JSON.stringify(cancelFrom)} as readonly string[]).includes(String(values${statusField === 'status' ? '.status' : `[${JSON.stringify(statusField)}]`}))) throw new Error('This record cannot be cancelled in its current state');` : `if (values.is_archived || values${statusField === 'status' ? '.status' : `[${JSON.stringify(statusField)}]`} === 'terminated' || values${statusField === 'status' ? '.status' : `[${JSON.stringify(statusField)}]`} === 'pending_cancellation' || (immediate && ['completed', '${cancelled}', 'final'].includes(String(values${statusField === 'status' ? '.status' : `[${JSON.stringify(statusField)}]`})))) throw new Error('This record cannot be cancelled in its current state');`}
+      if (${boundAccess('values', archiveField, 'is_archived')} || !(${JSON.stringify(cancelFrom)} as readonly string[]).includes(String(values${statusField === 'status' ? '.status' : `[${JSON.stringify(statusField)}]`}))) throw new Error('This record cannot be cancelled in its current state');` : `if (${boundAccess('values', archiveField, 'is_archived')} || values${statusField === 'status' ? '.status' : `[${JSON.stringify(statusField)}]`} === 'terminated' || values${statusField === 'status' ? '.status' : `[${JSON.stringify(statusField)}]`} === 'pending_cancellation' || (immediate && ['completed', '${cancelled}', 'final'].includes(String(values${statusField === 'status' ? '.status' : `[${JSON.stringify(statusField)}]`})))) throw new Error('This record cannot be cancelled in its current state');`}
       ${workflow.data.cancellationRequiresReason ? `if (!reason.trim()) throw new Error('Enter a cancellation reason');
       if (!code || (${JSON.stringify(workflow.data.cancellationReasonCodes ?? [])}.length > 0 && !(${JSON.stringify(workflow.data.cancellationReasonCodes ?? [])} as readonly string[]).includes(code))) throw new Error('Choose an allowed cancellation reason code');` : ''}
       const at = now();
@@ -477,7 +486,7 @@ export function createStore(options: StoreOptions = {}) {
       // Ending at the period's end cancels the renewal: a payment due at or after that end will not be taken.
       if (deferred && typeof ${access('values', 'next_payment_due_at', nextPayment)} === 'string' && typeof ${access('values', 'current_period_end', periodEnd)} === 'string' && Date.parse(${access('values', 'next_payment_due_at', nextPayment)}) >= Date.parse(${access('values', 'current_period_end', periodEnd)})) ${access('values', 'next_payment_due_at', nextPayment)} = undefined;` : ''}
       const entry: HistoryEntry = { title: enumOptionLabel(target${fields[statusField]?.enumLabels ? ', ' + JSON.stringify(fields[statusField]!.enumLabels) : ''}), from: String(values${statusField === 'status' ? '.status' : `[${JSON.stringify(statusField)}]`}), to: target, at, reason: reason.trim(), code, atPeriodEnd: deferred, ...signature };
-      Object.assign(record, { [${JSON.stringify(statusField)}]: target, ${cancellation('cancellation_reason', 'reason.trim()')}${cancellation('cancellation_reason_code', 'code')}${cancellation('cancel_at_period_end', 'deferred')}${cancellation('cancellation_requested_at', 'at')}${cancelEvent ? `last_event: ${JSON.stringify(cancelEvent)}, ${fields.last_event_at && !fields.last_event_at.unavailable ? 'last_event_at: at, ' : ''}` : ''}state_history: [...history(record), entry], [${JSON.stringify(updatedField)}]: at });
+      Object.assign(record, { [${JSON.stringify(statusField)}]: target, ${cancellation('cancellation_reason', 'reason.trim()')}${cancellation('cancellation_reason_code', 'code')}${cancellation('cancel_at_period_end', 'deferred')}${cancellation('cancellation_requested_at', 'at')}${cancelEvent ? `${boundKey(lastEventField, 'last_event')}: ${JSON.stringify(cancelEvent)}, ${keeps(lastEventAtField) ? `${boundKey(lastEventAtField, 'last_event_at')}: at, ` : ''}` : ''}${boundKey(historyField, 'state_history')}: [...history(record), entry], [${JSON.stringify(updatedField)}]: at });
       return save(record);
     },
     archive(id: string) { return setArchived(id, true); },

@@ -65,7 +65,7 @@ describe('core/Remembered is a shipped trait', () => {
     expect(listTraits()).toContain('Remembered');
     expect(listTraits()).toHaveLength(56);
     const trait = loadTrait('core/Remembered');
-    expect(trait.trait).toMatchObject({ name: 'Remembered', version: '1.0.1', category: 'core' });
+    expect(trait.trait).toMatchObject({ name: 'Remembered', version: '1.0.2', category: 'core' });
     expect(Object.keys(trait.schema)).toEqual(FIELDS);
     for (const field of FIELDS.filter(name => name.endsWith('_id'))) expect(trait.schema[field]!.type, field).toBe('string');
     for (const field of INSTANTS) expect(trait.schema[field]!.type, field).toBe('datetime');
@@ -117,7 +117,11 @@ describe('core/Remembered is a shipped trait', () => {
     expect(description).toContain('A memory is a claim, not a fact');
     expect(description).toContain('OODS Foundry does not store, remove, share or check a memory');
     expect(description).toContain('Removing a memory removes the entry, not what it shaped.');
-    expect(description).toContain('The words are hidden if the record keeps a removal time or its state is removed, forgotten, deleted or erased.');
+    // s259-m03 (settled 3.9, E3): OODS Foundry never says deleted, erased or forgotten in its own voice (settled 6),
+    // anywhere in the description but the one sentence that names the states a store may use.
+    const states = 'The words are hidden if the record keeps a removal time or its state is removed, forgotten, deleted or erased.';
+    expect(description.split(states)).toHaveLength(2);
+    expect(description.split(states).join(' ')).not.toMatch(/\b(?:deleted|erased|forgotten)\b/i);
   });
 });
 
@@ -126,7 +130,7 @@ describe('the record trait composed onto a team\'s own memory record, in every c
   const previous = { objects: process.env.OODS_OBJECTS_DIR, traits: process.env.OODS_TRAITS_DIR, store: process.env.MCP_SCHEMA_STORE_ROOT };
   // The full record comes first, so a preview that fell back on the first sample would show its facts on the others.
   const full: Record<string, unknown> = {
-    note_id: 'mem_ruth_pdf', name: 'Memory about Ruth Adeyemi, 14 Oct 2026, 09:12 UTC', status: 'active',
+    note_id: 'mem_ruth_pdf', name: 'Memory about Ruth Adeyemi, Oct 14, 2026, 9:12 AM UTC', status: 'active',
     words: 'Prefers one PDF of all invoices at the end of the month.', kind: 'entry', about_id: 'usr_ruth', about_name: 'Ruth Adeyemi', origin: 'told',
     made_by_id: 'usr_ruth', made_by_name: 'Ruth Adeyemi', made_by_kind: 'person', kept_by_id: 'agt_billing', kept_by_name: 'Billing Agent', kept_in: 'Tidewater support desk',
     kept_for_id: 'org_tidewater', kept_for_name: 'Tidewater Co-op', kept_for_kind: 'organization', grant_id: 'grt_tidewater', grant_name: 'Tidewater billing replies',
@@ -135,16 +139,16 @@ describe('the record trait composed onto a team\'s own memory record, in every c
     created_at: '2026-10-14T09:12:00Z', updated_at: '2026-10-14T09:12:00Z',
   };
   const unknown: Record<string, unknown> = {
-    note_id: 'mem_ruth_late', name: 'Memory about Ruth Adeyemi, 2 Nov 2026, 10:04 UTC', status: 'paused', words: 'Usually pays in the last week of the month.',
+    note_id: 'mem_ruth_late', name: 'Memory about Ruth Adeyemi, Nov 2, 2026, 10:04 AM UTC', status: 'paused', words: 'Usually pays in the last week of the month.',
     about_id: 'usr_ruth', about_name: 'Ruth Adeyemi', kept_by_id: 'agt_billing', kept_by_name: 'Billing Agent', created_at: '2026-11-02T10:04:00Z', updated_at: '2026-11-02T10:04:00Z',
   };
   const removed: Record<string, unknown> = {
-    note_id: 'mem_ruth_old', name: 'Memory about Ruth Adeyemi, 1 Sep 2026, 16:40 UTC', status: 'removed', about_id: 'usr_ruth', about_name: 'Ruth Adeyemi', origin: 'inferred',
+    note_id: 'mem_ruth_old', name: 'Memory about Ruth Adeyemi, Sep 1, 2026, 4:40 PM UTC', status: 'removed', about_id: 'usr_ruth', about_name: 'Ruth Adeyemi', origin: 'inferred',
     kept_by_id: 'agt_billing', kept_by_name: 'Billing Agent', removed_at: '2026-11-12T08:00:00Z', removed_by_id: 'usr_ruth', removed_by_name: 'Ruth Adeyemi', removed_by_kind: 'person',
     remains: 'A log of the removal is kept until 12 Dec.', created_at: '2026-09-01T16:40:00Z', updated_at: '2026-11-12T08:00:00Z',
   };
   // A product that still sends a removed memory's words: they are shown nowhere.
-  const leaky: Record<string, unknown> = { ...removed, note_id: 'mem_ruth_leak', name: 'Memory about Ruth Adeyemi, 3 Sep 2026, 11:00 UTC', remains: undefined,
+  const leaky: Record<string, unknown> = { ...removed, note_id: 'mem_ruth_leak', name: 'Memory about Ruth Adeyemi, Sep 3, 2026, 11:00 AM UTC', remains: undefined,
     words: 'Has two overdue invoices from August.', source_note: 'A chat on 3 Sep', persons_statement: 'They were paid on 4 Sep.', removing_leaves: 'Replies it shaped are unchanged.' };
   const yamlSample = (sample: Record<string, unknown>) => dump([JSON.parse(JSON.stringify(sample))]).trimEnd().split('\n').map(line => `  ${line}`).join('\n');
 
@@ -257,6 +261,17 @@ describe('the record trait composed onto a team\'s own memory record, in every c
     }
   });
 
+  it('places the words, how it was made and who keeps it on a list row and a card, each caption before its value', async () => {
+    // s259-m03 (settled 3.7): a card reads each caption before its value, as a list row does.
+    for (const context of ['list', 'card'] as const) {
+      const page = await pages(context, [full]);
+      for (const renderer of RENDERERS) {
+        inOrder(shown(page[renderer]), [full.name as string, 'What it says', 'Prefers one PDF of all invoices at the end of the month.', 'How it was made',
+          'Said by the person it is about', 'Kept by', 'Billing Agent'], `${renderer} ${context}`);
+      }
+    }
+  });
+
   it('reads "Not known" where the product does not say how a memory was made, on a list row, a card and the detail page, never another memory\'s origin', async () => {
     for (const context of ['list', 'card', 'detail'] as const) {
       const page = await pages(context, context === 'list' ? [full, unknown] : [unknown]);
@@ -264,7 +279,8 @@ describe('the record trait composed onto a team\'s own memory record, in every c
         const body = shown(page[renderer]);
         const where = `${renderer} ${context}`;
         expect(body, where).toContain('Usually pays in the last week of the month.');
-        expect(body, where).toMatch(/How it was made ?Not known|Not known ?How it was made/);
+        // s259-m03 (settled 3.7): a card reads the caption before its value too, so every place reads it first.
+        expect(body, where).toMatch(/How it was made ?Not known/);
         // The first sample's facts never stand in for the ones this memory's product did not report.
         if (context !== 'list') {
           expect(body, where).not.toMatch(new RegExp(Object.values(ORIGINS).join('|')));
@@ -342,12 +358,12 @@ describe('the record trait composed onto a team\'s own memory record, in every c
   it('keeps the memory\'s name, never its words, on a record that points at it', async () => {
     for (const context of ['detail', 'list'] as const) {
       const schema = await composed('Reply', context);
-      expect(schema.objectSchema?.memory_id?.referenceLabels).toEqual(expect.objectContaining({ mem_ruth_pdf: 'Memory about Ruth Adeyemi, 14 Oct 2026, 09:12 UTC' }));
+      expect(schema.objectSchema?.memory_id?.referenceLabels).toEqual(expect.objectContaining({ mem_ruth_pdf: 'Memory about Ruth Adeyemi, Oct 14, 2026, 9:12 AM UTC' }));
       expect(JSON.stringify(schema)).not.toMatch(/Prefers one PDF|Usually pays|Has two overdue invoices/);
     }
     const page = await pages('detail', [{ reply_id: 'rpl_1', name: 'Reply about the October invoice', memory_id: 'mem_ruth_pdf' }], 'Reply');
     for (const renderer of RENDERERS) {
-      expect(shown(page[renderer]), renderer).toContain('Memory about Ruth Adeyemi, 14 Oct 2026, 09:12 UTC');
+      expect(shown(page[renderer]), renderer).toContain('Memory about Ruth Adeyemi, Oct 14, 2026, 9:12 AM UTC');
       expect(page[renderer], renderer).not.toContain('Prefers one PDF');
     }
   });

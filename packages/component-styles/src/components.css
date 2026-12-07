@@ -1611,6 +1611,16 @@
   color: var(--cmp-text-secondary, GrayText);
   font-size: var(--sys-text-size-sm, 0.875rem);
 }
+/* On a card each fact's caption sits above its value and takes the smaller, quieter style its description had. It sits
+   closer to its own value than to the fact before it, so it reads as that value's label. A list row's caption reads
+   inline before its value and keeps its own style. */
+:where([data-oods-component='Card'] [data-oods-component='LabelCell']:has(> [data-oods-label-cell-caption])) {
+  gap: var(--sys-control-gap-compact, 0.25rem);
+}
+:where([data-oods-component='Card'] [data-oods-component='LabelCell']) > [data-oods-label-cell-caption] {
+  color: var(--cmp-text-secondary, GrayText);
+  font-size: var(--sys-text-size-sm, 0.875rem);
+}
 :where([data-oods-form-label]) { font-weight: var(--ref-typography-weights-medium, 500); }
 
 :where([data-oods-component='LabelCell'], [data-oods-component='FormLabelGroup']) {

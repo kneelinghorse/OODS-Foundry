@@ -4,6 +4,7 @@ import { fieldLabel } from './label-generator.js';
 import { enumOptionLabel } from './internal-fields.js';
 import { recordNameField, recordSummaryField } from './record-label.js';
 import { fallbackKeyField } from '../objects/record-identity.js';
+import { historyFieldOf } from '../objects/field-bindings.js';
 
 const walk = (nodes: UiElement[]): UiElement[] => nodes.flatMap(node => [node, ...walk(node.children ?? [])]);
 
@@ -199,7 +200,9 @@ export function populateCollections(schema: UiSchema, context: string, objectNam
       if (money?.currencyField) header.children.push(money.minorUnits
         ? { id: `${header.id}-billing`, component: 'BillingSummaryBadge', props: { amountField: 'amount', currencyField: money.currencyField, intervalField: 'billing_interval', minorUnits: money.minorUnits } }
         : { id: `${header.id}-billing`, component: 'PriceBadge', props: { amountField: 'amount', currencyField: money.currencyField } });
-      entries.collection = { source: 'events', keyField: 'id', labelField: 'title', historyField: fields.state_history ? 'state_history' : undefined };
+      // s259-m02: the record's history under the name the team bound (historyFieldOf).
+      const historyField = historyFieldOf(fields);
+      entries.collection = { source: 'events', keyField: 'id', labelField: 'title', historyField: fields[historyField] ? historyField : undefined };
       if (payment) payment.collectionControl = 'payment-event';
       entries.children = [
         { id: `${entries.id}-entry`, component: 'Card', collectionControl: 'event', children: [...(payment ? [payment] : [])] },

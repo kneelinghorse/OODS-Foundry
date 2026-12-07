@@ -214,7 +214,7 @@ describe('the four pages say what Interface 4 says', () => {
       // s250-m03: the closures of grants for the organization (the third part of the Grant story).
       'Closures of grants for Tidewater Co-op (0)']);
     // s255-m03: the grant's last use is the summary kept under it on 6 Oct, by its kept name; no memory is listed here.
-    expect(tidewater.text).toContain('Tidewater invoices and payments Active Billing Agent · Invoices and payments · 6 Oct: kept Memory about Ruth Adeyemi, 6 Oct 2026, 09:00 UTC Ends: At the end of 31 Dec 2026, Tauranga time 1 grant inside it Resend returned transfers Active Billing Agent · Resend a payment the bank returned · No uses counted');
+    expect(tidewater.text).toContain('Tidewater invoices and payments Active Billing Agent · Invoices and payments · 6 Oct: kept Memory about Ruth Adeyemi, Oct 6, 2026, 9:00 AM UTC Ends: At the end of 31 Dec 2026, Tauranga time 1 grant inside it Resend returned transfers Active Billing Agent · Resend a payment the bank returned · No uses counted');
     expect(tidewater.text).toContain('Subscriptions for Tidewater Co-op (1) Enterprise Active');
     expect(tidewater.notes).toEqual(['These lists show only records here that name Tidewater Co-op by id; records that hold the name only in words, or that another product keeps, are not listed.']);
     // An empty list names the seat it read; a standing list emptied by ended grants says so.

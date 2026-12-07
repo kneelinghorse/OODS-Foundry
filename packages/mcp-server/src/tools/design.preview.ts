@@ -8,6 +8,7 @@ import type { SubstitutionContractReport } from '@oods/component-contracts';
 import { preparePreviewComponents, refreshPreviewMappings } from '../lib/preview-components.js';
 import { seedPreviewModel } from '../codegen/preview-model.js';
 import { shownSampleRecord, workflowSampleRecords } from '../codegen/workflow-data-emitter.js';
+import { archiveFieldOf } from '../objects/field-bindings.js';
 import { snakeToCamel } from '../codegen/binding-utils.js';
 import { assertRunMatches, readRunView, selectRunRecord, type RunView, type RunViewObject } from '../lib/run-view.js';
 import { certifyPlacedCharts } from '../lib/measurements.js';
@@ -186,7 +187,7 @@ export async function handle(input: DesignPreviewInputSchema.DesignPreviewInput,
   // s211-m02: a standalone screen's placed chart is drawn from the seed record its page shows, so both are one record.
   // Read only when a chart is generated or certified.
   const shownRecord = async () => chartScoped && !runView && !comparisonView
-    ? workflowSeed().then(schema => schema ? shownSampleRecord(workflowSampleRecords(schema)) : undefined)
+    ? workflowSeed().then(schema => schema ? shownSampleRecord(workflowSampleRecords(schema), archiveFieldOf(schema.objectSchema)) : undefined)
     : undefined;
 
   // The deterministic field model, seeded once per version with the same policy as the design loop.

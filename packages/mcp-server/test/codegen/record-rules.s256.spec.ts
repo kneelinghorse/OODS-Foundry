@@ -33,10 +33,16 @@ describe('code_generate applies record rules to named, registered objects', () =
       node.children = node.children?.filter(child => child.props?.field !== 'shown');
     }
     for (const framework of FRAMEWORKS) deny(await generateOf(schema, framework), 'OODS-V221', APPROVAL_OMISSIONS);
-    // The user must name the registered object in the same form as the composer. Editing another screen is still allowed.
+    // s259-m01 (settled 1.10): the description keeps the object compose named, so a renamed root, and then a retitled one,
+    // is still held to the rule. With the reference removed, each names no object and generates as in 0.22.0.
     schema.screens[0]!.id = 'custom-response';
-    expect((await generateOf(schema)).status).toBe('ok');
+    for (const framework of FRAMEWORKS) deny(await generateOf(schema, framework), 'OODS-V221', APPROVAL_OMISSIONS);
+    const renamed = structuredClone(schema);
+    delete renamed.object;
+    expect((await generateOf(renamed)).status).toBe('ok');
     schema.screens[0]!.meta = { label: 'Custom response' };
+    for (const framework of FRAMEWORKS) deny(await generateOf(schema, framework), 'OODS-V221', APPROVAL_OMISSIONS);
+    delete schema.object;
     expect((await generateOf(schema)).status).toBe('ok');
   });
 
@@ -163,7 +169,7 @@ describe('history names the missing grant on a line for another party', () => {
   it('prints the gap and a named grant in the timeline in all three renderers', async () => {
     const schema = await composed('Subscription', 'timeline');
     const model = seedPreviewModel({ schema, context: 'timeline', object: 'Subscription' });
-    const line = { title: 'Updated', at: '2026-11-28T12:00:00Z', to: 'active', reason: 'Edited Plan name', ...unsigned };
+    const line = { title: 'Updated', at: '2026-11-28T12:00:00Z', to: 'active', reason: 'Edited: Plan name', ...unsigned };
     const events = recordCollectionEvents({
       state_history: [line, { ...line, grant_name: 'Tidewater invoices and payments' }],
     }, { historyField: 'state_history' });
