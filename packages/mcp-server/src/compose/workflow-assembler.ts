@@ -4,7 +4,7 @@ import type { DesignComposeInput, DesignComposeOutput } from '../tools/design.co
 import { cancellationMode } from '../objects/cancellation-mode.js';
 import { composeObject } from '../objects/trait-composer.js';
 import { loadObject } from '../objects/object-loader.js';
-import { fallbackKeyField } from '../objects/record-identity.js';
+import { declaredKeyField, fallbackKeyField } from '../objects/record-identity.js';
 import { supportsContext } from '../objects/supported-contexts.js';
 import { handle as validate } from '../tools/repl.validate.js';
 import { createSchemaRef, describeSchemaRef } from '../tools/schema-ref.js';
@@ -34,8 +34,11 @@ function workflowData(first: DesignComposeOutput): WorkflowData {
   const cancellation = parameters('Cancellable');
   const addressable = parameters('Addressable');
   const fields = first.schema.objectSchema ?? {};
+  const declaredKey = declaredKeyField(definition);
   const idField = Object.keys(fields).find((field) => field === 'id')
     ?? Object.keys(fields).find((field) => field === `${object.object.name.toLowerCase()}_id`)
+    ?? Object.keys(fields).find((field) => field === `${object.object.name.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase()}_id`)
+    ?? (declaredKey && fields[declaredKey] ? declaredKey : undefined)
     ?? Object.keys(fields).find((field) => field.endsWith('_id'))
     ?? fallbackKeyField(fields)!;
   return {
@@ -134,7 +137,14 @@ export async function assembleWorkflow(
   }
   // s259-m01 (settled 1.2): a workflow names its object only through workflow.object, never its screens' top-level object.
   const { object: _screenObject, ...firstSchema } = first.schema;
-  const schema: UiSchema = { ...firstSchema, screens: [screens[0]!, ...screens.slice(1)], workflow };
+  // Keep fields bound on any screen. The list's entries describe the shared record when screens disagree.
+  const objectSchema = { ...firstSchema.objectSchema };
+  for (const result of results.slice(1)) {
+    for (const [field, entry] of Object.entries(result.schema.objectSchema ?? {})) {
+      if (!Object.hasOwn(objectSchema, field)) objectSchema[field] = entry;
+    }
+  }
+  const schema: UiSchema = { ...firstSchema, objectSchema, screens: [screens[0]!, ...screens.slice(1)], workflow };
   let validation: DesignComposeOutput['validation'] = { status: 'skipped' };
   if (input.options?.validate !== false) {
     const result = await validate({ mode: 'full', schema, options: { checkComponents: true } });

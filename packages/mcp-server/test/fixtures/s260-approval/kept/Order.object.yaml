@@ -1,0 +1,12 @@
+object: { name: Order, version: 1.0.0, domain: test, description: A team's order, keyed by its number. }
+schema:
+  customer_id: { type: string, required: true, description: The customer who placed it. }
+  order_number: { type: string, required: true, description: The order's number. }
+  total: { type: number, required: true, description: What it costs. }
+semantics:
+  order_number: { semantic_type: text.label, token_mapping: tokenMap(text.label.primary) }
+samples:
+  - { customer_id: c_1, order_number: A-1, total: 10 }
+  - { customer_id: c_1, order_number: A-2, total: 12 }
+metadata:
+  supportedContexts: [list, detail, form]

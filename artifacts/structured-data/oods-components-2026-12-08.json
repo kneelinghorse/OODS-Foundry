@@ -8,7 +8,7 @@
     "approvedRuntimeCensus": null,
     "classificationStatus": "proposed-awaiting-approval"
   },
-  "generatedAt": "2026-12-07T08:22:55Z",
+  "generatedAt": "2026-12-08T16:32:49Z",
   "stats": {
     "componentCount": 114,
     "traitCount": 56,
@@ -22325,7 +22325,7 @@
     },
     {
       "name": "Colorized",
-      "version": "2.0.5",
+      "version": "2.0.6",
       "description": "A status's tone and its colour tokens, kept as fields of an object.\ncolorStates names the tones the object may use, and color_state the tone a record is in. Its components show the tone as a swatch on a list row, a legend on the detail page, a picker on the form and a badge on a card, with visible state labels. A status badge placed by another trait defaults to the tone from the component contracts' shared status table. The table holds a subscription map, an invoice map and the lifecycle table. An unrecognized state defaults to neutral, with no icon. A caller can supply an explicit tone.\nStatus text is graded at 4.5:1 and status icons at 3:1 (WCAG AA), on their own surface and on the canvas, raised and subtle panels. The test suite grades the shipped brands in light and dark. brand_read validates a team's brand and brand_create grades it at creation. OODS Foundry does not enforce contrast on an individual screen. AAA is never graded.",
       "category": "visual",
       "tags": [
@@ -22392,7 +22392,7 @@
           "name": "colorStates",
           "type": "string[]",
           "required": true,
-          "description": "Semantic tone keys that define the palette of status colors available to this object.\nEach key maps to a --cmp-status-{tone}-{surface|border|text|icon} token set.\nMust be a subset of the canonical tones defined in the status token layer.\n",
+          "description": "Semantic tone keys that define the palette of status colors available to this object. Each key maps to the --sys-status-{tone}-surface, -border, -text and -icon tokens. Must be a subset of the canonical tones defined in the status token layer.",
           "default": [
             "neutral",
             "info",
@@ -22553,6 +22553,11 @@
       "metadata": {
         "changelog": [
           {
+            "version": "2.0.6",
+            "date": "2026-12-08",
+            "description": "Names the system status tokens in the colorStates parameter description."
+          },
+          {
             "version": "2.0.5",
             "date": "2026-12-06",
             "description": "Records 2.0.4 in its change history, and names OODS Foundry in full in its description."
@@ -22579,7 +22584,7 @@
           }
         ],
         "created": "2025-10-12",
-        "updated": "2026-12-06",
+        "updated": "2026-12-08",
         "owners": [
           "Design team",
           "Engineering team"

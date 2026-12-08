@@ -29,7 +29,7 @@ import type { FieldSchemaEntry } from '../schemas/generated.js';
 import { recordNameField } from './record-label.js';
 import { fieldLabel } from './label-generator.js';
 import { declaredMoney } from './declared-money.js';
-import { statusFieldOf } from '../objects/field-bindings.js';
+import { historyFieldOf, statusFieldOf } from '../objects/field-bindings.js';
 import { statusTableOf } from './status-table.js';
 
 export type Finality = RelatedFinality;
@@ -44,14 +44,17 @@ type Described = { definition: ObjectDefinition; shape: RelatedShape; composed: 
 const cache = new WeakMap<ObjectDefinition, Omit<Described, 'definition'>>();
 
 /** The shape related-list checks read: the composed fields, the lifecycle's states and declared order, and the own id. */
-export function shapeOfDefinition(definition: ObjectDefinition, composed: Pick<ComposedObject, 'schema'>): RelatedShape {
+export function shapeOfDefinition(definition: ObjectDefinition, composed: Pick<ComposedObject, 'schema'> & Partial<Pick<ComposedObject, 'semantics'>>): RelatedShape {
   const lifecycle = definition.traits.find(trait => short(trait.name) === 'Stateful')?.parameters as Record<string, unknown> | undefined;
   const states = Array.isArray(lifecycle?.states) ? lifecycle!.states.map(String) : undefined;
   const rules = lifecycle?.transitionRules;
   const order = rules && typeof rules === 'object' && !Array.isArray(rules)
     ? Object.fromEntries(Object.entries(rules as Record<string, unknown>).map(([from, targets]) => [from, Array.isArray(targets) ? targets.map(String) : []])) : undefined;
   const key = recordKeyField(definition);
-  return { name: definition.object.name, fields: composed.schema, ...(states ? { states } : {}), ...(order ? { order } : {}), ...(key ? { key } : {}) };
+  const history = Object.keys(composed.schema).find(field =>
+    (composed.semantics ?? definition.semantics)[field]?.semantic_type === 'timeline.state_transition')
+    ?? (Object.hasOwn(composed.schema, 'state_history') ? 'state_history' : undefined);
+  return { name: definition.object.name, fields: composed.schema, ...(history ? { history } : {}), ...(states ? { states } : {}), ...(order ? { order } : {}), ...(key ? { key } : {}) };
 }
 
 /** What a related list needs to know of a registered object, or undefined when no such object composes. */
@@ -75,6 +78,7 @@ function described(name: string): Described | undefined {
     // The table its rows' badges read, as its own record's badge reads it (compose/status-table.ts); the lifecycle table is
     // the core's default, so it is named only when it is another.
     const statusField = statusFieldOf(fields);
+    const historyField = historyFieldOf(fields);
     const statusDomain = statusTableOf(fields[statusField]?.semanticType);
     const statusLabels = composed.semantics[statusField]?.ui_hints?.enumLabels;
     const labels = Object.fromEntries(Object.keys(fields).map(field => {
@@ -85,6 +89,7 @@ function described(name: string): Described | undefined {
       name: definition.object.name, ...(shape.key ? { key: shape.key } : {}), ...(titleField ? { titleField } : {}), ...(shape.order ? { order: shape.order } : {}),
       ...(statusLabels && typeof statusLabels === 'object' && !Array.isArray(statusLabels) ? { statusLabels } : {}),
       ...(statusField === 'status' ? {} : { statusField }),
+      ...(historyField === 'state_history' ? {} : { historyField }),
       instantFields, dateOnlyFields, noun: { one: noun, other: `${noun}s` }, ...(statusDomain !== 'lifecycle' ? { statusDomain } : {}),
     } };
     cache.set(definition, known);
@@ -197,7 +202,7 @@ function copiedFields(object: RelatedObject, lists: readonly RelatedList[], from
     if (!sourceNames(source.from).includes(from)) continue;
     if (source.via && !historyKey(source.via)) fields.add(source.via);
     // s250-m01: a source that carries its records' whole history (lines) copies it too.
-    if ((source.via && historyKey(source.via)) || source.lines || list.finality || list.afterEnd) fields.add('state_history');
+    if ((source.via && historyKey(source.via)) || source.lines || list.finality || list.afterEnd) fields.add(object.historyField ?? 'state_history');
     for (const field of [...Object.keys(source.when ?? {}), ...(source.exclude ?? []), source.order, source.inner, typeof source.row?.time === 'string' ? source.row.time : source.row?.time?.field]) if (field) fields.add(field);
     for (const item of source.row?.line ?? []) {
       if (typeof item === 'string') fields.add(item);

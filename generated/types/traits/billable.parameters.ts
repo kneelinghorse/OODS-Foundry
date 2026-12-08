@@ -5,17 +5,17 @@
  */
 export interface BillableTraitParameters {
   /**
-   * ISO 4217 currency code applied when no currency is provided by data.
+   * ISO 4217 currency code used when a value is not explicitly provided.
    */
   defaultCurrency?: string;
   /**
-   * Allowed billing interval identifiers (e.g., monthly, yearly).
+   * Allowed billing interval values that downstream objects may select.
    *
    * @minItems 1
    */
   billingIntervals?: [string, ...string[]];
   /**
-   * Number of fractional units comprising a single currency unit (typically 100).
+   * Number of fractional units that constitute a single major currency unit (e.g., 100 for cents).
    */
   minorUnits?: number;
   /**

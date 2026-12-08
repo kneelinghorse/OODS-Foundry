@@ -121,7 +121,7 @@ export async function handle(input: SchemaSaveInput): Promise<SchemaSaveOutput> 
   if (!resolved.ok) {
     const { code, message } = unavailableSchemaRef(input.schemaRef, resolved.reason);
     // Saving needs the ref itself, so the next step is only to compose again (and save that ref at once).
-    throw new ToolError(code, `${message} Run design.compose again in this conversation and save the new schemaRef right away.`, { schemaRef: input.schemaRef });
+    throw new ToolError(code, `${message} Run design_compose again in this conversation and save the new schemaRef right away.`, { schemaRef: input.schemaRef });
   }
 
   const store = getStore();

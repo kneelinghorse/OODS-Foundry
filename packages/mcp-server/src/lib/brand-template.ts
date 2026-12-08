@@ -367,7 +367,7 @@ export function checkBrand(options: BrandCheckOptions): { report: BrandValidatio
     const taken = [...new Set([...knownBrands(), ...folderBrands()])].find(existing => existing.toLowerCase() === brandId.toLowerCase());
     if (taken) {
       issues.push({ rule: 'brand-id-taken', message: taken === brandId
-        ? `Brand ${brandId} already exists; create never replaces a brand (change one with brand.apply).`
+        ? `Brand ${brandId} already exists; create never replaces a brand (change one with brand_apply).`
         : `"${brandId}" differs from the existing brand ${taken} only by case, so their CSS variable names would collide.` });
     }
   }

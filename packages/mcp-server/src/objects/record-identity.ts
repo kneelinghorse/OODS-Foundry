@@ -18,6 +18,13 @@ export function fallbackKeyField(fields: Record<string, KeyCandidate>): string |
   return keys.find(key => identifyingValue(fields[key])) ?? keys[0];
 }
 
+/** A single non-boolean field explicitly marked as the object's key. */
+export function declaredKeyField(definition: Pick<ObjectDefinition, 'schema' | 'semantics'>): string | undefined {
+  const keys = Object.keys(definition.schema).filter(key =>
+    definition.semantics[key]?.ui_hints?.primaryKey === true && !/^boolean\??$/.test(definition.schema[key].type));
+  return keys.length === 1 ? keys[0] : undefined;
+}
+
 /** Samples and relationship editors must use the same target key, independent of field order. */
 export function recordKeyField(definition: Pick<ObjectDefinition, 'schema' | 'semantics'>): string | undefined {
   const keys = Object.keys(definition.schema);

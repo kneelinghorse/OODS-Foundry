@@ -1739,8 +1739,10 @@
   width: 100%;
   align-items: center;
   gap: var(--space-2, 0.5rem);
-  /* Retain archived dimming without dropping its label below 4.5:1. */
-  opacity: var(--status-archive-overlay-opacity, 0.7);
+}
+/* The Archived badge and the subtle title mark the row while each other node keeps its own contrast. */
+[data-oods-component='ArchivedRowOverlay'][data-archived='true'] > .oods-collection-row > .oods-text {
+  color: var(--sys-text-subtle, GrayText);
 }
 [data-oods-component='ArchivedRowOverlay'] > .oods-collection-row { flex: 1; min-width: 0; }
 /* The archived card owns both the interactive row and its status badge. */

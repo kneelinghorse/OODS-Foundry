@@ -5,7 +5,7 @@
  */
 export interface ColorizedTraitParameters {
   /**
-   * Semantic tone keys defining the palette of status colors. Maps to --cmp-status-{tone}-* tokens.
+   * Semantic tone keys that define the palette of status colors available to this object. Each key maps to the --sys-status-{tone}-surface, -border, -text and -icon tokens. Must be a subset of the canonical tones defined in the status token layer.
    *
    * @minItems 1
    * @maxItems 8

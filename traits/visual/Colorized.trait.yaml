@@ -1,6 +1,6 @@
 trait:
   name: Colorized
-  version: 2.0.5
+  version: 2.0.6
   description: >-
     A status's tone and its colour tokens, kept as fields of an object.
 
@@ -28,10 +28,10 @@ parameters:
   - name: colorStates
     type: string[]
     required: true
-    description: |
-      Semantic tone keys that define the palette of status colors available to this object.
-      Each key maps to a --cmp-status-{tone}-{surface|border|text|icon} token set.
-      Must be a subset of the canonical tones defined in the status token layer.
+    description: >-
+      Semantic tone keys that define the palette of status colors available to this object. Each key maps to the
+      --sys-status-{tone}-surface, -border, -text and -icon tokens. Must be a subset of the canonical tones defined
+      in the status token layer.
     default:
       - neutral
       - info
@@ -231,6 +231,9 @@ dependencies:
 
 metadata:
   changelog:
+    - version: 2.0.6
+      date: "2026-12-08"
+      description: "Names the system status tokens in the colorStates parameter description."
     - version: 2.0.5
       date: "2026-12-06"
       description: "Records 2.0.4 in its change history, and names OODS Foundry in full in its description."
@@ -247,7 +250,7 @@ metadata:
       date: "2026-11-23"
       description: "Uses “Past due” as its example, and describes the badge’s visible state text and the keyboard controls it places."
   created: "2025-10-12"
-  updated: "2026-12-06"
+  updated: "2026-12-08"
   owners:
     - Design team
     - Engineering team

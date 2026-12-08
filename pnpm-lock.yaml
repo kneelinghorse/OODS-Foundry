@@ -337,11 +337,11 @@ importers:
   packages/component-styles:
     dependencies:
       '@oods/tokens':
-        specifier: 0.23.0
+        specifier: 0.24.0
         version: link:../tokens
     devDependencies:
       '@oods/component-contracts':
-        specifier: 0.23.0
+        specifier: 0.24.0
         version: link:../component-contracts
       playwright:
         specifier: ^1.56.1
@@ -350,10 +350,10 @@ importers:
   packages/components-react:
     dependencies:
       '@oods/component-contracts':
-        specifier: 0.23.0
+        specifier: 0.24.0
         version: link:../component-contracts
       '@oods/component-styles':
-        specifier: 0.23.0
+        specifier: 0.24.0
         version: link:../component-styles
       '@radix-ui/react-slot':
         specifier: ^1.1.2
@@ -396,10 +396,10 @@ importers:
   packages/components-vue:
     dependencies:
       '@oods/component-contracts':
-        specifier: 0.23.0
+        specifier: 0.24.0
         version: link:../component-contracts
       '@oods/component-styles':
-        specifier: 0.23.0
+        specifier: 0.24.0
         version: link:../component-styles
     devDependencies:
       '@vitejs/plugin-vue':
@@ -474,19 +474,19 @@ importers:
         specifier: 10.1.3
         version: 10.1.3
       '@oods/component-contracts':
-        specifier: 0.23.0
+        specifier: 0.24.0
         version: link:../component-contracts
       '@oods/component-styles':
-        specifier: 0.23.0
+        specifier: 0.24.0
         version: link:../component-styles
       '@oods/components-react':
-        specifier: 0.23.0
+        specifier: 0.24.0
         version: link:../components-react
       '@oods/components-vue':
-        specifier: 0.23.0
+        specifier: 0.24.0
         version: link:../components-vue
       '@oods/tokens':
-        specifier: 0.23.0
+        specifier: 0.24.0
         version: link:../tokens
       '@vue/compiler-sfc':
         specifier: ^3.5.42
@@ -604,8 +604,8 @@ importers:
         specifier: 0.25.10
         version: 0.25.10
       fast-xml-parser:
-        specifier: 5.12.0
-        version: 5.12.0
+        specifier: 5.12.1
+        version: 5.12.1
       fastify:
         specifier: ^5.12.5
         version: 5.12.6
@@ -3138,11 +3138,11 @@ packages:
   fast-uri@4.2.3:
     resolution: {integrity: sha512-I1PXwP5eAhlNlcdpjt9CgB59op2ZvZfxw+BkqGFVIUOgNpCVTcTqp3HhTX7brxj5vsip+nSY4nTvff+eIA76hg==}
 
-  fast-xml-builder@1.3.1:
-    resolution: {integrity: sha512-pIM/1n3ntFXKYrUZwW7QCK0gAW7XY+wzj1YMIV3tLDvPj/V+zTGJK5e3/4WJfwj0qWw2ElNXiTixda/R+3YSug==}
+  fast-xml-builder@1.3.2:
+    resolution: {integrity: sha512-OX91VSlShLPDgRZV7tk/YQ4l8tT75QziF5Ixg8g4PFbCVPjuTWwN+yQfAxLJ0dufJpprdOd6HlM74Jhd39TcBQ==}
 
-  fast-xml-parser@5.12.0:
-    resolution: {integrity: sha512-/pXxRBtwxY9w8z7YbgsvIPPcPvFDsTbIkWwTQJhzNJPokj+TbN6ftmcv4j/pEQDvOCNnKGDzuk5Bo2oogIOiFg==}
+  fast-xml-parser@5.12.1:
+    resolution: {integrity: sha512-wR8dO/fx+z8C5exuem1e7BKOWvjsuzvjS/tvA/Xu3Z1zQqJGcXrPzXbcAiaMgp2KjreEROcTkmnnisrcmJ2hYQ==}
     hasBin: true
 
   fastify-plugin@6.0.0:
@@ -7803,15 +7803,15 @@ snapshots:
 
   fast-uri@4.2.3: {}
 
-  fast-xml-builder@1.3.1:
+  fast-xml-builder@1.3.2:
     dependencies:
       path-expression-matcher: 1.6.2
       xml-naming: 0.3.0
 
-  fast-xml-parser@5.12.0:
+  fast-xml-parser@5.12.1:
     dependencies:
       '@nodable/entities': 3.1.0
-      fast-xml-builder: 1.3.1
+      fast-xml-builder: 1.3.2
       is-unsafe: 2.0.3
       path-expression-matcher: 1.6.2
       strnum: 2.5.1

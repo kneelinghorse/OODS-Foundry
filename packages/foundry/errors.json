@@ -1,6 +1,6 @@
 {
   "schema": "oods-foundry-errors/v1",
-  "version": "0.23.0",
+  "version": "0.24.0",
   "codes": [
     {
       "code": "OODS-A11Y-R-01",
@@ -1834,7 +1834,7 @@
       "retryable": true,
       "message": "Unknown framework",
       "cause": "No code emitter is registered for the requested framework.",
-      "fix": "Choose a supported framework from the code.generate input schema.",
+      "fix": "Choose a supported framework from the code_generate input schema.",
       "tools": [
         "code_generate",
         "design_preview",
@@ -1850,7 +1850,7 @@
       "retryable": true,
       "message": "Unknown component",
       "cause": "A UI node or selected slot names a component outside the component registry.",
-      "fix": "Choose a component returned by catalog.list and update the node or slot.",
+      "fix": "Choose a component returned by catalog_list and update the node or slot.",
       "tools": [
         "a11y_scan",
         "code_generate",
@@ -2245,7 +2245,7 @@
       "retryable": true,
       "message": "Unsupported patch op",
       "cause": "A brand patch uses an operation other than the supported add, replace or remove operations.",
-      "fix": "Use an operation supported by brand.apply.",
+      "fix": "Use an operation supported by brand_apply.",
       "tools": [
         "brand_apply"
       ]

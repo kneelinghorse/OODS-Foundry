@@ -1,6 +1,6 @@
 # Security
 
-This note describes OODS Foundry 0.23.0. It does not claim a completed network audit.
+This note describes OODS Foundry 0.24.0. It does not claim a completed network audit.
 
 ## What runs on your machine
 
@@ -39,7 +39,7 @@ These are source-qualified configuration statements, not a claim that every exec
 Before a release is published, every package in its runtime archive is checked, name and version, against npm's
 advisory data. The package's own manifest declares no dependencies because the runtime travels inside it, so the check
 reads the archive itself. A high or critical advisory stops the release unless an exception names that package,
-version and advisory with a reason and a decision. 0.23.0 has no exception.
+version and advisory with a reason and a decision. 0.24.0 has no exception.
 
 Releases up to this one fixed these advisories by upgrading or removing the affected dependency. The
 [CHANGELOG](CHANGELOG.md) names the release that made each change.
@@ -65,7 +65,10 @@ Releases up to this one fixed these advisories by upgrading or removing the affe
 - `fast-xml-parser` 5.11.2: GHSA-474x-hrwr-fgx4 (low, quadratic CPU use when scanning unterminated stop-node tags; the
   OData reader sets no stop nodes). Upgraded to 5.12.0 in 0.13.1. <!-- history -->
 
-The runtime dependency update covers these packages.
+- `cross-spawn` 7.0.6: GHSA-ghv9-86vm-4v8m (critical), GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f (high) affect command or argument handling on Windows. Moved to 7.1.2 in 0.23.0. <!-- history -->
+- `fast-xml-parser` 5.12.0: GHSA-7cfw-w2rf-f3jc (moderate, denial of service in XML validation). The OData importer uses the validator. Upgraded to 5.12.1.
+
+The following runtime packages were upgraded in 0.18.0. <!-- history -->
 
 - `fast-uri` 3.1.8 and 4.2.1 move to 3.1.9 and 4.2.3. Both branches clear GHSA-333x-w4r6-6crp, GHSA-w74x-v6f9-j3xg, GHSA-wjr9-j795-jxcr and GHSA-xhq7-xmqj-769h.
 - `fastify` 5.12.5 moves to 5.12.6 for GHSA-389g-gv7q-r4x8.
@@ -73,10 +76,15 @@ The runtime dependency update covers these packages.
 - `ip-address` 10.7.2 moves to 10.7.4 for GHSA-rxp7-6hxx-x8q5.
 - `@hono/node-server` 1.19.19 moves to 2.1.9 for GHSA-rmxm-3fg6-px4f.
 
-Two moderate advisories remain in the runtime, in `glob` (GHSA-3g3m-2fjr-6pw4) and `minimatch` (GHSA-g3hv-75wg-m249).
-The token build uses Style Dictionary, whose glob wrapper requires glob 13. Moving that path to a fixed version of glob would
-require overriding the wrapper’s declared major version. The bridge also brings in both packages through `@fastify/static` 10.1.3.
-Version 10.1.12 of that package uses glob 14, but changing the bridge alone would leave both findings in the token build.
+<!-- advisories:start -->
+The runtime advisory gate queried npm on 2026-12-08 (UTC). It reported 5 non-blocking matches below, including any explicit exceptions.
+
+- `glob` 13.0.6 — GHSA-3g3m-2fjr-6pw4 (moderate), GHSA-c6wh-w8c3-cv3g (moderate), GHSA-qxr8-q827-836c (moderate).
+- `minimatch` 10.2.6 — GHSA-c859-jr93-m5j4 (moderate), GHSA-g3hv-75wg-m249 (moderate).
+<!-- advisories:end -->
+
+The token build uses Style Dictionary’s wrapper around glob 13. Replacing that dependency requires updating or overriding the wrapper’s declared range.
+The bridge also brings in glob and minimatch through `@fastify/static`. Updating only the bridge leaves the token build’s dependency path in place.
 OODS Foundry supplies fixed glob patterns.
 
 These were matches by package name and version; they did not establish that an OODS Foundry tool reached the

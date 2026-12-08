@@ -42,7 +42,7 @@ describe('code.generate invalid schema gating', () => {
     expect(result.code).toBe('');
     expect(result.errors?.[0]?.code).toBe('OODS-V119');
     expect(result.errors?.[0]?.message).toContain('UnknownComponent');
-    expect(result.errors?.[0]?.message).toContain('repl.validate');
+    expect(result.errors?.[0]?.message).toContain('schema_render (action: validate)');
     expect(result.meta?.unknownComponents).toEqual(['UnknownComponent']);
   });
 

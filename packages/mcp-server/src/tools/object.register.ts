@@ -47,12 +47,17 @@ async function composeContexts(name: string): Promise<ContextCheck[]> {
   if (supportsContext(definition, 'workflow')) contexts.push('workflow');
   const checks: ContextCheck[] = [];
   for (const context of contexts) {
-    const result = await compose({ object: name, context: context as never, options: { transient: true } });
-    checks.push({
-      context,
-      status: result.status === 'ok' ? 'ok' : 'error',
-      messages: result.status === 'ok' ? [] : (result.errors ?? []).map(error => `${error.code}: ${error.message}`),
-    });
+    try {
+      const result = await compose({ object: name, context: context as never, options: { transient: true } });
+      checks.push({
+        context,
+        status: result.status === 'ok' ? 'ok' : 'error',
+        messages: result.status === 'ok' ? [] : (result.errors ?? []).map(error => `${error.code}: ${error.message}`),
+      });
+    } catch (error) {
+      if (!(error instanceof ToolError)) throw error;
+      checks.push({ context, status: 'error', messages: [`${error.opiCode}: ${error.message}`] });
+    }
   }
   return checks;
 }
@@ -116,9 +121,10 @@ async function registerDefinition(input: ObjectRegisterInput): Promise<ObjectReg
       }
     }
   } catch (error) {
-    if (error instanceof ToolError) throw error;
+    if (error instanceof ToolError && error.opiCode === 'OODS-V215') throw error;
     restore();
-    throw refuse([{ kind: 'compose-failed', message: (error as Error).message }], contexts);
+    const message = error instanceof ToolError ? `${error.opiCode}: ${error.message}` : String(error instanceof Error ? error.message : error);
+    throw refuse([{ kind: 'compose-failed', message }], contexts);
   }
 
   return {

@@ -16,6 +16,7 @@ import { handle as preview } from '../../src/tools/design.preview.js';
 import { handle as generate } from '../../src/tools/code.generate.js';
 import { handle as showObject } from '../../src/tools/object.show.js';
 import { handle as saveSchema } from '../../src/tools/schema/save.js';
+import { internalToolName, withoutPreviewPrefix } from './tool-language.js';
 import type { UiSchema } from '../../src/schemas/generated.js';
 
 /**
@@ -66,13 +67,13 @@ describe('a schemaRef the server does not hold', () => {
     if (savedTtl === undefined) delete process.env.MCP_SCHEMA_REF_TTL_MS; else process.env.MCP_SCHEMA_REF_TTL_MS = savedTtl;
     if (savedMax === undefined) delete process.env.MCP_SCHEMA_REF_MAX; else process.env.MCP_SCHEMA_REF_MAX = savedMax;
   });
-  const next = 'Run design.compose again in this conversation for a fresh schemaRef, or pass the schema inline in the schema field. To keep a screen across conversations, save it with the schema tool (action: save) and load it by name (action: load).';
+  const next = 'Run design_compose again in this conversation for a fresh schemaRef, or pass the schema inline in the schema field. To keep a screen across conversations, save it with schema_store (action: save) and load it by name with schema_read (action: load).';
 
   it('from another conversation or before a restart: not known here, and what to do', async () => {
     const result = await generate({ schemaRef: 'compose-0123abcd', framework: 'react' });
     expect(result.errors).toEqual([{ code: 'OODS-N003', message: `schemaRef 'compose-0123abcd' is not known to this server. A schemaRef lives only in the server your MCP client started, for 30 minutes, so a ref from another conversation, another client or before a restart is not here. ${next}` }]);
     // The retired tool names never reach an agent again.
-    expect(JSON.stringify(result.errors)).not.toMatch(/schema\.save|schema\.load/);
+    expect(JSON.stringify(result.errors)).not.toMatch(internalToolName);
   });
 
   it('past its lifetime: says it expired (it used to read as unknown)', async () => {
@@ -94,10 +95,12 @@ describe('a schemaRef the server does not hold', () => {
   });
 
   it('saving one: compose again and save the new ref at once', async () => {
-    await expect(saveSchema({ name: 'first_run_probe', schemaRef: 'compose-0123abcd' })).rejects.toMatchObject({
+    const refusal = await saveSchema({ name: 'first_run_probe', schemaRef: 'compose-0123abcd' }).catch(error => error);
+    expect(refusal).toMatchObject({
       opiCode: 'OODS-N003',
-      message: expect.stringMatching(/is not known to this server\..* Run design\.compose again in this conversation and save the new schemaRef right away\.$/),
+      message: expect.stringMatching(/is not known to this server\..* Run design_compose again in this conversation and save the new schemaRef right away\.$/),
     });
+    expect(refusal.message).not.toMatch(internalToolName);
   });
 });
 
@@ -136,10 +139,12 @@ describe('design.preview when the preview host cannot help', () => {
 
   it('on a platform no binary is shipped for: names the platforms, and what still works', async () => {
     platform = { supported: false, os: 'freebsd', arch: 'x64', gap: 'unshipped', reason: 'no esbuild binary is shipped for freebsd-x64; the preview compiles on darwin-arm64, darwin-x64, linux-x64, linux-arm64' };
-    await expect(preview({ object: 'Subscription', context: 'card' }, { previewHostUrl: hostUrl })).rejects.toMatchObject({
+    const refusal = await preview({ object: 'Subscription', context: 'card' }, { previewHostUrl: hostUrl }).catch(error => error);
+    expect(refusal).toMatchObject({
       opiCode: 'OODS-N021',
-      message: 'design.preview: the preview cannot compile generated screens on freebsd-x64: no esbuild binary is shipped for freebsd-x64; the preview compiles on darwin-arm64, darwin-x64, linux-x64, linux-arm64. design.compose, code.generate and artifact.certify work here without the preview.',
+      message: 'design.preview: the preview cannot compile generated screens on freebsd-x64: no esbuild binary is shipped for freebsd-x64; the preview compiles on darwin-arm64, darwin-x64, linux-x64, linux-arm64. design_compose, code_generate and artifact_certify work here without the preview.',
     });
+    expect(withoutPreviewPrefix(refusal.message)).not.toMatch(internalToolName);
   });
 
   it('with the shipped binary missing from the install: says to extract the archive again', async () => {

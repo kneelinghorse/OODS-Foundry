@@ -138,7 +138,7 @@ export function unavailableRefWords(reason: UnavailableRef): string {
 
 /**
  * Why a schemaRef cannot be used and what to do, for every tool that takes one (s206-m03): one wording, naming the
- * tool an agent can call today (the schema tool's save and load actions; schema.save and schema.load are retired).
+ * tools an agent can call today. Save with schema_store and load with schema_read.
  */
 export function unavailableSchemaRef(ref: string, reason: UnavailableRef): { code: 'OODS-N003' | 'OODS-N004'; message: string; hint: string } {
   const minutes = Math.max(1, Math.round(ttlMs() / 60_000));
@@ -151,7 +151,7 @@ export function unavailableSchemaRef(ref: string, reason: UnavailableRef): { cod
   return {
     code: reason === 'missing' ? 'OODS-N003' : 'OODS-N004',
     message: `schemaRef '${ref}' ${unavailableRefWords(reason)}. ${why}`,
-    hint: 'Run design.compose again in this conversation for a fresh schemaRef, or pass the schema inline in the schema field. To keep a screen across conversations, save it with the schema tool (action: save) and load it by name (action: load).',
+    hint: 'Run design_compose again in this conversation for a fresh schemaRef, or pass the schema inline in the schema field. To keep a screen across conversations, save it with schema_store (action: save) and load it by name with schema_read (action: load).',
   };
 }
 

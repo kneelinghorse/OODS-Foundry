@@ -66,7 +66,15 @@ export type CodegenAcceptedReleaseEvidence = CodegenReleaseEvidenceItem & {
   class: Exclude<CodegenReleaseEvidenceClass, 'certification'>;
 };
 
+export type CodegenRecordRules = {
+  object: string | null;
+  matchedBy?: 'object' | 'workflow' | 'screen';
+  rules: Array<'approval-facts' | 'result-state' | 'form-facts' | 'memory-words'>;
+  note: string;
+};
+
 export type CodegenValidationReceipt = {
+  recordRules?: CodegenRecordRules;
   evidenceVerification?: 'file-verified-not-re-executed';
   profile: CodegenValidationProfile;
   defaulted: boolean;

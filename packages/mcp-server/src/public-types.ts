@@ -33,6 +33,7 @@ export type {
   CodegenValidationEnforcement,
   CodegenValidationProfile,
   CodegenValidationReceipt,
+  CodegenRecordRules,
   CodegenValidationScope,
   GeneratedArtifact,
   GeneratedArtifactAction,

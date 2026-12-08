@@ -21,9 +21,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { dump, load } from 'js-yaml';
 import { draftSource, type Proposal } from '../../src/importer/draft.js';
 import { memoryOrigin } from '../../src/importer/proposals.js';
-import { handle as importObjects } from '../../src/tools/object.import.js';
+import { handle as importObjects, readHandle } from '../../src/tools/object.import.js';
 import { handle as pipeline } from '../../src/tools/pipeline.js';
 import { reloadDefinitions } from '../../src/tools/object.register.js';
 
@@ -77,10 +78,15 @@ describe('the importer proposes Remembered where a source holds a person, the wo
     const proposal = remembered(memories.proposals)!;
     expect(proposal).toMatchObject({ grade: 'medium', valid: true });
     expect(Object.fromEntries(Object.entries(proposal.trait.fieldBindings!).filter(([, bound]) => bound !== null))).toEqual({
-      about_id: 'user_id', words: 'content', origin: 'origin', replaced_by_id: 'superseded_by', kept_by_id: 'agent_id', expires_at: 'expires_at',
+      about_id: 'user_id', words: 'content', origin: 'origin', replaced_by_id: 'superseded_by', kept_by_id: 'agent_id', expires_at: 'expires_at', removed_at: 'forgotten_at',
     });
     expect(proposal.evidence[0]!.reason).toBe('user_id references Users, a person\'s record: who the memory is about (about_id).');
     expect(proposal.evidence[2]!.reason).toBe('origin is named for how the memory was made, and its values map by their words to the trait\'s (user_stated as told, assistant_inferred as inferred, admin_added as added_by_someone_else, imported as imported): how it was made (origin). A value that maps to none reads "Not known".');
+    expect(proposal.evidence).toContainEqual(expect.objectContaining({
+      kind: 'name',
+      reason: "forgotten_at is a date-time named for when the memory was removed, and a kept memory can leave it empty. Accepting it as removed_at hides the words of a memory with that time set. Its state's forgotten value is the same removal.",
+    }));
+    expect(proposal.effects).toContain('A memory with forgotten_at set shows no words, as one in a removal state does.');
     expect(proposal.semantics).toEqual({ origin: { semantic_type: 'remembered.origin', token_mapping: 'tokenMap(text.body.*)', ui_hints: {
       enumLabels: { user_stated: 'Said by the person it is about', assistant_inferred: 'Concluded, not said by the person', admin_added: 'Added by someone else', imported: 'Copied in from another store' },
       valueLabels: { '': 'Not known' },
@@ -154,6 +160,33 @@ describe('acceptance', () => {
     }
   });
 
+  it('requires the fresh Remembered id for a 0.23.0 store and keeps an already corrected binding', async () => {
+    const input = source('postgres');
+    await accept(input, ['Remembered', 'Stateful', 'Timestampable']);
+    const filename = path.join(process.env.OODS_OBJECTS_DIR!, 'Memories.object.yaml');
+    const fixed = fs.readFileSync(filename, 'utf8');
+    const old = load(fixed) as { traits: Array<{ name: string; fieldBindings: Record<string, string | null> }> };
+    old.traits.find(trait => trait.name.endsWith('Remembered'))!.fieldBindings.removed_at = null;
+    fs.writeFileSync(filename, dump(old));
+    reloadDefinitions();
+    const fresh = await importObjects({ action: 'draft', source: input }) as { importId: string };
+    const show = () => readHandle({ action: 'show', importId: fresh.importId, object: 'Memories' }) as Promise<{
+      proposals: Proposal[];
+      diff: { traits: { gone: string[]; open: string[]; kept: string[] }; keep: { proposals: string[] } };
+    }>;
+    const first = await show();
+    const id = remembered(first.proposals)!.id;
+    expect(first.diff.traits).toMatchObject({ gone: ['Remembered'], open: expect.arrayContaining(['Remembered']) });
+    expect(first.diff.keep.proposals).not.toContain(id);
+    await expect(importObjects({ action: 'apply', importId: fresh.importId, overwrite: true, objects: [{ name: 'Memories', proposals: ['2dfe7d03372fd0ac'] }] }))
+      .rejects.toMatchObject({ opiCode: 'OODS-V220', message: expect.stringContaining('missing or invalid') });
+    fs.writeFileSync(filename, fixed);
+    reloadDefinitions();
+    const after = await show();
+    expect(after.diff.traits.kept).toContain('Remembered');
+    expect(after.diff.keep.proposals).toContain(id);
+  });
+
   it('composes the Postgres store\'s accepted record, reading its origin values in the trait\'s words', async () => {
     const applied = await accept(source('postgres'), ['Remembered', 'Stateful', 'Timestampable']);
     expect(applied.applied.map((item: { name: string }) => item.name)).toContain('Memories');
@@ -175,5 +208,57 @@ describe('acceptance', () => {
     const list = await html('Memories', 'list');
     expect(list).toMatch(/Forgotten/);
     expect(list).not.toMatch(/Forgotten What it says/);
+  });
+});
+
+const removalSource = (columns: string, hasState = false, table = 'memories') => ({
+  name: 'removal.sql',
+  content: [
+    'CREATE TABLE users (id uuid PRIMARY KEY, name text NOT NULL);',
+    ...(hasState ? ["CREATE TYPE memory_state AS ENUM ('active', 'forgotten');"] : []),
+    `CREATE TABLE ${table} (id uuid PRIMARY KEY, user_id uuid NOT NULL REFERENCES users (id),
+      ${table === 'memories' ? 'content text NOT NULL, synthesized boolean,' : ''}
+      ${hasState ? 'state memory_state NOT NULL,' : ''} ${columns});`,
+  ].join('\n'),
+});
+
+describe('a removal time is a memory fact and never an audit creation time', () => {
+  it.each([
+    ['deleted_at timestamptz', false, 'deleted_at'],
+    ['"removedOn" timestamptz', false, 'removedOn'],
+    ['deleted_at timestamptz, forgotten_at timestamptz', true, 'forgotten_at'],
+  ])('proposes a kept memory can leave %s empty', (columns, hasState, expected) => {
+    const proposal = remembered(draftOf(draftSource(removalSource(columns, hasState)), 'Memories').proposals);
+    expect(proposal).toMatchObject({ grade: 'medium', valid: true, trait: { fieldBindings: { removed_at: expected } } });
+  });
+
+  it.each([
+    ['forgotten_at timestamptz NOT NULL', "forgotten_at is a date-time named for a removal, but every Memories record must hold one, so it is not read as when a memory was removed (removed_at). If your product sets it only when it removes a memory, set removed_at: forgotten_at in the accepted definition's Remembered fieldBindings (object_register, overwrite)."],
+    ['deleted_at date', "deleted_at is named for a removal but holds a date, not a date-time, so it is not bound as when a memory was removed (removed_at). A memory's words are hidden by a removal time or by a state named removed, forgotten, deleted or erased."],
+    ['deleted_at timestamptz, forgotten_at timestamptz', "deleted_at and forgotten_at are both date-times named for a removal, and neither is bound as when a memory was removed (removed_at). Set removed_at to the one your product sets when it removes a memory, in the accepted definition's Remembered fieldBindings."],
+  ])('reports why it leaves %s unbound', (columns, reason) => {
+    const result = draftSource(removalSource(columns));
+    expect(remembered(draftOf(result, 'Memories').proposals)?.trait.fieldBindings?.removed_at).toBeNull();
+    expect(result.report).toContainEqual(expect.objectContaining({ object: 'Memories', outcome: 'unmapped', reason }));
+  });
+
+  it.each([
+    ['removed_at timestamptz NOT NULL', 'Every Memories record must have a removed_at value. The existing same-name binding still uses removed_at unless the proposal finds a qualifying removal field.'],
+    ['removed_at timestamptz, forgotten_at timestamptz', 'forgotten_at and removed_at are both date-times named for a removal, and the existing same-name binding still uses removed_at.'],
+  ])('describes the retained same-name binding for %s', (columns, reason) => {
+    const result = draftSource(removalSource(columns));
+    expect(remembered(draftOf(result, 'Memories').proposals)?.trait.fieldBindings?.removed_at).toBe('removed_at');
+    expect(result.report).toContainEqual(expect.objectContaining({ object: 'Memories', outcome: 'unmapped', reason: expect.stringContaining(reason) }));
+  });
+
+  it('keeps the declared update time and proposes no creation time from a soft-delete column', () => {
+    const memories = draftOf(draftSource(removalSource('deleted_at timestamptz, updated_at timestamptz')), 'Memories');
+    const orders = draftOf(draftSource(removalSource('deleted_at timestamptz', false, 'orders')), 'Orders');
+    for (const [draft, updated_at] of [[memories, 'updated_at'], [orders, null]] as const) {
+      expect(draft.proposals.find(p => p.trait.name === 'Timestampable')?.trait.fieldBindings).toEqual({
+        created_at: null, updated_at, last_event: null, last_event_at: null,
+      });
+    }
+    expect(remembered(orders.proposals)).toBeUndefined();
   });
 });

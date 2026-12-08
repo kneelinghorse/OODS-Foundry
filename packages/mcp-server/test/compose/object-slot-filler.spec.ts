@@ -512,20 +512,21 @@ describe('populateBindings — context-appropriate events', () => {
     expect(schema.screens[0].bindings).toBeUndefined();
   });
 
-  it('form context adds per-field onChange bindings to field-bound elements', () => {
+  it('form context binds Input changes and preserves a field-bound timeline for display', () => {
     const schema: UiSchema = {
       version: '2026.02',
       screens: [{
         id: 'root',
         component: 'Form',
         children: [
-          { id: 'f1', component: 'TextInput', props: { field: 'name' } },
-          { id: 'f2', component: 'EmailInput', props: { field: 'email' } },
+          { id: 'f1', component: 'Input', props: { field: 'name', type: 'text' } },
+          { id: 'f2', component: 'Input', props: { field: 'email', type: 'email' } },
           { id: 'f3', component: 'Button', props: { label: 'Submit' } },
+          { id: 'f4', component: 'StatusTimeline', props: { field: 'status' } },
         ],
       }],
     };
-    populateBindings(schema, 'form', ['name', 'email']);
+    populateBindings(schema, 'form', ['name', 'email', 'status']);
 
     // Root form element should have context bindings
     expect(schema.screens[0].bindings!.onSubmit).toBe('handleSubmit');
@@ -540,5 +541,7 @@ describe('populateBindings — context-appropriate events', () => {
     // Non-field element should not have onChange
     const button = schema.screens[0].children![2];
     expect(button.bindings).toBeUndefined();
+    const timeline = schema.screens[0].children![3];
+    expect(timeline.bindings).toBeUndefined();
   });
 });

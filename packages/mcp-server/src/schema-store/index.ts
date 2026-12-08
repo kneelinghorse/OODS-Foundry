@@ -203,7 +203,7 @@ export class SchemaStore {
     if (input.schemaRef) {
       const cached = resolveSchemaRef(input.schemaRef);
       if (!cached.ok) {
-        throw new Error(`Cannot save schema "${name}": ${unavailableSchemaRef(input.schemaRef, cached.reason).message} Run design.compose again and save the new schemaRef right away.`);
+        throw new Error(`Cannot save schema "${name}": ${unavailableSchemaRef(input.schemaRef, cached.reason).message} Run design_compose again and save the new schemaRef right away.`);
       }
       schema = cached.schema;
       schemaRef = cached.record.ref;

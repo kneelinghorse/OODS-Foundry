@@ -163,6 +163,16 @@ describe('the consumer\'s cases: the record name stays, and the words show only 
     ];
     const found = await pages(derived, 'Memory', records);
     for (const framework of FRAMEWORKS) {
+      const held = await generateOf(derived, framework);
+      expect(held.validationReceipt.recordRules).toEqual({
+        object: 'Memory', matchedBy: 'object', rules: ['memory-words'],
+        note: "Found Memory through object: a memory's words (words) are hidden when its status is removed or removed_at is set.",
+      });
+      const unnamed = await generateOf(derive(await composed('Memory', 'detail'), 'words', { keepObject: false }), framework);
+      expect(unnamed.validationReceipt.recordRules).toEqual({
+        object: null, rules: [],
+        note: 'No record rules: no registered object was found through object, workflow.object or a screen id and label.',
+      });
       const [absent, nullTime, removed, timed] = found[framework];
       for (const page of found[framework]) expect(page, framework).toContain(name);
       expect(absent, `${framework}: active, no removal time`).toContain(WORDS);
@@ -213,14 +223,32 @@ describe('the consumer\'s cases: the record name stays, and the words show only 
         { id, userId, state: 'active', content: WORDS },
         { id, userId, state: 'active', content: WORDS, forgottenAt: null },
         { id, userId, state: 'forgotten', content: WORDS },
+        { id, userId, state: 'active', content: WORDS, forgottenAt: '2026-11-28T03:00:00Z' },
       ];
       const found = await pages(derived, 'Memories', records);
       for (const framework of FRAMEWORKS) {
-        const [absent, nullTime, forgotten] = found[framework];
+        const [absent, nullTime, forgotten, timed] = found[framework];
         for (const page of found[framework]) expect(page, framework).toContain(person!);
         expect(absent, `${framework}: active`).toContain(WORDS);
         expect(nullTime, `${framework}: active, null forgotten_at`).toContain(WORDS);
         expect(forgotten, `${framework}: forgotten`).not.toContain(WORDS);
+        expect(timed, `${framework}: active with forgotten_at set`).not.toContain(WORDS);
+      }
+    });
+
+    it('names the imported memory rule and removal field only when its description keeps the object', async () => {
+      const source = await composed('Memories', 'detail');
+      for (const framework of FRAMEWORKS) {
+        const bound = await generateOf(derive(source, 'content', { keepObject: true }), framework);
+        expect(bound.status).toBe('ok');
+        expect(bound.validationReceipt.recordRules).toEqual({
+          object: 'Memories', matchedBy: 'object', rules: ['memory-words'],
+          note: "Found Memories through object: a memory's words (content) are hidden when its state is forgotten or forgotten_at is set.",
+        });
+        const unbound = await generateOf(derive(source, 'content', { keepObject: false }), framework);
+        expect(unbound.status).toBe('ok');
+        expect(unbound.validationReceipt.recordRules).toMatchObject({ object: null, rules: [] });
+        expect(unbound.validationReceipt.recordRules).not.toHaveProperty('matchedBy');
       }
     });
   });

@@ -336,7 +336,7 @@ export function renderDocument(input: RenderDocumentInput): string {
       '  </style>',
     );
   } else {
-    headParts.push('  <!-- tokens.css omitted (compact mode) — use tokens.build to obtain -->');
+    headParts.push('  <!-- tokens.css omitted (compact mode) — use tokens_build to obtain -->');
   }
 
   if (theme === 'dark') {

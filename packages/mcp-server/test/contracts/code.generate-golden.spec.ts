@@ -66,7 +66,10 @@ function loadGolden(fileName: string): UnreadyGolden | ReadyGolden | PropsErrorG
 
 function expectedTargetReadinessReceipt(framework: 'react' | 'vue') {
   return recordValidationChecks(
-    createValidationReceipt(undefined, framework),
+    { ...createValidationReceipt(undefined, framework), recordRules: {
+      object: null, rules: [],
+      note: 'No record rules: no registered object was found through object, workflow.object or a screen id and label.',
+    } },
     'schema-structure',
     'component-registry',
     'state-contract',

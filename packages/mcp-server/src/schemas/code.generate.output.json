@@ -240,6 +240,18 @@
       ],
       "required": ["profile", "defaulted", "rationale", "axes", "checks", "notChecked", "evidence"],
       "properties": {
+        "recordRules": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["object", "rules", "note"],
+          "description": "The registered object code_generate matched, how it found it, and the record rules that apply to that object. object is null when it found none, and then no record rules applied.",
+          "properties": {
+            "object": { "type": ["string", "null"], "description": "The registered object, or null." },
+            "matchedBy": { "type": "string", "enum": ["object", "workflow", "screen"], "description": "Found through the description's object, its workflow.object, or a screen id and label of the kind design_compose writes." },
+            "rules": { "type": "array", "uniqueItems": true, "items": { "type": "string", "enum": ["approval-facts", "result-state", "form-facts", "memory-words"] }, "description": "The object's record rules: approval-facts (OODS-V221), result-state (OODS-V211), form-facts (OODS-V223) and memory-words (a removed memory shows no words). Empty when it has none or no object was found." },
+            "note": { "type": "string", "minLength": 1, "description": "The same in words, with the fields and states that hide a memory's words." }
+          }
+        },
         "evidenceVerification": {
           "type": "string",
           "const": "file-verified-not-re-executed",

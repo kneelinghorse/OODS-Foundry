@@ -16,7 +16,7 @@ export async function handle(input: MapDeleteInput): Promise<MapDeleteOutput> {
   if (index === -1) {
     return {
       status: 'error',
-      message: `No mapping found with id '${input.id}'. Use map.list to see available mappings.`,
+      message: `No mapping found with id '${input.id}'. Use component_map_read (action: list) to see available mappings.`,
     };
   }
 

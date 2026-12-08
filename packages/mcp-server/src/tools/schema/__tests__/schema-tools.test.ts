@@ -71,7 +71,7 @@ describe('schema tool handlers', () => {
     expect(Object.prototype.hasOwnProperty.call(saved as Record<string, unknown>, 'schema')).toBe(false);
 
     await expect(schemaSaveHandle({ name: 'subscription_detail', schemaRef: 'compose-missing' })).rejects.toThrow(
-      /design\.compose again/i,
+      /Run design_compose again in this conversation and save the new schemaRef right away/i,
     );
   });
 

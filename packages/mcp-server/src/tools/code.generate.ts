@@ -1,6 +1,7 @@
 import { htmlFieldPattern } from '../codegen/binding-utils.js';
 import { fieldLabel } from '../compose/label-generator.js';
 import { compositionObject } from '../codegen/screen-shell.js';
+import { recordRulesOf } from '../codegen/record-rules.js';
 import { enforceApprovalFacts } from '../compose/approval-facts.js';
 import { findFormFactEdit } from '../compose/form-detail.js';
 import { placeRememberedFacts } from '../compose/remembered-facts.js';
@@ -225,16 +226,19 @@ export async function handle(
   }
 
   const objectName = compositionObject(schema, true);
-  if (objectName && listObjects().includes(objectName)) {
+  const registered = objectName && listObjects().includes(objectName) ? objectName : null;
+  validationReceipt = { ...validationReceipt, recordRules: recordRulesOf(schema, registered) };
+  if (registered) {
     schema = structuredClone(schema);
     try {
       let composed;
       try {
-        composed = composeObject(loadObject(objectName));
+        composed = composeObject(loadObject(registered));
       } catch (error) {
         // As design_compose does: a registered object that does not load says so with its own cause (OODS-V215).
         throw new ToolError(isToolError(error) ? error.opiCode : 'OODS-V215', `Failed to load object "${objectName}": ${(error as Error).message}`);
       }
+      validationReceipt = { ...validationReceipt, recordRules: recordRulesOf(schema, registered, composed) };
       nameStatusTables(schema);
       enforceResultStateFamily(schema, composed);
       enforceApprovalFacts(schema, composed);
@@ -301,7 +305,7 @@ export async function handle(
       code: 'OODS-V119',
       message:
         `Schema contains unregistered component${unknownComponents.length === 1 ? '' : 's'}: `
-        + `${unknownComponents.join(', ')}. Fix the schema or run repl.validate before code generation.`,
+        + `${unknownComponents.join(', ')}. Fix the schema or run schema_render (action: validate) before code generation.`,
     }]
     : [];
 

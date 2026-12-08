@@ -71,7 +71,7 @@ describe('metadata.relatedLists validates as declared', () => {
     ['one unknown object among its sources', { ...tasksFor, sources: [{ from: ['Task', 'Ticket'], via: 'requested_for_id' }] }, 'metadata.relatedLists[0].sources[0].from[1]', /"Ticket" is not a registered object/],
     ['a missing field', { ...tasksFor, sources: [{ from: 'Task', via: 'branch_id' }] }, 'metadata.relatedLists[0].sources[0].via', /"branch_id" is not a field of Task/],
     ['a history key that is not one of the six', { ...tasksFor, sources: [{ from: 'Task', via: 'state_history[].customer_id' }] }, 'metadata.relatedLists[0].sources[0].via', new RegExp(`"customer_id" in a history entry, which is not one of the entry keys Stateful documents \\(${HISTORY_KEYS.join(', ')}\\)`)],
-    ['a history read on an object that keeps none', { ...tasksFor, sources: [{ from: 'Plan', via: 'state_history[].actor_id' }] }, 'metadata.relatedLists[0].sources[0].via', /Plan keeps none/],
+    ['a history read on an object that keeps none', { ...tasksFor, sources: [{ from: 'Plan', via: 'state_history[].actor_id' }] }, 'metadata.relatedLists[0].sources[0].via', /Plan keeps no lifecycle history/],
     ['a state not in the lifecycle', { ...tasksFor, sources: [{ from: 'Grant', via: 'granted_for_id', states: ['active', 'archived'] }] }, 'metadata.relatedLists[0].sources[0].states[1]', /"archived" is not one of Grant's states/],
     ['a filter on a missing field', { ...tasksFor, sources: [{ from: 'Grant', via: 'granted_for_id', when: { holder_kind: 'agent' } }] }, 'metadata.relatedLists[0].sources[0].when.holder_kind', /"holder_kind" is not a field of Grant/],
     ['a caption without its time field', { ...tasksFor, sources: [{ from: 'Task', via: 'requested_for_id', row: { time: { field: 'missing', says: 'Due' } } }] }, 'metadata.relatedLists[0].sources[0].row.time.field', /"missing" is not a field of Task/],
@@ -150,7 +150,7 @@ describe('a team\'s own source that lacks what a shipped list names gives a warn
     await register({ yaml });
     reload();
     const lists = Object.fromEntries(resolveRelatedLists('Organization', tidewater()).map(list => [list.id, list]));
-    expect(lists['done-for']!.warnings.join('\n')).toMatch(/leaves out Grant: .*Grant keeps none/);
+    expect(lists['done-for']!.warnings.join('\n')).toMatch(/leaves out Grant: .*Grant keeps no lifecycle history/);
     expect(lists['done-for']!.rows.map(row => row.object)).toEqual(['Task', 'Approval', 'Transaction']);
     expect(lists['acting-for']!.warnings.join('\n')).toMatch(/Grant declares no lifecycle states/);
   });

@@ -326,7 +326,7 @@ function checkTrait(document: Record<string, unknown>, result: Checked) {
         }
         if (registry.names.size && !registry.names.has(extension.component)) {
           errors.push({ kind: 'unknown-component', path: `${at}.component`,
-            message: `"${extension.component}" is not a component OODS Foundry ships.${suggestion(extension.component, components)} A trait of yours places only components OODS Foundry ships (catalog.list names them); use map substitution to replace a shipped component id with your implementation.` });
+            message: `"${extension.component}" is not a component OODS Foundry ships.${suggestion(extension.component, components)} A trait of yours places only components OODS Foundry ships (catalog_list names them). Use component_map to substitute your implementation for a shipped component.` });
         }
         if (extension.priority !== undefined && typeof extension.priority !== 'number') {
           errors.push({ kind: 'invalid-view', path: `${at}.priority`, message: `${at}.priority must be a number.` });

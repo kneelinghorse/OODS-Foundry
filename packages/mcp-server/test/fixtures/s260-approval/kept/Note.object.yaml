@@ -1,0 +1,11 @@
+object: { name: Note, version: 1.0.0, domain: test, description: A team's note. }
+schema:
+  title: { type: string, required: true, description: What the note is about. }
+  body: { type: string, required: false, description: The note itself. }
+semantics:
+  title: { semantic_type: text.label, token_mapping: tokenMap(text.label.primary) }
+samples:
+  - { title: Call the printer, body: About the proofs }
+  - { title: Book the van, body: Friday }
+metadata:
+  supportedContexts: [list, detail, form]

@@ -60,7 +60,7 @@
       ]
     }
   ],
-  "head": "d1ccba4831d101429d1146651ae409b4433d8bdc",
+  "head": "c62ed8e84b3eb0ba9a28f0a31eb9a5ad2eb80d6c",
   "builderSelfCertified": false,
   "methodology": {
     "testImportLocation": "Where a spec that imports the tool's handler module lives: packages/mcp-server/test/product-reality, then test/contracts, then any other mcp-server spec. A literal runtime import is source evidence that a test reaches the handler, not proof of invocation, passing execution or browser certification. Grouped action imports roll up to their registered family. Transitive imports and constructed imports/dispatch are not followed; type-only and schema-only imports do not count.",
@@ -872,12 +872,22 @@
       "testImports": {
         "test/product-reality": [
           {
+            "path": "packages/mcp-server/test/product-reality/advertised-tool-names.s260.spec.ts",
+            "line": 9,
+            "handler": "packages/mcp-server/src/tools/code.generate.ts"
+          },
+          {
             "path": "packages/mcp-server/test/product-reality/application-craft.s198.spec.ts",
             "line": 3,
             "handler": "packages/mcp-server/src/tools/code.generate.ts"
           },
           {
             "path": "packages/mcp-server/test/product-reality/archive-workflow.s188.spec.ts",
+            "line": 9,
+            "handler": "packages/mcp-server/src/tools/code.generate.ts"
+          },
+          {
+            "path": "packages/mcp-server/test/product-reality/archived-rows.s260.spec.ts",
             "line": 9,
             "handler": "packages/mcp-server/src/tools/code.generate.ts"
           },
@@ -1356,6 +1366,11 @@
             "handler": "packages/mcp-server/src/tools/code.generate.ts"
           },
           {
+            "path": "packages/mcp-server/test/codegen/record-rules.s260.spec.ts",
+            "line": 7,
+            "handler": "packages/mcp-server/src/tools/code.generate.ts"
+          },
+          {
             "path": "packages/mcp-server/test/codegen/record-store.s256.spec.ts",
             "line": 4,
             "handler": "packages/mcp-server/src/tools/code.generate.ts"
@@ -1403,6 +1418,11 @@
           {
             "path": "packages/mcp-server/test/compose/grant-items.s250.spec.ts",
             "line": 33,
+            "handler": "packages/mcp-server/src/tools/code.generate.ts"
+          },
+          {
+            "path": "packages/mcp-server/test/compose/layouts-generate.s260.spec.ts",
+            "line": 5,
             "handler": "packages/mcp-server/src/tools/code.generate.ts"
           },
           {
@@ -1483,6 +1503,11 @@
           {
             "path": "packages/mcp-server/test/objects/approval-followups.s246.spec.ts",
             "line": 31,
+            "handler": "packages/mcp-server/src/tools/code.generate.ts"
+          },
+          {
+            "path": "packages/mcp-server/test/objects/approval-records.s260.spec.ts",
+            "line": 11,
             "handler": "packages/mcp-server/src/tools/code.generate.ts"
           },
           {
@@ -1788,6 +1813,11 @@
           },
           {
             "path": "packages/mcp-server/test/product-reality/archive-workflow.s188.spec.ts",
+            "line": 8,
+            "handler": "packages/mcp-server/src/tools/design.compose.ts"
+          },
+          {
+            "path": "packages/mcp-server/test/product-reality/archived-rows.s260.spec.ts",
             "line": 8,
             "handler": "packages/mcp-server/src/tools/design.compose.ts"
           },
@@ -2246,6 +2276,11 @@
             "handler": "packages/mcp-server/src/tools/design.compose.ts"
           },
           {
+            "path": "packages/mcp-server/test/codegen/record-rules.s260.spec.ts",
+            "line": 8,
+            "handler": "packages/mcp-server/src/tools/design.compose.ts"
+          },
+          {
             "path": "packages/mcp-server/test/codegen/record-store.s256.spec.ts",
             "line": 3,
             "handler": "packages/mcp-server/src/tools/design.compose.ts"
@@ -2333,6 +2368,11 @@
           {
             "path": "packages/mcp-server/test/compose/landing-template.spec.ts",
             "line": 14,
+            "handler": "packages/mcp-server/src/tools/design.compose.ts"
+          },
+          {
+            "path": "packages/mcp-server/test/compose/layouts-generate.s260.spec.ts",
+            "line": 6,
             "handler": "packages/mcp-server/src/tools/design.compose.ts"
           },
           {
@@ -2463,6 +2503,11 @@
           {
             "path": "packages/mcp-server/test/objects/approval-followups.s246.spec.ts",
             "line": 30,
+            "handler": "packages/mcp-server/src/tools/design.compose.ts"
+          },
+          {
+            "path": "packages/mcp-server/test/objects/approval-records.s260.spec.ts",
+            "line": 12,
             "handler": "packages/mcp-server/src/tools/design.compose.ts"
           },
           {
@@ -2647,7 +2692,7 @@
           },
           {
             "path": "packages/mcp-server/test/tools/design.preview.accept.s202.spec.ts",
-            "line": 12,
+            "line": 13,
             "handler": "packages/mcp-server/src/tools/design.compose.ts"
           },
           {
@@ -2742,7 +2787,7 @@
           "kind": "documented-limit",
           "file": "packages/mcp-server/src/tools/design.compose.ts",
           "reason": "An intent sentence is matched against keyword tables. A sentence with no layout keyword uses the dashboard default without numeric confidence and reports OODS-V116; no object is chosen. Naming an object and a context is the reliable input.",
-          "line": 325,
+          "line": 326,
           "observed": {
             "receiptSha256": "sha256:d17b61cf074ca5f736b21ed71f9dcbc630408ac2bebb18d7cb63c2de23176be9",
             "probes": [
@@ -2867,7 +2912,7 @@
           },
           {
             "path": "packages/mcp-server/test/tools/design.preview.accept.s202.spec.ts",
-            "line": 13,
+            "line": 14,
             "handler": "packages/mcp-server/src/tools/design.preview.ts"
           },
           {
@@ -2996,7 +3041,7 @@
         "other-spec": [
           {
             "path": "packages/mcp-server/test/tools/design.preview.accept.s202.spec.ts",
-            "line": 1,
+            "line": 2,
             "handler": "packages/mcp-server/src/tools/design.versions.ts"
           },
           {
@@ -3111,6 +3156,11 @@
             "handler": "packages/mcp-server/src/tools/pipeline.ts"
           },
           {
+            "path": "packages/mcp-server/test/codegen/record-rules.s260.spec.ts",
+            "line": 9,
+            "handler": "packages/mcp-server/src/tools/pipeline.ts"
+          },
+          {
             "path": "packages/mcp-server/test/compose/grant-items.s250.spec.ts",
             "line": 31,
             "handler": "packages/mcp-server/src/tools/pipeline.ts"
@@ -3132,7 +3182,7 @@
           },
           {
             "path": "packages/mcp-server/test/importer/remembered-proposal.s255.spec.ts",
-            "line": 27,
+            "line": 28,
             "handler": "packages/mcp-server/src/tools/pipeline.ts"
           },
           {
@@ -4426,6 +4476,16 @@
       "testImports": {
         "test/product-reality": [
           {
+            "path": "packages/mcp-server/test/product-reality/advertised-tool-names.s260.spec.ts",
+            "line": 10,
+            "handler": "packages/mcp-server/src/tools/map.delete.ts"
+          },
+          {
+            "path": "packages/mcp-server/test/product-reality/advertised-tool-names.s260.spec.ts",
+            "line": 11,
+            "handler": "packages/mcp-server/src/tools/map.update.ts"
+          },
+          {
             "path": "packages/mcp-server/test/product-reality/map-compose.s194.spec.ts",
             "line": 5,
             "handler": "packages/mcp-server/src/tools/map.ts"
@@ -4981,6 +5041,16 @@
       "testImports": {
         "test/product-reality": [
           {
+            "path": "packages/mcp-server/test/product-reality/advertised-tool-names.s260.spec.ts",
+            "line": 12,
+            "handler": "packages/mcp-server/src/tools/object.validate.ts"
+          },
+          {
+            "path": "packages/mcp-server/test/product-reality/archived-rows.s260.spec.ts",
+            "line": 10,
+            "handler": "packages/mcp-server/src/tools/object.register.ts"
+          },
+          {
             "path": "packages/mcp-server/test/product-reality/first-run.s206.spec.ts",
             "line": 17,
             "handler": "packages/mcp-server/src/tools/object.show.ts"
@@ -5060,6 +5130,11 @@
             "handler": "packages/mcp-server/src/tools/object.validate.ts"
           },
           {
+            "path": "packages/mcp-server/test/compose/layouts-generate.s260.spec.ts",
+            "line": 7,
+            "handler": "packages/mcp-server/src/tools/object.register.ts"
+          },
+          {
             "path": "packages/mcp-server/test/compose/small-fixes.s246.spec.ts",
             "line": 26,
             "handler": "packages/mcp-server/src/tools/object.register.ts"
@@ -5126,7 +5201,7 @@
           },
           {
             "path": "packages/mcp-server/test/importer/remembered-proposal.s255.spec.ts",
-            "line": 28,
+            "line": 29,
             "handler": "packages/mcp-server/src/tools/object.register.ts"
           },
           {
@@ -5167,6 +5242,11 @@
           {
             "path": "packages/mcp-server/test/objects/approval-followups.s246.spec.ts",
             "line": 34,
+            "handler": "packages/mcp-server/src/tools/object.register.ts"
+          },
+          {
+            "path": "packages/mcp-server/test/objects/approval-records.s260.spec.ts",
+            "line": 14,
             "handler": "packages/mcp-server/src/tools/object.register.ts"
           },
           {
@@ -5243,6 +5323,16 @@
             "path": "packages/mcp-server/test/objects/public-runtime.s233.spec.ts",
             "line": 6,
             "handler": "packages/mcp-server/src/tools/object.ts"
+          },
+          {
+            "path": "packages/mcp-server/test/objects/register-restore.s260.spec.ts",
+            "line": 7,
+            "handler": "packages/mcp-server/src/tools/object.register.ts"
+          },
+          {
+            "path": "packages/mcp-server/test/objects/related-history.s260.spec.ts",
+            "line": 8,
+            "handler": "packages/mcp-server/src/tools/object.register.ts"
           },
           {
             "path": "packages/mcp-server/test/objects/related-lists.s249.spec.ts",
@@ -5371,7 +5461,7 @@
           "kind": "documented-limit",
           "file": "packages/mcp-server/src/tools/object.register.ts",
           "reason": "register writes only where OODS_OBJECTS_DIR or OODS_TRAITS_DIR points. The npm launcher sets them under ~/.oods-foundry; from the runtime archive or a source checkout they have no default and register returns OODS-N023 until they are set.",
-          "line": 74
+          "line": 79
         }
       ]
     },
@@ -5439,6 +5529,11 @@
       "testImportLocation": "test/product-reality",
       "testImports": {
         "test/product-reality": [
+          {
+            "path": "packages/mcp-server/test/product-reality/advertised-tool-names.s260.spec.ts",
+            "line": 13,
+            "handler": "packages/mcp-server/src/tools/repl.validate.ts"
+          },
           {
             "path": "packages/mcp-server/test/product-reality/emitter-directives.s184.spec.ts",
             "line": 27,
@@ -5800,7 +5895,7 @@
           },
           {
             "path": "packages/mcp-server/test/importer/remembered-proposal.s255.spec.ts",
-            "line": 26,
+            "line": 27,
             "handler": "packages/mcp-server/src/tools/object.import.ts"
           },
           {
@@ -5836,6 +5931,11 @@
           {
             "path": "packages/mcp-server/test/objects/approval-followups.s246.spec.ts",
             "line": 33,
+            "handler": "packages/mcp-server/src/tools/object.import.ts"
+          },
+          {
+            "path": "packages/mcp-server/test/objects/approval-records.s260.spec.ts",
+            "line": 13,
             "handler": "packages/mcp-server/src/tools/object.import.ts"
           }
         ]

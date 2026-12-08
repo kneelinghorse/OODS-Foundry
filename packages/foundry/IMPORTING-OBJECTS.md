@@ -40,7 +40,7 @@ When exactly one stored key points from a source to the target and the target de
 
 Across 15 local schema sources, the importer proposed 375 lists. Pagila supplied 32, the cal.com Prisma schema 156, its SQL migrations 155, jaffle-shop one, Northwind seven, and the SAP CAP sample 24. TripPin, SAP’s travel fixture, GitHub’s GraphQL and REST schemas, JSON Resume, Stripe, Akeneo, inRiver and the package.json schema supplied none. Each count describes that source’s declarations. In Pagila, the child payment partitions each declare their own keys, so their lists are separate proposals.
 
-**Which enum is the lifecycle, and which time is the creation time.** A record with several string enums is proposed `Stateful` on one of them. Where a rule on this page recognises the record (an answer, a work's states, a grant's states), it is that state. Otherwise it is the enum named `status` or `state`, or failing that one whose name ends so (`consentStatus`, `grant_state`), ahead of one whose name sorts first, as FDX's `durationType` does before its `status`; failing that, the one whose name sorts first. The others stay in the report as alternatives. `Timestampable`'s creation time is a field named `created_at`, or else another of the record's date-times, never `updated_at` and never one named for an end (expires, expiry, expiration, expired, valid until, valid to, end or ends).
+**Which enum is the lifecycle, and which time is the creation time.** A record with several string enums is proposed `Stateful` on one of them. Where a rule on this page recognises the record (an answer, a work's states, a grant's states), it is that state. Otherwise it is the enum named `status` or `state`, or failing that one whose name ends so (`consentStatus`, `grant_state`), ahead of one whose name sorts first, as FDX's `durationType` does before its `status`; failing that, the one whose name sorts first. The others stay in the report as alternatives. `Timestampable` uses `created_at` when present. Otherwise it takes the first eligible date-time field, skipping `updated_at` and fields named for an end or removal, such as `expires_at`, `deleted_at` and `forgotten_at`. The creation time stays unbound if no field qualifies.
 
 ### Agent records and work states
 
@@ -62,7 +62,7 @@ A person or other principal is a record whose name is user, account, organizatio
 
 ### Approval records
 
-An approval is a decision, not a status: one person's answer about one thing, kept as a record of its own (see [Approvals as decisions](https://github.com/kneelinghorse/OODS-Foundry/blob/v0.23.0/docs/concepts/approvals-as-decisions.md)). Where another system keeps a table of approvals, one answer per row, the importer proposes `Decision` for it, graded on structure:
+An approval is a decision, not a status: one person's answer about one thing, kept as a record of its own (see [Approvals as decisions](https://github.com/kneelinghorse/OODS-Foundry/blob/v0.24.0/docs/concepts/approvals-as-decisions.md)). Where another system keeps a table of approvals, one answer per row, the importer proposes `Decision` for it, graded on structure:
 
 | Evidence in the schema | Proposal | Grade |
 |---|---|---|
@@ -82,7 +82,7 @@ The importer does not propose `Approvable`: an approval outcome kept as a field 
 
 ### Records of work
 
-A task is an ask, not a ticket: one ask to one person or agent to do one piece of work, and what became of it (see [Tasks as asks](https://github.com/kneelinghorse/OODS-Foundry/blob/v0.23.0/docs/concepts/tasks-as-asks.md)). Where another system keeps a record of work, the importer proposes `Assignment` for it, graded on structure:
+A task is an ask, not a ticket: one ask to one person or agent to do one piece of work, and what became of it (see [Tasks as asks](https://github.com/kneelinghorse/OODS-Foundry/blob/v0.24.0/docs/concepts/tasks-as-asks.md)). Where another system keeps a record of work, the importer proposes `Assignment` for it, graded on structure:
 
 | Evidence in the schema | Proposal | Grade |
 |---|---|---|
@@ -130,7 +130,7 @@ Not placed, because their schemas say too little: Linear's `stale` and `stopping
 
 ### Records of a grant
 
-A grant is a standing yes, not a setting: one set of terms on which one actor may act for one person or organization, until it ends (see [Grants as standing yeses](https://github.com/kneelinghorse/OODS-Foundry/blob/v0.23.0/docs/concepts/grants-as-standing-yeses.md)). Where another system keeps a record of a grant, a consent or a connection, the importer proposes `Mandate` for it, graded on structure:
+A grant is a standing yes, not a setting: one set of terms on which one actor may act for one person or organization, until it ends (see [Grants as standing yeses](https://github.com/kneelinghorse/OODS-Foundry/blob/v0.24.0/docs/concepts/grants-as-standing-yeses.md)). Where another system keeps a record of a grant, a consent or a connection, the importer proposes `Mandate` for it, graded on structure:
 
 | Evidence in the schema | Proposal | Grade |
 |---|---|---|
@@ -158,7 +158,7 @@ Measured on four published grant schemas and a team's table, downloaded on 14 No
 
 ### Records of what an assistant keeps
 
-A memory is a claim, not a fact: what an assistant or an agent keeps about a person, which may be what they said or what it concluded on its own (see [Memories as claims](https://github.com/kneelinghorse/OODS-Foundry/blob/v0.23.0/docs/concepts/memories-as-claims.md)). Where a team's own store keeps memories, the importer proposes `Remembered`, graded on structure:
+A memory is a claim, not a fact: what an assistant or an agent keeps about a person, which may be what they said or what it concluded on its own (see [Memories as claims](https://github.com/kneelinghorse/OODS-Foundry/blob/v0.24.0/docs/concepts/memories-as-claims.md)). Where a team's own store keeps memories, the importer proposes `Remembered`, graded on structure:
 
 | Evidence in the schema | Proposal | Grade |
 |---|---|---|
@@ -170,16 +170,18 @@ A `scope` is never read as a person: stores use it for a user, a team or anythin
 
 **How it was made.** A field named origin, origin type, provenance, source type, memory origin or created via binds as how a memory was made (`origin`), and its values read by their words: told, stated, said, explicit, user or direct reads "Said by the person it is about"; inferred, concluded, derived, implicit, assistant or guessed, "Concluded, not said by the person"; combined, synthesized, merged, consolidated or summary, "Made from other memories"; imported, import, copied or migrated, "Copied in from another store"; and added, admin, manual or operator, "Added by someone else". A value whose words name none of them, or two, reads "Not known". Accepting the proposal writes those labels on the field. Where the source has no such field, how it was made stays the trait's own field and reads "Not known": the importer never guesses it from a flag or a state.
 
-**The other seats.** A reference to an agent's own record, or a field named agent, assistant, bot or kept by, is who keeps it (`kept_by_id`). A key named replaced by or superseded by is the memory that replaced it (`replaced_by_id`); a key named supersedes or replaces names the memory this one replaced, which the trait does not hold, so it binds nothing and is no signal. A declared self-reference is also proposed as `Supersedable`, so accept the one that fits. A date-time named expires, expiry or expiration is when it expires (`expires_at`). Every other field binds only to one of its own name and type. `Remembered`'s ids bind a uuid key as well as a text one; every other trait's ids bind text only. The person and the agent it binds are not also proposed as an owner. A memory is never named by its words: where the store keeps no name of its own, the draft names it by its id, and its pages title it with the person it is about. Add a name field to name it as the shipped `Memory` does ("Memory about Ruth Adeyemi, Sep 28, 2026, 9:12 PM UTC").
+**The other seats.** A reference to an agent's own record, or a field named agent, assistant, bot or kept by, is who keeps it (`kept_by_id`). A key named replaced by or superseded by is the memory that replaced it (`replaced_by_id`); a key named supersedes or replaces names the memory this one replaced, which the trait does not hold, so it binds nothing and is no signal. A declared self-reference is also proposed as `Supersedable`, so accept the one that fits. A date-time named expires, expiry or expiration is when it expires (`expires_at`). A date-time named removed, forgotten, deleted or erased, on its own or with at, on, date or time, can bind as its removal time (`removed_at`) when a kept memory can leave it empty. A memory with that time set shows no words. The report flags a required non-nullable field, another date type, or multiple candidates when the lifecycle cannot distinguish them. Other fields bind by their own name and type. `Remembered`'s ids bind a uuid key as well as a text one; every other trait's ids bind text only. The person and the agent it binds are not also proposed as an owner. A memory is never named by its words: where the store keeps no name of its own, the draft names it by its id, and its pages title it with the person it is about. Add a name field to name it as the shipped `Memory` does ("Memory about Ruth Adeyemi, Sep 28, 2026, 9:12 PM UTC").
 
-**Accepting it.** The accepted object is read-only, as the shipped `Memory` is: your product's store writes it, so it composes no form, and so no workflow, Edit or Delete. It shows on a card as well as a list and a detail page. A state named removed, forgotten, deleted or erased is read as its removal: a memory in it shows no words, no note on its source and no statement. Where the store does not say what removing a memory would leave, or what remains once it is removed, those stay the trait's own fields and read "Not reported", as how it was made reads "Not known".
+**Accepting it.** The accepted object is read-only, as the shipped `Memory` is: your product's store writes it, so it composes no form, and so no workflow, Edit or Delete. It shows on a card as well as a list and a detail page. A state named removed, forgotten, deleted or erased or a set removal time hides the memory’s words, its source note and its statement. Where the store does not say what removing a memory would leave, or what remains once it is removed, those stay the trait's own fields and read "Not reported", as how it was made reads "Not known".
 
-Measured on 27 November 2026:
+When a re-import binds a previously unbound removal time, `object_import_read` with action `show` lists the old Remembered configuration under `diff.traits.gone` and its replacement under `diff.traits.open`. Copy the new Remembered proposal’s `id` from `proposals`, add it to `diff.keep.proposals`, and pass those IDs in `objects[].proposals` when applying with `overwrite: true`.
+
+Examples from the import fixtures
 
 | The store | What arrives |
 |---|---|
 | Mem0's published API description, whole (`GET /v1/memories/{memory_id}/`, the one of its 64 drafted objects proposed): `user_id` as text, `memory`, `synthesized` and `replaced_by` | `Remembered`, medium: who it is about (`user_id`), what it says (`memory`), who keeps it (`agent_id`) and the memory that replaced it (`replaced_by`). Mem0 does not say how a memory was made, so it reads "Not known"; `synthesized` is evidence, not bound. Its `expiration_date` is a date, not a date-time, and stays unbound, and its `lifecycle_state` declares no values, so no lifecycle is proposed. |
-| A team's Postgres table: a person reference, a text column, an origin enum and a `superseded_by` key | `Remembered`, medium: who it is about (`user_id`, a uuid reference), what it says (`content`), how it was made (`origin`, its values labelled: `user_stated` reads "Said by the person it is about"), who keeps it (`agent_id`), the memory that replaced it (`superseded_by`) and when it expires (`expires_at`); with `Stateful` on its state and `Supersedable` for `superseded_by`. Its chat table gets nothing. |
+| A team's Postgres table: a person reference, a text column, an origin enum and a `superseded_by` key | `Remembered`, medium: who it is about (`user_id`, a uuid reference), what it says (`content`), how it was made (`origin`, its values labelled: `user_stated` reads "Said by the person it is about"), who keeps it (`agent_id`), the memory that replaced it (`superseded_by`), when it expires (`expires_at`) and when it was forgotten (`forgotten_at`), with `Stateful` on its state and `Supersedable` for `superseded_by`. Its chat table gets nothing. |
 | Microsoft's published `MemoryItem`, for its agent service's memory: `memory_id`, `updated_at`, `scope`, `content` and `kind` | Nothing: it holds no person and no signal, and keeps no created time either. A team that keeps these writes its own object composing `Remembered`, binding `about_id` to the field that names the person in its own records. |
 | A store of files, as Anthropic's memory tool and Letta's memory files keep them | Nothing to import: a file has no schema. Write one object composing `Remembered` for what your product shows of each file. |
 
@@ -246,9 +248,9 @@ Hand-written objects can use `metadata.listColumns: [{field: name, label: Name},
 
 ## Accepted trait field bindings
 
-A proposal carries one configuration per trait and all of its evidence. Accepting a Timestampable or Stateful proposal records `fieldBindings` on the trait reference. Screens and generated React and Vue apps then use the bound source fields for the record's status, history, created and updated times, and last event and its time, and, in an object that binds them, its archive flag and archive time. Related lists read a history only as `state_history`; they do not follow its binding. An alternative configuration stays in the report with its reason; review the selected binding before accepting.
+A proposal carries one configuration per trait and all of its evidence. Accepting a Timestampable or Stateful proposal records `fieldBindings` on the trait reference. Screens and generated React and Vue apps then use the bound source fields for the record's status, history, created and updated times, and last event and its time, and, in an object that binds them, its archive flag and archive time. Related lists follow the binding for lifecycle history. In a list source, `state_history[].<key>` names that history role even when the record keeps it under another field name. An alternative configuration stays in the report with its reason; review the selected binding before accepting.
 
-Hand-written object definitions can use the same declaration:
+Hand-written object definitions can use the same declaration. For a record whose own key is neither `id` nor `<object_name>_id`, set `semantics.<field>.ui_hints.primaryKey: true` on the single field that identifies it. The form omits a marked UUID key. A key a person types, such as a SKU, stays on the form.
 
 ```yaml
 traits:

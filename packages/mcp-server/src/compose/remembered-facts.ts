@@ -32,19 +32,31 @@ const rowField = (row: UiElement): string | undefined => {
   return typeof value === 'string' ? value : undefined;
 };
 
-export function placeRememberedFacts(schema: UiSchema, composed: Pick<ComposedObject, 'traits' | 'schema'>, context?: string): void {
-  if (context !== undefined && !['list', 'card', 'detail', 'form'].includes(context)) return;
+/** The fields and states that decide which remembered facts the view can show. */
+export function rememberedWordsGate(composed: Pick<ComposedObject, 'traits' | 'schema'>) {
   const remembered = composed.traits.find(trait => /(?:^|\/)Remembered$/.test(trait.ref.name));
   const lifecycle = composed.traits.find(trait => /(?:^|\/)Stateful$/.test(trait.ref.name));
   const states = lifecycle?.ref.parameters?.states;
-  const removal = Array.isArray(states) ? (states as unknown[]).map(String).find(state => REMOVAL_STATES.includes(state)) : undefined;
+  const values = Array.isArray(states) ? states.map(String) : [];
+  const removedStates = values.filter(state => REMOVAL_STATES.includes(state));
   if (!remembered) return;
   const bound = (field: string) => boundField({ traits: [remembered.ref] }, 'Remembered', field, composed.schema);
   const removedAt = bound('removed_at');
-  if (!removal && !removedAt) return;
+  if (!removedStates.length && !removedAt) return;
+  return {
+    bound, removedAt, removedStates,
+    lifecycleField: lifecycle && boundField({ traits: [lifecycle.ref] }, 'Stateful', 'status', composed.schema),
+    open: removedStates.length ? values.filter(state => !REMOVAL_STATES.includes(state)).join(' ') : undefined,
+  };
+}
+
+export function placeRememberedFacts(schema: UiSchema, composed: Pick<ComposedObject, 'traits' | 'schema'>, context?: string): void {
+  if (context !== undefined && !['list', 'card', 'detail', 'form'].includes(context)) return;
+  const gate = rememberedWordsGate(composed);
+  if (!gate) return;
+  const { bound, removedAt, removedStates: [removal], lifecycleField, open } = gate;
   const kept = new Set(KEPT_UNTIL_REMOVED.map(bound).filter((field): field is string => typeof field === 'string'));
   const after = new Set(ONCE_REMOVED.map(bound).filter((field): field is string => typeof field === 'string'));
-  const open = removal ? (states as unknown[]).map(String).filter(state => !REMOVAL_STATES.includes(state)).join(' ') : undefined;
   const walk = (node: UiElement, hiddenWithParent = false): void => {
     // A detail or form row holds its value in a child; a list row's or a card's cell names its field itself.
     const cell = node.component === 'LabelCell' && typeof node.props?.field === 'string' ? node.props.field : undefined;
@@ -55,7 +67,6 @@ export function placeRememberedFacts(schema: UiSchema, composed: Pick<ComposedOb
     if (hidesWords) {
       if (context === undefined) {
         // A hand-written schema can bind words without listing the fields that govern their visibility.
-        const lifecycleField = lifecycle && boundField({ traits: [lifecycle.ref] }, 'Stateful', 'status', composed.schema);
         for (const gateField of [lifecycleField, removedAt]) {
           if (!gateField) continue;
           const fields = schema.objectSchema ??= {};

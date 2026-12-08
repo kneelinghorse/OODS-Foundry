@@ -101,7 +101,7 @@ export async function handle(input: DesignPreviewInputSchema.DesignPreviewInput,
     // s206-m03: the cause, then what to do, which depends on why the host cannot compile.
     const next = status.platform.gap === 'incomplete'
       ? 'This install is missing a file the release shipped: extract the release archive again into an empty directory and restart your MCP client.'
-      : 'design.compose, code.generate and artifact.certify work here without the preview.';
+      : 'design_compose, code_generate and artifact_certify work here without the preview.';
     throw unreachable(`the preview cannot compile generated screens on ${status.platform.os}-${status.platform.arch}: ${status.platform.reason ?? 'no esbuild binary is shipped for this platform'}. ${next}`, { hostUrl, platform: status.platform });
   }
   if (!input.compositionId && !(input.object && input.context)) {
@@ -418,7 +418,7 @@ async function accept(input: DesignPreviewInputSchema.DesignPreviewInput, hostUr
   const version = input.version ?? await latestVersion(compositionsDir, input.compositionId);
   const record = await readVersion(compositionsDir, input.compositionId, version);
   const generated = (['react', 'vue'] as const).filter(framework => record.artifacts[framework]);
-  if (!generated.length) throw refuseAccept(`${input.compositionId} version ${version} has not been generated, so it has no measurements to accept; open it with design.preview first`, { compositionId: input.compositionId, version });
+  if (!generated.length) throw refuseAccept(`${input.compositionId} version ${version} has not been generated, so it has no measurements to accept; open it with design_preview first`, { compositionId: input.compositionId, version });
   const standing = (await readAccepted(compositionsDir, input.compositionId))?.acceptances.at(-1);
   if (standing?.version === version) throw refuseAccept(`${input.compositionId} version ${version} is already the accepted version (since ${standing.acceptedAt})`, { compositionId: input.compositionId, version, acceptedAt: standing.acceptedAt });
   const scopeCharts = Object.fromEntries(Object.entries(record.scopes ?? {}).filter(([, generation]) => generation?.charts?.length).map(([scope, generation]) => [scope, generation!.charts!]));

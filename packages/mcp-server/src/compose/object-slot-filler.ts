@@ -1,3 +1,4 @@
+import { SUPPORTED_BINDING_DEFINITIONS } from '../codegen/binding-utils.js';
 import { boundField } from '../objects/field-bindings.js';
 import { declaredMoney } from './declared-money.js';
 import { endsRecord, stateActionEvent, stateActionHandler, type StateAction } from '../objects/state-actions.js';
@@ -696,8 +697,10 @@ function populateFormFieldBindings(el: UiElement, fieldNames: string[]): void {
   const walk = (node: UiElement): void => {
     // If this element has a `field` prop matching a known field, add onChange binding
     const fieldProp = node.props?.field;
-    // Display headers own no edit event; ClassificationEditor has no generic field writer.
-    if (!['ClassificationEditor', 'DetailHeader'].includes(node.component) && !node.bindings?.onUpdate && typeof fieldProp === 'string' && fieldSet.has(fieldProp)) {
+    // Text and pattern stacks keep their existing read bindings. Other components need a field change event.
+    const acceptsChange = ['Text', 'Stack'].includes(node.component) || SUPPORTED_BINDING_DEFINITIONS.some(definition =>
+      definition.scope === 'component' && definition.component === node.component && definition.event === 'onChange');
+    if (acceptsChange && !node.bindings?.onUpdate && typeof fieldProp === 'string' && fieldSet.has(fieldProp)) {
       node.bindings = {
         ...node.bindings,
         onChange: `handleChange_${fieldProp}`,

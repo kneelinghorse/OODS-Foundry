@@ -422,7 +422,11 @@ function reactFieldExpression(
   }
   if (node.component === 'Text' && isChildren && entry && node.meta?.intent === 'read-only-field') {
     if (isReferenceField(entry)) return referenceFieldExpression(sourceField as string, objectSchema);
-    if (entry.enum?.length) return fieldName;
+    if (entry.enum?.length) {
+      if (entry.required || Object.hasOwn(entry.valueLabels ?? {}, '')) return fieldName;
+      const value = snakeToCamel(sourceField as string);
+      return `(${value} == null || String(${value}) === '' ? 'Not recorded' : ${fieldName})`;
+    }
     // A labelled identifier row keeps its ID; the join projection belongs to record titles.
     if (entry.titleReferences?.length || entry.valueLabels) fieldName = snakeToCamel(sourceField as string);
     return readOnlyScalarExpression(fieldName, entry);

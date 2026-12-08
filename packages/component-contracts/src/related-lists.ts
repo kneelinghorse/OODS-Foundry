@@ -102,6 +102,8 @@ export interface RelatedObject {
   statusDomain?: StatusDomain;
   /** The object's lifecycle field, when it is named something other than status. */
   statusField?: string;
+  /** The object's lifecycle history field, when it is named something other than state_history. */
+  historyField?: string;
   statusLabels?: Readonly<Record<string, string>>;
 }
 
@@ -210,10 +212,14 @@ export function relatedFinality(state: unknown, order: Readonly<Record<string, r
   return order[state]!.length ? 'not_final' : 'final';
 }
 
+function historyOf(record: Row, field = 'state_history'): Row[] {
+  return Array.isArray(record[field]) ? record[field] as Row[] : [];
+}
+
 /** The record's state at an instant, from its history; undefined when its history starts after it or it keeps none. */
-export function relatedStateAt(record: Row, at: number): string | undefined {
+export function relatedStateAt(record: Row, at: number, historyField?: string): string | undefined {
   let state: string | undefined;
-  for (const entry of (Array.isArray(record.state_history) ? record.state_history : []) as Row[]) {
+  for (const entry of historyOf(record, historyField)) {
     const when = instant(entry.at);
     if (when === undefined || when > at) continue;
     state = typeof entry.to === 'string' ? entry.to : state;
@@ -222,9 +228,9 @@ export function relatedStateAt(record: Row, at: number): string | undefined {
 }
 
 /** The instant a record moved into a final state of its declared order, read from its history. */
-export function relatedEndedAt(record: Row, order: Readonly<Record<string, readonly string[]>> | undefined, statusField = 'status'): string | undefined {
+export function relatedEndedAt(record: Row, order: Readonly<Record<string, readonly string[]>> | undefined, statusField = 'status', historyField?: string): string | undefined {
   if (relatedFinality(record[statusField], order) !== 'final') return undefined;
-  const entry = ((Array.isArray(record.state_history) ? record.state_history : []) as Row[]).find(line => relatedFinality(line.to, order) === 'final');
+  const entry = historyOf(record, historyField).find(line => relatedFinality(line.to, order) === 'final');
   const at = entry?.at;
   if (at instanceof Date && Number.isFinite(at.getTime())) return at.toISOString();
   return typeof at === 'string' ? at : undefined;
@@ -302,7 +308,7 @@ export function resolveRelatedListRows(list: RelatedList, subject: RelatedObject
   // subject's own state; a subject holding no instant there is read as not ended.
   const subjectNoun = list.endedAt?.noun ?? subject.noun?.one ?? subject.name.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase();
   const endValue = list.endedAt ? record[list.endedAt.field] : undefined;
-  const ended = list.endedAt ? (present(endValue) && instant(endValue) !== undefined ? String(endValue) : undefined) : relatedEndedAt(record, subject.order, subject.statusField);
+  const ended = list.endedAt ? (present(endValue) && instant(endValue) !== undefined ? String(endValue) : undefined) : relatedEndedAt(record, subject.order, subject.statusField, subject.historyField);
   const end = ended === undefined ? undefined : instant(ended);
   const readsAtEnd = Boolean(list.finality) && end !== undefined;
   const applies = list.afterEnd !== true || ended !== undefined;
@@ -340,7 +346,7 @@ export function resolveRelatedListRows(list: RelatedList, subject: RelatedObject
       row.timeText = `${caption}: ${shown}`;
     }
     if (readsAtEnd) {
-      const at = relatedStateAt(sample, end!);
+      const at = relatedStateAt(sample, end!, target.historyField);
       row.stateAtEnd = at ?? null;
       if (at !== undefined) {
         row.finalityAtEnd = relatedFinality(at, target.order);
@@ -380,14 +386,14 @@ export function resolveRelatedListRows(list: RelatedList, subject: RelatedObject
       for (const sample of samples) {
         let lines: Row[] | undefined;
         if (entryKey !== undefined) {
-          lines = ((Array.isArray(sample.state_history) ? sample.state_history : []) as Row[]).filter(entry => same(entry[entryKey], key));
+          lines = historyOf(sample, target.historyField).filter(entry => same(entry[entryKey], key));
           if (list.afterEnd) lines = lines.filter(entry => { const at = instant(entry.at); return at !== undefined && end !== undefined && at > end; });
           if (!lines.length) continue;
         } else {
           if (!same(sample[via], key)) continue;
           // s250-m01: a source matched by a top-level field carries the record's whole history when it asks (lines), not
           // filtered by time even after an end: a closure's first line is written at the instant its grant ended.
-          if (source.lines === true && Array.isArray(sample.state_history)) lines = sample.state_history as Row[];
+          if (source.lines === true) lines = historyOf(sample, target.historyField);
         }
         if (Object.entries(source.when ?? {}).some(([field, value]) => !holds(sample, field, value))) continue;
         if ((source.exclude ?? []).some(field => same(sample[field], key))) continue;

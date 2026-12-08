@@ -6,6 +6,16 @@ import { ToolError } from '../errors/tool-error.js';
 const RESULT_SEMANTIC = 'assessment.result.state';
 const BADGES = new Set(['StatusBadge', 'Badge']);
 
+/** The fields whose values belong to the result state family. */
+export function resultStateFields(schema: UiSchema, composed?: ComposedObject): Set<string> {
+  const fields = schema.objectSchema ?? {};
+  const result = new Set(Object.keys(fields).filter(name => fields[name]!.semanticType === RESULT_SEMANTIC || name === 'result_state'));
+  for (const [name, semantic] of Object.entries(composed?.semantics ?? {})) {
+    if (semantic.semantic_type === RESULT_SEMANTIC) result.add(name);
+  }
+  return result;
+}
+
 /**
  * The result-state visual rule (s205-m03, traits/core/Assessable), enforced where the screen is made.
  *
@@ -16,11 +26,7 @@ const BADGES = new Set(['StatusBadge', 'Badge']);
  * written. Plain text binding the field is untouched: it has no verdict colour to take.
  */
 export function enforceResultStateFamily(schema: UiSchema, composed?: ComposedObject): number {
-  const fields = schema.objectSchema ?? {};
-  const resultFields = new Set(Object.keys(fields).filter(name => fields[name]!.semanticType === RESULT_SEMANTIC || name === 'result_state'));
-  for (const [name, semantic] of Object.entries(composed?.semantics ?? {})) {
-    if (semantic.semantic_type === RESULT_SEMANTIC) resultFields.add(name);
-  }
+  const resultFields = resultStateFields(schema, composed);
   if (!resultFields.size) return 0;
   const contracts = componentContracts as Record<string, { props?: readonly string[] }>;
   let pinned = 0;

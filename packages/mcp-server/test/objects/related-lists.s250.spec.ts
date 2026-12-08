@@ -187,7 +187,7 @@ describe('the declaration\'s checks', () => {
 
   it.each([
     ['lines on a source that reads a history', [{ ...UNDER_WAY, lines: true }], 'metadata.relatedLists[0].sources[0].lines', /reads a history \(state_history\[\]\.grant_id\), so each row already carries the lines that name the subject/],
-    ['lines on a source that keeps no history', [{ from: 'Plan', key: 'about_id', lines: true }], 'metadata.relatedLists[0].sources[0].lines', /reads a history, and Plan keeps none/],
+    ['lines on a source that keeps no history', [{ from: 'Plan', key: 'about_id', lines: true }], 'metadata.relatedLists[0].sources[0].lines', /reads a history, and Plan keeps no lifecycle history/],
     ['lines that is not true or false', [{ from: 'Grant', key: 'about_id', lines: 'all' }], 'metadata.relatedLists[0].sources[0].lines', /must be true or false/],
     ['a when that asks for presence another way', [{ from: 'Grant', via: 'granted_for_id', key: 'party_id', when: { last_used_at: { present: false } } }], 'metadata.relatedLists[0].sources[0].when.last_used_at', /must be one value: text, a number, true or false, null for none, or \{ present: true \} for any value/],
     ['a when map with more than present', [{ from: 'Grant', via: 'granted_for_id', key: 'party_id', when: { last_used_at: { present: true, after: '2026-01-01' } } }], 'metadata.relatedLists[0].sources[0].when.last_used_at', /\{ present: true \} for any value/],

@@ -20,10 +20,11 @@ import { approvalFactFields, declaredActionEvents } from './approval-facts.js';
  */
 const RECORD_TIMES = new Set(['created_at', 'updated_at', 'last_event', 'last_event_at']);
 const RECORD_TIME_SEMANTICS = new Set(['audit.created_at', 'audit.updated_at', 'audit.event.type', 'audit.event.timestamp']);
-export function notEditedOnForm(name: string, fields: UiSchema['objectSchema'], objectName: string): boolean {
+export function notEditedOnForm(name: string, fields: UiSchema['objectSchema'], objectName: string, declaredKey?: string): boolean {
   if (RECORD_TIMES.has(name) || RECORD_TIME_SEMANTICS.has(fields?.[name]?.semanticType ?? '')) return true;
   const own = objectName.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase();
-  return name === 'id' || name === `${objectName.toLowerCase()}_id` || name === `${own}_id`;
+  return name === 'id' || name === `${objectName.toLowerCase()}_id` || name === `${own}_id`
+    || (name === declaredKey && /^uuid\??$/.test(fields?.[name]?.type ?? ''));
 }
 
 /** s213-m03: marks a trait component the status-timeline pattern group kept beside its own fields (design.compose). */
@@ -78,6 +79,34 @@ export function formFactFields(composed: ComposedObject | undefined): Set<string
   return facts;
 }
 
+/** A borrowed list toolbar must not filter by a fact the record only shows. */
+export function dropFormFactFilters(schema: UiSchema, facts: ReadonlySet<string>): void {
+  if (!facts.size) return;
+  for (const screen of schema.screens) walk(screen, node => {
+    if (node.id.startsWith('list-items') || !node.children) return;
+    node.children = node.children.filter(child => child.collectionControl
+      || (child.meta?.intent !== 'slot:filters' && child.meta?.intent !== 'slot:search')
+      || typeof child.props?.field !== 'string' || !facts.has(child.props.field));
+  });
+}
+
+/** A borrowed editor reads a form fact as text when composing another context. */
+export function readFormFacts(schema: UiSchema, facts: ReadonlySet<string>): void {
+  if (!facts.size) return;
+  for (const screen of schema.screens) walk(screen, node => {
+    node.children = node.children?.map(child => {
+      if (child.collectionControl || !isRecordEditor(child.component)) return child;
+      const field = boundFields(child.props).find(name => facts.has(name));
+      if (!field) return child;
+      const label = child.props?.label;
+      return {
+        id: child.id, component: 'Text', props: { field, ...(typeof label === 'string' ? { label } : {}) },
+        ...(child.meta ? { meta: child.meta } : {}),
+      };
+    });
+  });
+}
+
 /** A control editing a displayed form fact anywhere on the supplied screen. */
 export function findFormFactEdit(schema: UiSchema, composed: ComposedObject): { node: UiElement; field: string } | undefined {
   const facts = formFactFields(composed);
@@ -111,13 +140,13 @@ function readValueNode(fields: NonNullable<UiSchema['objectSchema']>, name: stri
 }
 
 /** The record fields a node binds through `field` and its `*Field` props. */
-const boundFields = (props: Record<string, unknown> | undefined): string[] => Object.entries(props ?? {}).flatMap(([key, value]) => (key === 'field' || key.endsWith('Field')) && typeof value === 'string' ? [value] : []);
+export const boundFields = (props: Record<string, unknown> | undefined): string[] => Object.entries(props ?? {}).flatMap(([key, value]) => (key === 'field' || key.endsWith('Field')) && typeof value === 'string' ? [value] : []);
 
 /**
  * Reconcile the public form/detail trees after trait placement and field wiring. `readTab` names the tab of the record's
  * own read-only fields (an object's metadata.detailTab; "Details" when it declares none).
  */
-export function reconcileFormDetail(schema: UiSchema, context: string, composed: ComposedObject, tabLabels?: string[], readTab = 'Details', viewState: ReadonlySet<string> = new Set()): void {
+export function reconcileFormDetail(schema: UiSchema, context: string, composed: ComposedObject, tabLabels?: string[], readTab = 'Details', viewState: ReadonlySet<string> = new Set(), declaredKey?: string): void {
   const fields = schema.objectSchema ?? {};
   const declaredHelp = (name: string) => {
     const hint = composed.semantics[name]?.ui_hints?.help;
@@ -203,7 +232,7 @@ export function reconcileFormDetail(schema: UiSchema, context: string, composed:
     });
     const missing = Object.entries(fields).filter(([name, entry]) => entry.required && !composed.schema[name]?.readOnly && !edited.has(name) && !viewState.has(name)
       && /^(?:string|uuid|email|url|integer|number|boolean|date|datetime)\??$/.test(entry.type)
-      && !isInternalField(name, fields) && !isUnavailableField(name, fields) && !notEditedOnForm(name, fields, composed.object.name));
+      && !isInternalField(name, fields) && !isUnavailableField(name, fields) && !notEditedOnForm(name, fields, composed.object.name, declaredKey));
     const fieldStack = schema.screens.map(screen => findNode(screen, node => /^form-fields-/.test(node.id))).find(Boolean);
     if (fieldStack) for (const [name, entry] of missing) {
       fieldEditors.add(name);
@@ -235,7 +264,7 @@ export function reconcileFormDetail(schema: UiSchema, context: string, composed:
       // Internal fields (derived counts, version counters, hint copy) are not edited by hand.
       node.children = node.children?.filter(child => !(controls.has(child.component) && typeof child.props?.field === 'string' && (isInternalField(child.props.field, fields) || isUnavailableField(child.props.field, fields))));
       // s249-m04 (1864 item 1): nor the record's own id, its creation and update instants, or its last event.
-      node.children = node.children?.filter(child => !(controls.has(child.component) && typeof child.props?.field === 'string' && notEditedOnForm(child.props.field, fields, composed.object.name)));
+      node.children = node.children?.filter(child => !(controls.has(child.component) && typeof child.props?.field === 'string' && notEditedOnForm(child.props.field, fields, composed.object.name, declaredKey)));
       // The object's own scalar role field is the role editor; a membership Role Assignment beside it is a duplicate Role field.
       node.children = node.children?.filter(child => !(child.component === 'RoleAssignmentForm' && fieldEditors.has('role')));
       // s244-m02: a Role Assignment placed in a field slot inherits that slot's record field (Agent's status), but it edits
@@ -361,6 +390,7 @@ export function reconcileFormDetail(schema: UiSchema, context: string, composed:
   for (const screen of schema.screens) {
     // The record's own identifiers are available in Reference details, not presented as unresolved relationships.
     const covered = new Set([identifier, 'id'].filter((name): name is string => Boolean(name && fields[name]?.type === 'uuid')));
+    if (declaredKey && /^uuid\??$/.test(fields[declaredKey]?.type ?? '')) covered.add(declaredKey);
     for (const [name, field] of Object.entries(fields)) if (field.semanticType === 'identifier.primary' && /^uuid\??$/.test(field.type)) covered.add(name);
     // A resolved reference already displays its declared name; do not repeat the name as a second field.
     // s245-m02: unless a view places the kept name itself (Decision's parties): the name's row is read, and the id's row

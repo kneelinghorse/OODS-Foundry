@@ -23,6 +23,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { handle } from '../../src/tools/brand.apply.js';
+import { internalToolName } from '../product-reality/tool-language.js';
 import { isToolError } from '../../src/errors/tool-error.js';
 
 const REPO_ROOT = path.resolve(fileURLToPath(new URL('../../../..', import.meta.url)));
@@ -113,5 +114,7 @@ describe('brand.apply cross-brand delta guard (s169 m05)', () => {
     expect(message).toContain('"A"');
     expect(message).toContain('"B"');
     expect(message).toContain('color.brand.A');
+    expect(message).toContain('call brand_apply with brand');
+    expect(message).not.toMatch(internalToolName);
   });
 });

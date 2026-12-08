@@ -49,8 +49,9 @@ import { populateCollections, populateListStates } from '../compose/collections.
 import { populateRelatedLists } from '../compose/related-region.js';
 import { placeEndingFields } from '../compose/ending-fields.js';
 import { placeRememberedFacts } from '../compose/remembered-facts.js';
+import { declaredKeyField } from '../objects/record-identity.js';
 import { declaredActions, declaredOrder } from '../objects/state-actions.js';
-import { reconcileFormDetail, KEPT_BESIDE_PATTERN, formFactFields } from '../compose/form-detail.js';
+import { boundFields, dropFormFactFilters, readFormFacts, reconcileFormDetail, KEPT_BESIDE_PATTERN, formFactFields } from '../compose/form-detail.js';
 import { enforceApprovalFacts } from '../compose/approval-facts.js';
 import { isLongTextField } from '../compose/long-text.js';
 import { populateRecordDisplay } from '../compose/record-display.js';
@@ -841,7 +842,8 @@ function applyPatternGroupWrappers(
         el.component = 'Stack';
         el.layout = { type: 'stack', gapToken: 'cluster-tight' };
         el.props = {
-          ...(displaced.length ? {} : el.props),
+          ...(displaced.length ? {} : Object.fromEntries(Object.entries(el.props ?? {}).filter(([key]) =>
+            ['field', 'id', 'direction', 'gap', 'align', 'justify', 'wrap'].includes(key)))),
           patternComponent: pattern.compositeComponent,
           fields: pattern.matchedFields,
         };
@@ -1629,6 +1631,7 @@ export async function handle(input: DesignComposeInput): Promise<DesignComposeOu
   let objectUsed: ObjectUsedInfo | undefined;
   let readOnly = false;
   let readTab: string | undefined;
+  let declaredKey: string | undefined;
   let listColumns: Array<{ field: string; label?: string }> | undefined;
   let viewState = new Set<string>();
 
@@ -1645,6 +1648,7 @@ export async function handle(input: DesignComposeInput): Promise<DesignComposeOu
       }
       readOnly = isReadOnly(objectDef);
       readTab = objectDef.metadata?.detailTab;
+      declaredKey = declaredKeyField(objectDef);
       listColumns = objectDef.metadata?.listColumns;
       composed = composeObject(objectDef);
       viewState = viewStateFields(objectDef, composed);
@@ -2182,7 +2186,15 @@ export async function handle(input: DesignComposeInput): Promise<DesignComposeOu
 
   // 3b. Populate object schema, field→component wiring, and bindings for codegen
   if (composed) {
-    const kept = referenceNames.filter(name => !Object.hasOwn(composed!.schema, name) && recordSchema?.[name]);
+    const bound = new Set(referenceNames);
+    if (layoutType === 'form' && effectiveContext && effectiveContext !== 'form') {
+      const visit = (node: UiElement) => {
+        for (const field of boundFields(node.props)) bound.add(field);
+        node.children?.forEach(visit);
+      };
+      schema.screens.forEach(visit);
+    }
+    const kept = [...bound].filter(name => !Object.hasOwn(composed!.schema, name) && recordSchema?.[name]);
     const objectFields = kept.length ? { ...composed.schema, ...Object.fromEntries(kept.map(name => [name, recordSchema![name]!])) } : composed.schema;
     const objectSamples = kept.length ? composed.samples?.map((sample, index) => ({ ...sample, ...Object.fromEntries(kept.filter(name => Object.hasOwn(recordSamples?.[index] ?? {}, name)).map(name => [name, recordSamples![index]![name]])) })) : composed.samples;
     populateObjectSchema(schema, objectFields, composed.semantics, composed.traits, objectSamples);
@@ -2213,8 +2225,13 @@ export async function handle(input: DesignComposeInput): Promise<DesignComposeOu
     }
   }
 
-  if (composed && effectiveContext) populateCollections(schema, effectiveContext, composed.object.name, composed.traits.find(trait => trait.ref.name === 'behavioral/Searchable')?.ref.parameters?.placeholder as string | undefined, listColumns, composed.semantics);
-  if (composed && effectiveContext) reconcileFormDetail(schema, effectiveContext, composed, input.preferences?.tabLabels, readTab, viewState);
+  if (composed && effectiveContext) {
+    const facts = formFactFields(composed);
+    if (effectiveContext !== 'list') dropFormFactFilters(schema, facts);
+    populateCollections(schema, effectiveContext, composed.object.name, composed.traits.find(trait => trait.ref.name === 'behavioral/Searchable')?.ref.parameters?.placeholder as string | undefined, listColumns, composed.semantics, declaredKey);
+    reconcileFormDetail(schema, effectiveContext, composed, input.preferences?.tabLabels, readTab, viewState, declaredKey);
+    if (effectiveContext !== 'form') readFormFacts(schema, facts);
+  }
   // s249-m02: an object's declared related lists end its detail page (and so a generated app's detail screen), after the
   // record's own panels; a declaration that no longer fits the registered objects says so here.
   if (composed && effectiveContext === 'detail' && layoutType !== 'dashboard') {

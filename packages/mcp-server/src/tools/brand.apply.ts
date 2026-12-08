@@ -272,10 +272,10 @@ function assertDeltaTargetsOnlyThisBrand(node: unknown, brand: string, trail: st
       if (key !== brand && listAllowedBrands().includes(key)) {
         throw new ToolError(
           'OODS-V149',
-          `Delta addresses brand "${key}" but brand.apply was called for brand "${brand}". ` +
+          `Delta addresses brand "${key}" but brand_apply was called for brand "${brand}". ` +
             `A cross-brand delta does not overwrite the target — it grafts a foreign brand's ` +
             `subtree inside it. Re-key the delta relative to the brand (drop the ` +
-            `color.brand.${key} wrapper) or call brand.apply with brand "${key}".`,
+            `color.brand.${key} wrapper) or call brand_apply with brand "${key}".`,
           { field: 'delta', brand, deltaBrand: key, path: here.join('.') },
         );
       }

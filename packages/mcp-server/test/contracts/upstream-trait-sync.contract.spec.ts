@@ -20,7 +20,7 @@ interface TraitMeta {
   name: string;
   version: string;
   category: string;
-  parameters: { name: string; type?: string; default?: unknown }[];
+  parameters: { name: string; type?: string; default?: unknown; description?: string }[];
   [key: string]: unknown;
 }
 
@@ -67,8 +67,9 @@ describe('Colorized v2 tones reflected in structured data', () => {
     const traits = await fetchTraits();
     const colorized = findTrait(traits, 'Colorized');
 
-    // s259-m03 (settled 3.2): Colorized 2.0.5 records 2.0.4 in its history and names OODS Foundry in full.
-    expect(colorized.version).toBe('2.0.5');
+    // s260-m03: the deployed catalog exposes Colorized 2.0.6 and its system status tokens.
+    expect(colorized.version).toBe('2.0.6');
+    expect(colorized.parameters.find(parameter => parameter.name === 'colorStates')?.description).toContain('--sys-status-{tone}-surface');
     const paramNames = colorized.parameters.map((p) => p.name);
 
     expect(paramNames).toContain('colorStates');

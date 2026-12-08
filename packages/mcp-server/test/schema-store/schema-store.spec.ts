@@ -4,6 +4,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { UiSchema } from '../../src/schemas/generated.js';
 import { SchemaStore } from '../../src/schema-store/index.js';
+import { internalToolName } from '../product-reality/tool-language.js';
 import { createSchemaRef, resolveSchemaRef } from '../../src/tools/schema-ref.js';
 
 function buildSchema(component: string): UiSchema {
@@ -192,8 +193,8 @@ describe('schema-store infrastructure', () => {
 
   it('rejects saves for missing schemaRef records', async () => {
     // s206-m03: one wording for an unavailable ref, which says what happened and what to do.
-    await expect(store.save({ name: 'bad_ref', schemaRef: 'compose-missing' })).rejects.toThrow(
-      /Cannot save schema "bad_ref": schemaRef 'compose-missing' is not known to this server\..* Run design\.compose again and save the new schemaRef right away\.$/,
-    );
+    const refusal = await store.save({ name: 'bad_ref', schemaRef: 'compose-missing' }).catch(error => error);
+    expect(refusal.message).toMatch(/Cannot save schema "bad_ref": schemaRef 'compose-missing' is not known to this server\..* Run design_compose again and save the new schemaRef right away\.$/);
+    expect(refusal.message).not.toMatch(internalToolName);
   });
 });

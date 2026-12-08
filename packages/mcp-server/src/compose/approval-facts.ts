@@ -42,6 +42,15 @@ export function approvalFactFields(composed: ComposedObject): Set<string> {
     .filter((field): field is string => typeof field === 'string' && Boolean(composed.schema[field])));
 }
 
+const target = (ref: { fieldBindings?: Record<string, string | null> }, field: string): string | null =>
+  ref.fieldBindings && Object.hasOwn(ref.fieldBindings, field) ? ref.fieldBindings[field]! : field;
+
+/** The lifecycle field the approval check reads as the answer. */
+export function approvalStatusField(composed: ComposedObject): string | null {
+  const stateful = composed.traits.find(trait => trait.definition.trait.name === 'Stateful');
+  return stateful ? target(stateful.ref, 'status') : null;
+}
+
 /** The components that edit a field; an answer is given through one bound to the record's lifecycle status. */
 const ANSWER_CONTROLS = new Set(['Input', 'Select', 'SegmentedControl', 'Combobox', 'Textarea', 'DatePicker', 'Checkbox', 'Switch', 'Toggle', 'StatusSelector']);
 /**
@@ -101,10 +110,7 @@ const whereIs = (fact: Placed, answer: Placed): string => {
 export function enforceApprovalFacts(schema: UiSchema, composed: ComposedObject | undefined): Array<{ code: string; message: string }> {
   const decision = composed?.traits.find(trait => trait.definition.trait.name === 'Decision');
   if (!composed || !decision) return [];
-  const target = (ref: { fieldBindings?: Record<string, string | null> }, field: string): string | null =>
-    ref.fieldBindings && Object.hasOwn(ref.fieldBindings, field) ? ref.fieldBindings[field]! : field;
-  const stateful = composed.traits.find(trait => trait.definition.trait.name === 'Stateful');
-  const status = stateful ? target(stateful.ref, 'status') : null;
+  const status = approvalStatusField(composed);
   if (!status) return [];
   const placed: Placed[] = [];
   const walk = (node: UiElement, at: Omit<Placed, 'node'>): void => {
@@ -138,7 +144,8 @@ export function enforceApprovalFacts(schema: UiSchema, composed: ComposedObject 
   const missing = facts.map(({ fact }) => fact).filter(fact => elsewhere.has(fact));
   if (missing.length) {
     const misplaced = missing.filter(fact => elsewhere.get(fact)!.size);
-    const where = Object.fromEntries(misplaced.map(fact => [fact, [...elsewhere.get(fact)!]]));
+    const places = ['in another tab', 'in a tab panel the answer is not in', 'in a dialog', 'outside the dialog the answer is in', 'on another screen'];
+    const where = Object.fromEntries(misplaced.map(fact => [fact, places.filter(place => elsewhere.get(fact)!.has(place))]));
     const placedText = misplaced.length ? ` (${misplaced.map(fact => `${fact} is ${where[fact]!.join(' and ')}`).join('; ')})` : '';
     throw new ToolError('OODS-V221', `${object}'s screen gives an answer to an approval (its ${status}) without showing ${list(missing)} where the answer is given${placedText}: a screen where someone answers must show, beside the answer, the thing, exactly what was shown, the level, the meaning and who is asking, and who it is asked for when the record keeps it. A fact in a tab panel the answer is not in, on the other side of a dialog or on another screen is not beside it. Place the Decision trait's form views for them, or bind a node beside the answer to each. Nothing was written.`, { object, facts: missing, ...(misplaced.length ? { where } : {}) });
   }

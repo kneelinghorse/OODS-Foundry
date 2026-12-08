@@ -1550,7 +1550,11 @@ function renderTimelineContainer(node: UiElement, childrenHtml: string, options:
 
   const statusHtml = options.timelineType === 'status' && props.status ? `<p>Current status: ${escapeHtml(stateLabel(String(props.status)))}</p>` : '';
   const transitionsHtml = lifecycle && Array.isArray(props.allowedTransitions) && props.allowedTransitions.length ? `<p>Allowed transitions: ${escapeHtml(props.allowedTransitions.map(value => stateLabel(String(value))).join(', '))}</p>` : '';
-  return `<div${attrs}><h2 data-timeline-title="true">${escapeHtml(title)}</h2>${statusHtml}${transitionsHtml}<ol data-timeline-events="true">${eventHtml}</ol></div>`;
+  // A composed status pattern supplies scalar fields when it has no history to render.
+  const hasScalarFields = options.timelineType === 'status' && !events.length && hasChildrenHtml(childrenHtml)
+    && node.children?.length && node.children.every(child => child.component === 'Text');
+  const body = hasScalarFields ? `<div style="display:grid">${eventHtml}</div>` : `<ol data-timeline-events="true">${eventHtml}</ol>`;
+  return `<div${attrs}><h2 data-timeline-title="true">${escapeHtml(title)}</h2>${statusHtml}${transitionsHtml}${body}</div>`;
 }
 
 type EventOptions = {

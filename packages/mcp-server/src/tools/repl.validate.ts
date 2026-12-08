@@ -57,7 +57,7 @@ export async function handle(input: ReplValidateInput): Promise<ReplValidateOutp
       if (resolved.ok) {
         workingTree = resolved.schema;
       } else {
-        errors.push({ ...unavailableSchemaRef(input.schemaRef, resolved.reason), hint: 'Run design.compose again in this conversation for a fresh schemaRef, or pass the tree inline in the baseTree field.' });
+        errors.push({ ...unavailableSchemaRef(input.schemaRef, resolved.reason), hint: 'Run design_compose again in this conversation for a fresh schemaRef, or pass the tree inline in the baseTree field.' });
       }
     } else {
       errors.push({

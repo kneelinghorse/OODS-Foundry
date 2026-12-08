@@ -80,10 +80,18 @@ export function bindRecordSchema(schema: UiSchema, model: Record<string, unknown
         let value = raw(field, row);
         if (node.component === 'RelativeTimestamp') value ??= raw(authored.fallbackField, row);
         if (content.isChildren || ['label', 'title'].includes(content.propName ?? '')) value = display(field, row);
-        if (source.meta?.intent === 'read-only-field') value = isReferenceField(fields[field])
-          ? formatReferenceLabel(raw(field, row), raw(fields[field]?.displayLabelField, row) ?? fields[field]?.referenceLabels?.[String(raw(field, row))], fieldLabel(field.replace(/_ids?$/, '')))
-          : fields[field]!.enum?.length ? display(field, row) : formatReadOnlyValue(raw(field, row), fields[field]!.type, false, fields[field]!.format, fields[field]!.valueLabels);
-        else if (content.isChildren) {
+        if (source.meta?.intent === 'read-only-field') {
+          const entry = fields[field]!;
+          const stored = raw(field, row);
+          if (isReferenceField(entry)) {
+            value = formatReferenceLabel(stored, raw(entry.displayLabelField, row) ?? entry.referenceLabels?.[String(stored)], fieldLabel(field.replace(/_ids?$/, '')));
+          } else if (entry.enum?.length) {
+            const usesDefault = !entry.required && !Object.hasOwn(entry.valueLabels ?? {}, '');
+            value = usesDefault && (stored == null || stored === '') ? 'Not recorded' : display(field, row);
+          } else {
+            value = formatReadOnlyValue(stored, entry.type, false, entry.format, entry.valueLabels);
+          }
+        } else if (content.isChildren) {
           if (/date|time/.test(fields[field]!.type) && value) value = formatDateTime(String(value), { dateOnly: fields[field]!.type.replace(/\?$/, '') === 'date' });
           else if (typeof value === 'boolean') value = value ? 'Yes' : 'No';
           else if (Array.isArray(value)) value = value.join(', ');

@@ -1,7 +1,7 @@
 import { proposeLists, type ListProposal } from './list-proposals.js';
 import { identifierField, recordKeyField } from '../objects/record-identity.js';
 import { isMailboxAddress, sampleValue } from './samples.js';
-import { approvalRecord, changeKind, grantRecord, initialStateOf, memoryRecord, namedForEnd, namedForState, suggestTraits, workRecord } from './proposals.js';
+import { approvalRecord, changeKind, grantRecord, initialStateOf, memoryRecord, namedForEnd, namedForRemoval, namedForState, suggestTraits, workRecord } from './proposals.js';
 import { dump } from 'js-yaml';
 import { validateDefinition } from '../tools/object.validate.js';
 import { normalizeObjectDocument } from '../objects/object-loader.js';
@@ -297,8 +297,9 @@ export function draftSource(input: SourceInput): ImportResult {
     }
     const timestamps = Object.entries(sampleSchemas).filter(([, schema]) => schema.format === 'date-time');
     if (timestamps.length) {
-      // s248-m03: a date-time named for an end (expires_at, expirationTime, valid_until) is never when the record was created.
-      const created = timestamps.find(([field]) => /^created_?at$/i.test(field)) ?? timestamps.find(([field]) => !/^updated_?at$/i.test(field) && !namedForEnd(field));
+      // A date-time named for an end or a removal is never when the record was created.
+      const created = timestamps.find(([field]) => /^created_?at$/i.test(field))
+        ?? timestamps.find(([field]) => !/^updated_?at$/i.test(field) && !namedForEnd(field) && !namedForRemoval(field));
       const updated = timestamps.find(([field]) => /^updated_?at$/i.test(field));
       const fieldBindings = Object.fromEntries(Object.keys(loadTrait('Timestampable').schema).map(field => [field, fields[field] ? field : null]));
       fieldBindings.created_at = created?.[0] ?? null;
@@ -326,7 +327,9 @@ export function draftSource(input: SourceInput): ImportResult {
     // says and one signal of a memory) proposes Remembered on structure (memoryRecord); its references are not guessed again.
     const remembered = loadTrait('Remembered');
     const memory = work || grant ? undefined : memoryRecord(name, fields, edges, originOf, Object.fromEntries(Object.entries(remembered.schema).map(([field, definition]) => [field, definition.type])),
-      (remembered.semantics.origin?.ui_hints?.enumLabels ?? {}) as Record<string, string>);
+      (remembered.semantics.origin?.ui_hints?.enumLabels ?? {}) as Record<string, string>,
+      shape['x-oods']?.lifecycle?.states ?? proposals.find(proposal => proposal.trait.name === 'Stateful' && proposal.grade === 'strong')?.trait.parameters?.states);
+    for (const { field, reason } of memory?.notes ?? []) report.push({ ...originOf(field), object: name, kind: 'keyword', outcome: 'unmapped', reason });
     suggestTraits({ ...shape, title: name }, shape.properties, originOf, propose, (field, reason) => report.push({ ...originOf(field), object: name, kind: 'keyword', outcome: 'unmapped', reason }), new Set([...(work?.claimed ?? []), ...(grant?.claimed ?? []), ...(memory?.claimed ?? [])]));
     /**
      * The record keeps one state of its own (an answer, or its work's), so that enum is its lifecycle, ahead of another
@@ -367,6 +370,7 @@ export function draftSource(input: SourceInput): ImportResult {
     // reads; kept as the trait's own field, it reads "Not known", since the source does not say.
     const memoryProposal = memory && proposals.find(proposal => proposal.trait.name === 'Remembered');
     if (memory && memoryProposal) {
+      if (memory.removal) memoryProposal.effects += ` A memory with ${memory.removal} set shows no words, as one in a removal state does.`;
       // Where the source does not say how a memory was made, the trait keeps its own field: no binding, so it reads "Not known".
       // s255-m05 (the fresh read): so do what removing a memory would leave and what remains once it is removed, which
       // always show and read "Not reported" where the store says nothing.

@@ -453,6 +453,8 @@ const MADE_FLAG = /^(is_)?(synthesi[sz]ed|inferred|derived)$/;
 const KEEPER = /^(agent|assistant|bot|kept_by)(_id)?$/;
 /** A date-time named for when a memory expires. */
 const EXPIRES = /^(expires|expires_at|expiry|expiry_at|expiration|expiration_at|expiration_date|valid_until)$/;
+const removalWord = (field: string): string | undefined => /^(removed|forgotten|deleted|erased)(?:_(?:at|on|date|time))?$/.exec(word(field))?.[1];
+export const namedForRemoval = (field: string): boolean => removalWord(field) !== undefined;
 /**
  * How a memory was made, read from a source's own value by its words: a value whose words name one of the trait's five
  * reads as that one ("user_stated" is told, "assistant_inferred" inferred, "admin_added" added by someone else); a value
@@ -501,7 +503,8 @@ export function memoryFacts(self: string, fields: Record<string, FieldDefinition
   return { ...(personEdge ? { personEdge } : {}), ...(person ? { person } : {}), ...(text ? { text } : {}), ...(originField ? { originField } : {}), ...(made ? { made } : {}), ...(replacement ? { replacement } : {}) };
 }
 
-export function memoryRecord(self: string, fields: Record<string, FieldDefinition>, relationships: Edge[], originOf: (field: string) => Origin, traitTypes: Record<string, string>, originLabels: Record<string, string>): { trait: TraitReference; evidence: Proposal['evidence']; claimed: string[]; semantics?: Record<string, SemanticMapping>; mapping?: Array<[string, string | undefined]> } | undefined {
+export function memoryRecord(self: string, fields: Record<string, FieldDefinition>, relationships: Edge[], originOf: (field: string) => Origin, traitTypes: Record<string, string>, originLabels: Record<string, string>, declaredStates?: unknown): { trait: TraitReference; evidence: Proposal['evidence']; claimed: string[];
+  notes: Array<{ field: string; reason: string }>; removal?: string; semantics?: Record<string, SemanticMapping>; mapping?: Array<[string, string | undefined]> } | undefined {
   const names = Object.keys(fields);
   const { personEdge, person, text, originField, made, replacement } = memoryFacts(self, fields, relationships);
   if (!person || !text) return undefined;
@@ -540,11 +543,46 @@ export function memoryRecord(self: string, fields: Record<string, FieldDefinitio
   if (agent) { bindings.kept_by_id = agent; claimed.push(agent); evidence.push({ ...originOf(agent), kind: 'name', reason: `${agent} names the agent whose memory it is (kept_by_id).` }); }
   const expires = names.find(field => EXPIRES.test(word(field)) && typeOf(fields[field]) === 'datetime');
   if (expires) { bindings.expires_at = expires; evidence.push({ ...originOf(expires), kind: 'name', reason: `${expires} is a date-time named for when the memory expires (expires_at).` }); }
+
+  const notes: Array<{ field: string; reason: string }> = [];
+  const candidates = names.filter(namedForRemoval).filter(field => {
+    const definition = fields[field]!;
+    const type = typeOf(definition);
+    if (type !== 'datetime') {
+      notes.push({ field, reason: `${field} is named for a removal but holds a ${type}, not a date-time, so it is not bound as when a memory was removed (removed_at). A memory's words are hidden by a removal time or by a state named removed, forgotten, deleted or erased.` });
+      return false;
+    }
+    if (definition.required && !definition.type.endsWith('?')) {
+      const reason = field === 'removed_at'
+        ? `Every ${self} record must have a removed_at value. The existing same-name binding still uses removed_at unless the proposal finds a qualifying removal field.`
+        : `${field} is a date-time named for a removal, but every ${self} record must hold one, so it is not read as when a memory was removed (removed_at). If your product sets it only when it removes a memory, set removed_at: ${field} in the accepted definition's Remembered fieldBindings (object_register, overwrite).`;
+      notes.push({ field, reason });
+      return false;
+    }
+    return true;
+  });
+  const stateFields = names.filter(field => namedForState(field) && values(field).length > 1);
+  const stateField = stateFields.find(field => /^(status|state)$/i.test(field)) ?? stateFields[0];
+  const states = Array.isArray(declaredStates) ? declaredStates : stateField ? values(stateField) : [];
+  const matches = candidates.filter(field => states.includes(removalWord(field)));
+  const removal = candidates.length === 1 ? candidates[0] : matches.length === 1 ? matches[0] : undefined;
+  if (removal) {
+    bindings.removed_at = removal;
+    const sameRemoval = states.includes(removalWord(removal)) ? ` Its state's ${removalWord(removal)} value is the same removal.` : '';
+    evidence.push({ ...originOf(removal), kind: 'name', reason: `${removal} is a date-time named for when the memory was removed, and a kept memory can leave it empty. Accepting it as removed_at hides the words of a memory with that time set.${sameRemoval}` });
+  } else if (candidates.length > 1) {
+    const fields = candidates.join(' and ');
+    const howMany = candidates.length === 2 ? 'both' : 'all';
+    const bound = candidates.includes('removed_at')
+      ? 'the existing same-name binding still uses removed_at'
+      : `${candidates.length === 2 ? 'neither is bound' : 'none is bound'} as when a memory was removed (removed_at)`;
+    for (const field of candidates) notes.push({ field, reason: `${fields} are ${howMany} date-times named for a removal, and ${bound}. Set removed_at to the one your product sets when it removes a memory, in the accepted definition's Remembered fieldBindings.` });
+  }
   // Bindings are filled by name after this: a same-named field of another type, or one already bound to another of the
   // trait's fields, is left unbound here, so the proposal composes.
   for (const [field, type] of Object.entries(traitTypes)) {
     if (Object.hasOwn(bindings, field) || !fields[field] || field === 'origin' && !originField) continue;
     if (typeOf(fields[field]) !== type.replace(/\?$/, '') || Object.values(bindings).includes(field)) bindings[field] = null;
   }
-  return { trait: { name: 'Remembered', parameters: {}, fieldBindings: bindings }, evidence, claimed, ...(semantics ? { semantics, mapping } : {}) };
+  return { trait: { name: 'Remembered', parameters: {}, fieldBindings: bindings }, evidence, claimed, notes, ...(removal ? { removal } : {}), ...(semantics ? { semantics, mapping } : {}) };
 }

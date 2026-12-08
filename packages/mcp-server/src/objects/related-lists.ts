@@ -61,6 +61,8 @@ const INSTANT_TYPES = ['datetime', 'timestamp'];
 export type RelatedShape = {
   name: string;
   fields: Record<string, FieldDefinition>;
+  /** The composed field that holds the lifecycle history. */
+  history?: string;
   /** The lifecycle's states (Stateful's `states` parameter), when it declares one. */
   states?: readonly string[];
   /** The lifecycle's declared order (Stateful's `transitionRules`), when it declares one. */
@@ -158,7 +160,7 @@ export function relatedListProblems(raw: unknown, subject: RelatedShape, shape: 
         const entryKey = historyKey(source.via);
         if (entryKey !== undefined) {
           if (!(HISTORY_KEYS as readonly string[]).includes(entryKey)) problem(`${where}.via`, `${where}.via reads "${entryKey}" in a history entry, which is not one of the entry keys Stateful documents (${HISTORY_KEYS.join(', ')}).`);
-          for (const found of shapes) if (!Object.hasOwn(found.fields, 'state_history')) problem(`${where}.via`, `${where}.via reads a history, and ${found.name} keeps none as state_history, the only history related lists read.`, found.name);
+          for (const found of shapes) if (!found.history) problem(`${where}.via`, `${where}.via reads a history, and ${found.name} keeps no lifecycle history.`, found.name);
         } else if (source.via.includes('[') || source.via.includes('.')) problem(`${where}.via`, `${where}.via "${source.via}" must be a top-level field, or state_history[].<key>.`);
         else field(`${where}.via`, source.via, 'a field');
       }
@@ -196,7 +198,7 @@ export function relatedListProblems(raw: unknown, subject: RelatedShape, shape: 
         if (typeof source.lines !== 'boolean') problem(`${where}.lines`, `${where}.lines must be true or false.`);
         else if (source.lines && typeof source.via === 'string' && historyKey(source.via) !== undefined) {
           problem(`${where}.lines`, `${where}.lines: this source reads a history (${source.via}), so each row already carries the lines that name the subject. lines is for a source matched by a top-level field.`);
-        } else if (source.lines) for (const found of shapes) if (!Object.hasOwn(found.fields, 'state_history')) problem(`${where}.lines`, `${where}.lines reads a history, and ${found.name} keeps none as state_history, the only history related lists read.`, found.name);
+        } else if (source.lines) for (const found of shapes) if (!found.history) problem(`${where}.lines`, `${where}.lines reads a history, and ${found.name} keeps no lifecycle history.`, found.name);
       }
       if (source.row !== undefined) {
         const row = source.row;

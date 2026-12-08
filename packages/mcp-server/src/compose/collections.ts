@@ -65,11 +65,13 @@ export function populateListStates(schema: UiSchema): void {
 }
 
 /** Collection data belongs to the screen; objectSchema still describes one record. */
-export function populateCollections(schema: UiSchema, context: string, objectName: string, searchPlaceholder?: string, listColumns?: Array<{ field: string; label?: string }>, semantics?: Record<string, { ui_hints?: Record<string, unknown> }>): void {
+export function populateCollections(schema: UiSchema, context: string, objectName: string, searchPlaceholder?: string, listColumns?: Array<{ field: string; label?: string }>, semantics?: Record<string, { ui_hints?: Record<string, unknown> }>, declaredKey?: string): void {
   if (!schema.objectSchema || !['list', 'timeline', 'inline'].includes(context)) return;
   const fields = schema.objectSchema;
   const keyField = Object.keys(fields).find(name => name === 'id')
     ?? Object.keys(fields).find(name => name === `${objectName.toLowerCase()}_id`)
+    ?? Object.keys(fields).find(name => name === `${objectName.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase()}_id`)
+    ?? (declaredKey && fields[declaredKey] ? declaredKey : undefined)
     ?? Object.keys(fields).find(name => name.endsWith('_id'))
     ?? fallbackKeyField(fields)!;
   // s206-m01: a row names the record with the field its object declares (recordNameField), not a trait's generic label.

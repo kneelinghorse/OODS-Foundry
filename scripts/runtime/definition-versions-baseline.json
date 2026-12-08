@@ -1,5 +1,5 @@
 {
-  "source": "0.23.0",
+  "source": "0.24.0",
   "definitions": {
     "domains/saas-billing/objects/Invoice.object.yaml": {
       "name": "Invoice",
@@ -278,8 +278,8 @@
     },
     "traits/visual/Colorized.trait.yaml": {
       "name": "Colorized",
-      "version": "2.0.5",
-      "digest": "9a3a6b0668e64291ec4ea761952b7d69cd933f7d75891f16c6f22055a987dbba"
+      "version": "2.0.6",
+      "digest": "65e3966a241c35c33af43d82dab159f11b5b784f90570dc21e71ccaaed4384b7"
     },
     "traits/visual/Statusable.trait.yaml": {
       "name": "Statusable",

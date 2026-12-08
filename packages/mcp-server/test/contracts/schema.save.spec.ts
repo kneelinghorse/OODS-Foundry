@@ -77,7 +77,7 @@ describe('schema.save contract', () => {
     const validRef = createSchemaRef(buildSchema(), 'compose').ref;
     await expect(handle({ name: 'bad name', schemaRef: validRef })).rejects.toThrow(/slug format/i);
     await expect(handle({ name: 'subscription_detail', schemaRef: 'compose-missing-ref' })).rejects.toThrow(
-      /design\.compose again/i,
+      /Run design_compose again in this conversation and save the new schemaRef right away/i,
     );
   });
 });

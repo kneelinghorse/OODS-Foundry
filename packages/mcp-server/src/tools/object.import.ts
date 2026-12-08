@@ -180,7 +180,7 @@ export function diffDraft(draft: Draft): ImportDiff {
   const prior = existing ? loadObject(draft.name) : undefined;
   const registeredLists = prior?.metadata.relatedLists ?? [];
   const offeredLists = (draft.lists ?? []).filter(proposal => proposal.valid);
-  const keptLists = registeredLists.map(list => offeredLists.find(proposal => same(proposal.list, list))).filter(proposal => proposal !== undefined);
+  const keptLists = registeredLists.map(list => offeredLists.find(proposal => same(proposal.list, list))).filter(proposal => proposal !== undefined) as typeof offeredLists;
   const lists = {
     kept: keptLists.map(proposal => proposal.list.id),
     gone: registeredLists.filter(list => !keptLists.some(proposal => same(proposal.list, list))).map(list => list.id),
@@ -189,7 +189,7 @@ export function diffDraft(draft: Draft): ImportDiff {
   };
   const offeredTraits = draft.proposals.filter(proposal => proposal.valid);
   const registeredTraits = prior?.traits ?? [];
-  const keptTraits = registeredTraits.map(trait => offeredTraits.find(proposal => same(proposal.trait, trait))).filter(proposal => proposal !== undefined);
+  const keptTraits = registeredTraits.map(trait => offeredTraits.find(proposal => same(proposal.trait, trait))).filter(proposal => proposal !== undefined) as typeof offeredTraits;
   const traits = {
     kept: keptTraits.map(proposal => proposal.trait.name),
     gone: registeredTraits.filter(trait => !keptTraits.some(proposal => same(proposal.trait, trait))).map(trait => trait.name),

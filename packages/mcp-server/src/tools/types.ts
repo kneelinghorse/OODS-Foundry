@@ -10,6 +10,7 @@ import type { GeneratedArtifact } from "../codegen/types.js";
 export type {
   CodegenAcceptedReleaseEvidence,
   CodegenFallbackPolicy,
+  CodegenRecordRules,
   CodegenReleaseEvidence,
   CodegenReleaseEvidenceClass,
   CodegenReleaseEvidenceItem,

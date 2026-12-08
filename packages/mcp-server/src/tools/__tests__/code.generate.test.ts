@@ -91,6 +91,10 @@ function expectedDefaultBuildReceipt(
   return {
     profile: 'build',
     defaulted: true,
+    recordRules: {
+      object: null, rules: [],
+      note: 'No record rules: no registered object was found through object, workflow.object or a screen id and label.',
+    },
     // s213-m02: every receipt states what the gate checked. It never compiles or runs the artifact, so it must not call it runnable.
     rationale: 'Build is the default blocking gate: target, bindings, dependencies and fallbacks must resolve under static checks; the static gate does not install or run the generated application.',
     axes: {
