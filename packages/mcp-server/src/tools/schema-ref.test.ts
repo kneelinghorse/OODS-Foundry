@@ -38,7 +38,7 @@ describe('computeTtlWarning', () => {
     expect(warning).toBeDefined();
     expect(warning!.message).toContain(record.ref);
     expect(warning!.remainingMs).toBeLessThanOrEqual(4 * 60 * 1000);
-    expect(warning!.recommendation).toContain('action=save');
+    expect(warning!.recommendation).toContain('schema_store (action: save)');
   });
 
   it('returns warning when TTL is exactly 5 minutes', () => {

@@ -58,7 +58,7 @@ describe('s196 portable token dependencies', () => {
     const build = vi.spyOn(tokenBuild, 'runTokenBuild');
     await expect(apply({ brand: 'B', delta: {}, apply: shouldApply })).rejects.toMatchObject({
       opiCode: 'OODS-N020',
-      message: 'brand.apply: canonical brand source is not shipped in this runtime.',
+      message: 'brand_apply: canonical brand source is not shipped in this runtime.',
       details: { tool: 'brand.apply', dependency: 'canonical-brand-source', path: path.join(tokenRoot, 'src/tokens/brands') },
     });
     expect(build).not.toHaveBeenCalled();

@@ -7,7 +7,7 @@
   "properties": {
     "retentionDays": {
       "type": "integer",
-      "description": "Number of days to retain audit log entries. 0 means indefinite.",
+      "description": "Number of days to retain audit log entries before archival eligibility.\nValue of 0 means indefinite retention. Does not auto-delete — serves as\na policy signal for downstream archival processes.\n",
       "minimum": 0,
       "default": 0
     },

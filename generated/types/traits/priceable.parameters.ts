@@ -5,7 +5,7 @@
  */
 export interface PriceableTraitParameters {
   /**
-   * ISO 4217 currency codes supported for pricing.
+   * ISO currency codes permitted for pricing this entity.
    *
    * @minItems 1
    */
@@ -15,17 +15,17 @@ export interface PriceableTraitParameters {
    */
   defaultCurrency?: string;
   /**
-   * Supported monetization strategies applied to the entity.
+   * Supported strategies describing how the entity is monetized.
    *
    * @minItems 1
    */
   pricingModels: [string, ...string[]];
   /**
-   * Allowed billing cadences when the pricing model recurs.
+   * Allowed billing cadences when the pricing model is subscription based.
    */
   billingIntervals?: string[];
   /**
-   * Determines whether prices are tax inclusive or exclusive.
+   * Indicates whether prices are tax inclusive or exclusive.
    */
   taxBehavior?: 'exclusive' | 'inclusive';
 }

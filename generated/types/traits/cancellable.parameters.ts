@@ -18,11 +18,11 @@ export interface CancellableTraitParameters2 {
    */
   cancellationWindowHours?: number;
   /**
-   * Whether a cancellation reason must be supplied.
+   * Whether a structured cancellation reason must be supplied by the actor.
    */
   requireReason?: boolean;
   /**
-   * Allow list of valid cancellation reason codes.
+   * Allow list of valid cancellation reason codes when requireReason is true.
    *
    * @minItems 1
    */

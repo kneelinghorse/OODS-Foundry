@@ -1,6 +1,6 @@
 trait:
   name: Filterable
-  version: 1.0.0
+  version: 1.0.1
   description: |
     Adds multi-facet filtering to list and collection views. Filterable injects a filter panel
     into the sidebar or header region, wires filter state to the data layer, and provides
@@ -21,9 +21,10 @@ parameters:
     type: string
     required: false
     description: |
-      Controls when filter changes take effect:
+      When filter changes should take effect:
       - immediate: Filters apply as soon as the user changes a value.
       - batch: Filters accumulate until the user clicks an explicit "Apply" button.
+      Generated screens do not use this parameter: their filter panel has no "Apply" button.
     default: immediate
     validation:
       enum:

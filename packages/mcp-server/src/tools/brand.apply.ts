@@ -54,7 +54,7 @@ export const BRAND_ROOT = path.join(TOKENS_DIR, 'brands');
 function listAllowedBrands(): string[] {
   const sourcePath = path.join(shippedTokenRoot(), 'src/tokens/brands');
   if (!fs.existsSync(sourcePath) || !fs.statSync(sourcePath).isDirectory()) {
-    throw new ToolError('OODS-N020', 'brand.apply: canonical brand source is not shipped in this runtime.', {
+    throw new ToolError('OODS-N020', 'brand_apply: canonical brand source is not shipped in this runtime.', {
       tool: 'brand.apply', dependency: 'canonical-brand-source', path: sourcePath,
     });
   }
@@ -629,7 +629,7 @@ export async function handle(input: BrandApplyInput): Promise<GenericOutput & { 
   const validation = checkBrand({ brandId: brand, existing: brand, documents: brandDocumentsFromFiles(brand, updated) }).report;
   if (input.apply && !validation.valid) {
     throw new ToolError('OODS-V216',
-      `brand.apply would leave brand ${brand} with ${validation.issues.length} problem${validation.issues.length === 1 ? '' : 's'}, so nothing was written. ${validation.issues.slice(0, 3).map(issue => issue.message).join(' ')}${validation.issues.length > 3 ? ' …' : ''}`,
+      `brand_apply would leave brand ${brand} with ${validation.issues.length} problem${validation.issues.length === 1 ? '' : 's'}, so nothing was written. ${validation.issues.slice(0, 3).map(issue => issue.message).join(' ')}${validation.issues.length > 3 ? ' …' : ''}`,
       { validation });
   }
 

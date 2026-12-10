@@ -27,7 +27,7 @@
     },
     "defaultScale": {
       "type": "string",
-      "description": "Default scale used when none is specified.",
+      "description": "Default scale used when none is specified by the spec author.",
       "enum": [
         "linear",
         "temporal"

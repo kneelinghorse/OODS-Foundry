@@ -41,7 +41,7 @@ export function formatTimestamp(value: string | null | undefined): string | null
     DateTime.fromSQL(sanitized, { zone: 'utc' }),
   ];
 
-  let parsed = candidates.find((candidate) => candidate.isValid);
+  let parsed: DateTime | undefined = candidates.find((candidate) => candidate.isValid);
 
   if (!parsed || !parsed.isValid) {
     if (/^\d+$/.test(sanitized)) {

@@ -5,7 +5,11 @@
  */
 export interface FilterableTraitParameters {
   /**
-   * Controls when filter changes take effect: immediate (on change) or batch (on apply).
+   * When filter changes should take effect:
+   * - immediate: Filters apply as soon as the user changes a value.
+   * - batch: Filters accumulate until the user clicks an explicit "Apply" button.
+   * Generated screens do not use this parameter: their filter panel has no "Apply" button.
+   *
    */
   filterMode?: 'immediate' | 'batch';
   /**

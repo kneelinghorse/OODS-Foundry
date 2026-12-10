@@ -532,11 +532,25 @@ function emitTemplateNodeBody(
   const boundFieldEntry = fieldDirective
     ? ownFieldSchemaEntry(objectSchema, fieldDirective)
     : undefined;
-  const coercedSelectField = tag === 'Select'
+  // A text field bound to a number reads it one-way as text, as React's value={field} shows it; the package's
+  // text fields take a string (target-contracts.ts, VUE_NUMBER_AS_TEXT).
+  const numberAsText = ['Input', 'Textarea', 'DatePicker'].includes(tag)
+    && boundFieldName
+    && /^(?:integer|number)\??$/.test(boundFieldEntry?.type ?? '')
+    ? `String(${boundFieldName} ?? '')`
+    : undefined;
+  // A missing value shows an empty field: a nullable field's ref holds null (fieldRefDefault), which the package's text
+  // fields do not take. Read one-way, as numberAsText and React's value={field ?? ''} are.
+  const emptyWhenMissing = ['Input', 'Textarea', 'DatePicker'].includes(tag)
+    && boundFieldName
+    && boundFieldEntry?.type.endsWith('?')
+    ? `${boundFieldName} ?? ''`
+    : undefined;
+  const coercedField = tag === 'Select'
     && boundFieldName
     && boundFieldEntry?.type === 'boolean'
     ? `String(${boundFieldName})`
-    : undefined;
+    : numberAsText ?? emptyWhenMissing;
   if (propsObject) {
     delete propsObject.children;
     // `field` drives generated bindings but is not a public component prop.
@@ -595,8 +609,8 @@ function emitTemplateNodeBody(
   // A field-bound form input with no local writer reads its generated prop
   // one-way, mirroring React's value={field}; v-model on a prop is invalid Vue.
   if (FORM_INPUT_COMPONENTS.has(tag) && boundFieldName) {
-    attrParts.push(coercedSelectField
-      ? `:modelValue="${coercedSelectField}"`
+    attrParts.push(coercedField
+      ? `:modelValue="${coercedField}"`
       : (formMode ? `v-model="${boundFieldName}"` : `:modelValue="${boundFieldName}"`));
   }
 
@@ -728,8 +742,8 @@ function emitTemplateNodeBody(
       `:${targetProp}="${expression}"`
     )));
     if (sectionUsesFieldBinding) {
-      innerAttrParts.push(coercedSelectField
-        ? `:modelValue="${coercedSelectField}"`
+      innerAttrParts.push(coercedField
+        ? `:modelValue="${coercedField}"`
         : (formMode ? `v-model="${boundFieldName}"` : `:modelValue="${boundFieldName}"`));
     }
     // Event bindings belong on the component, not the section wrapper
@@ -835,8 +849,8 @@ function emitTemplateNodeBody(
           `:${targetProp}="${expression}"`
         )));
         if (FORM_INPUT_COMPONENTS.has(tag) && boundFieldName) {
-          rebuiltAttrParts.push(coercedSelectField
-            ? `:modelValue="${coercedSelectField}"`
+          rebuiltAttrParts.push(coercedField
+            ? `:modelValue="${coercedField}"`
             : (formMode ? `v-model="${boundFieldName}"` : `:modelValue="${boundFieldName}"`));
         }
         rebuiltAttrParts.push(...vueBindingAttrs(node, bindingAnalysis));
@@ -1270,6 +1284,8 @@ function buildScriptSetup(
     const sortedFields = Object.entries(objectSchema!).sort(([a], [b]) => a.localeCompare(b));
     if (options.typescript) {
       lines.push('interface Props {');
+      // A placed chart's renders come from the record, as on a display screen: the template reads them (s261).
+      if (chartNodes(screens).length) lines.push(...VIZ_SVG_PROPS.map(prop => `  ${prop}?: string;`));
       if (hasDomainActions) lines.push('  actions: GeneratedUIActions;');
       if (hasStateBranches) lines.push('  uiState: GeneratedUIState;');
       for (const [fieldName, entry] of sortedFields) {
@@ -1279,6 +1295,7 @@ function buildScriptSetup(
     } else {
       const runtimeProps = [
         ...sortedFields.map(([fieldName]) => `${snakeToCamel(fieldName)}: { default: undefined }`),
+        ...(chartNodes(screens).length ? VIZ_SVG_PROPS.map(prop => `${prop}: { default: undefined }`) : []),
         ...(hasDomainActions ? ['actions: { type: Object, required: true }'] : []),
         ...(hasStateBranches ? ['uiState: { type: String, required: true }'] : []),
       ];

@@ -1740,8 +1740,12 @@
   align-items: center;
   gap: var(--space-2, 0.5rem);
 }
-/* The Archived badge and the subtle title mark the row while each other node keeps its own contrast. */
-[data-oods-component='ArchivedRowOverlay'][data-archived='true'] > .oods-collection-row > .oods-text {
+/* The Archived badge and the subtle title mark the row while each other node keeps its own contrast. The title is a
+   Text of its own, the first Text of the title-over-summary group, or a LabelCell's primary line; a row of declared
+   columns has no title and keeps its columns' colours. */
+[data-oods-component='ArchivedRowOverlay'][data-archived='true'] > .oods-collection-row > .oods-text,
+[data-oods-component='ArchivedRowOverlay'][data-archived='true'] > .oods-collection-row > [data-oods-component='Stack'][id*='-title-group']:first-child > .oods-text:first-child,
+[data-oods-component='ArchivedRowOverlay'][data-archived='true'] > .oods-collection-row > [data-oods-component='LabelCell']:first-child [data-oods-label-cell-primary] {
   color: var(--sys-text-subtle, GrayText);
 }
 [data-oods-component='ArchivedRowOverlay'] > .oods-collection-row { flex: 1; min-width: 0; }
@@ -1856,14 +1860,17 @@
 [data-oods-component='Stack'][id$='-read-field'] > [data-oods-component='PriceBadge'] { align-self: flex-start; }
 /* s221-m02 (#2482 ruling 7; the website's Warehouse, message dfc707d1): at desktop width a panel of read-only rows uses
  * the room, in two columns. The panel's stack layout is inline in the generated source, so display is overridden here
- * and the generated source does not move. */
+ * and the generated source does not move.
+ * s261-m02 (settled 2.14): a detail header's block keeps the header's own grid (s222-m03, below) when it holds a read
+ * field too, as a detail composed in the card or timeline layout does. These rules out-ranked it there and put the
+ * title and the buttons in one full-width row, the buttons over a long title. */
 @media (min-width: 48rem) {
-  [data-oods-component='Stack']:has(> [data-oods-component='Stack'][id$='-read-field']):not([id$='-read-fields']) {
+  [data-oods-component='Stack']:has(> [data-oods-component='Stack'][id$='-read-field']):not([id$='-read-fields']):not(:has(> [data-oods-component='DetailHeader']):has(> .oods-action-bar)) {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
   }
-  [data-oods-component='Stack']:has(> [data-oods-component='Stack'][id$='-read-field']):not([id$='-read-fields']) > :not([id$='-read-field']) { grid-column: 1 / -1; }
+  [data-oods-component='Stack']:has(> [data-oods-component='Stack'][id$='-read-field']):not([id$='-read-fields']):not(:has(> [data-oods-component='DetailHeader']):has(> .oods-action-bar)) > :not([id$='-read-field']) { grid-column: 1 / -1; }
 }
 [data-oods-component='StatusBadge'] { text-transform: none; letter-spacing: normal; width: fit-content; }
 

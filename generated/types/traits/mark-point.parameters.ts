@@ -138,11 +138,11 @@ export interface MarkPointTraitParameters {
   previewSvg?: string;
   chart?: MarkPointChartDeclaration;
   /**
-   * Title of the read-only chart projection.
+   * Title for the bound chart and its accessible figure.
    */
   title?: string;
   /**
-   * Accessible description of the read-only chart projection.
+   * Description of the bound chart measurements and units.
    */
   description?: string;
 }

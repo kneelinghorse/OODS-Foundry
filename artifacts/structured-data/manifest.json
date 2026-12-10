@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-08T16:32:49Z",
-  "version": "2026-12-08",
+  "generatedAt": "2026-12-10T10:13:58Z",
+  "version": "2026-12-10",
   "source": {
     "components": "oods-components.json",
     "tokens": "oods-tokens.json"
@@ -8,15 +8,15 @@
   "artifacts": [
     {
       "name": "components",
-      "file": "oods-components-2026-12-08.json",
-      "path": "artifacts/structured-data/oods-components-2026-12-08.json",
-      "etag": "605464f47c5d1b24d266db0439e015994b19b9232ca98dc69a2e5a4c06b5108a",
-      "sizeBytes": 1456743
+      "file": "oods-components-2026-12-10.json",
+      "path": "artifacts/structured-data/oods-components-2026-12-10.json",
+      "etag": "ea6bacf50a3778c9d5947a75422a89c921d4432ac7ce200dbbad69fe48f3b301",
+      "sizeBytes": 1460621
     },
     {
       "name": "tokens",
-      "file": "oods-tokens-2026-12-08.json",
-      "path": "artifacts/structured-data/oods-tokens-2026-12-08.json",
+      "file": "oods-tokens-2026-12-10.json",
+      "path": "artifacts/structured-data/oods-tokens-2026-12-10.json",
       "etag": "43faeae5f35fae104ce7d381c26c728d1b703e9ef5f63a4e922e5539fc42b74c",
       "sizeBytes": 91704
     },
@@ -24,8 +24,8 @@
       "name": "code-connect",
       "file": "code-connect.json",
       "path": "artifacts/structured-data/code-connect.json",
-      "etag": "7efe47b609eb9a47289978d94adbedb6f7e28a935e86514f72fda336da3cd445",
-      "sizeBytes": 156
+      "etag": "bfeb51d80d971bd48ce70602113b723efcac77cb7ab6d3dd82d87e0b8c36e703",
+      "sizeBytes": 4322
     }
   ]
 }

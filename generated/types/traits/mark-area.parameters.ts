@@ -130,11 +130,11 @@ export interface MarkAreaTraitParameters {
    */
   opacity?: number;
   /**
-   * Baseline reference for filling the region.
+   * Baseline reference for filling the region (zero or min).
    */
   baseline?: 'zero' | 'min';
   /**
-   * Curve tension applied when smoothing.
+   * Curve tension applied when using monotone interpolation.
    */
   tension?: number;
   chart?: MarkAreaChartDeclaration;
@@ -147,11 +147,11 @@ export interface MarkAreaTraitParameters {
    */
   renderIntent?: string;
   /**
-   * Title of the read-only chart projection.
+   * Title for the bound chart and its accessible figure.
    */
   title?: string;
   /**
-   * Accessible description of the read-only chart projection.
+   * Description of the bound chart measurements and units.
    */
   description?: string;
 }

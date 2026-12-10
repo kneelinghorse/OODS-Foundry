@@ -299,13 +299,10 @@ describe('Sprint 183 target prop value contracts', () => {
   it.each([
     ['react', 'Input', 'boolean'],
     ['react', 'Input', 'boolean?'],
-    ['vue', 'Input', 'number'],
     ['react', 'Select', 'object'],
     ['vue', 'Select', 'integer'],
     ['react', 'Textarea', 'boolean'],
-    ['vue', 'Textarea', 'number'],
     ['react', 'DatePicker', 'boolean'],
-    ['vue', 'DatePicker', 'number'],
     ['react', 'Checkbox', 'string'],
     ['vue', 'Checkbox', 'integer'],
   ] as const)(
@@ -376,6 +373,31 @@ describe('Sprint 183 target prop value contracts', () => {
       expect(result.status, JSON.stringify(result.errors ?? [])).toBe('ok');
       expect(result.artifact).toEqual(expect.objectContaining({ framework }));
       expect(result.errors).toBeUndefined();
+    },
+  );
+
+  // s261 (settled 2.3): Vue's Input, Textarea and DatePicker read a number field one-way as text, as React's
+  // value={field} and HTML's value="…" show it. Until 0.25.0 these three were refused (accepted kinds: string).
+  it.each([
+    ['vue', 'Input', 'number'],
+    ['vue', 'Textarea', 'number'],
+    ['vue', 'DatePicker', 'number'],
+    ['vue', 'Input', 'integer'],
+  ] as const)(
+    'emits a %s %s build that reads its %s field as text',
+    async (framework, component, fieldType) => {
+      const result = await generateCode({
+        framework,
+        profile: 'build',
+        schema: fieldBoundSchema(component, 'value', {
+          value: { type: fieldType, required: true },
+        }),
+      });
+
+      expect(result.status, JSON.stringify(result.errors ?? [])).toBe('ok');
+      expect(result.errors).toBeUndefined();
+      expect(result.code).toContain(`:modelValue="String(value ?? '')"`);
+      expect(result.code).not.toContain('v-model="value"');
     },
   );
 

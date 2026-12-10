@@ -5,19 +5,23 @@
  */
 export interface LabelledTraitParameters {
   /**
-   * Maximum character length for the label field.
+   * Maximum label length in generated text inputs.
    */
   maxLabelLength?: number;
   /**
-   * Maximum character length for the description field.
+   * Maximum description length in generated text controls.
    */
   maxDescriptionLength?: number;
   /**
-   * When true, description becomes a required field.
+   * When true, generated forms require a description.
+   *
    */
   requireDescription?: boolean;
   /**
-   * Named copy variants for context-sensitive rendering.
+   * Named copy variants available for context-sensitive rendering.
+   * "primary" is the default label. Additional variants (e.g., "short", "formal")
+   * can be used for list truncation, exports, or formal documents.
+   *
    *
    * @minItems 1
    */

@@ -7,7 +7,7 @@
   "properties": {
     "levels": {
       "type": "array",
-      "description": "The levels of yes the product declares, in order, each named for the kind of yes asked for. A record's level is one of them.",
+      "description": "The levels of yes the product declares, in order, each named for the kind of yes asked for, so it reads beside\nany answer (\"Sign-off, declined\"). A record's level is one of them. The thing approved declares the same list\nthrough Approvable. The defaults are four example levels taken from working systems.\n",
       "minItems": 1,
       "uniqueItems": true,
       "items": {

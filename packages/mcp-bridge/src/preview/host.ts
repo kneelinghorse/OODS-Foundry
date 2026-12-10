@@ -114,7 +114,7 @@ export async function registerPreviewHost(fastify: FastifyInstance, options: Pre
     const available = (Object.keys(record.artifacts) as PreviewFramework[]).filter(name => record.artifacts[name]);
     const framework = (query.framework && query.framework.length ? query.framework : available[0]) as PreviewFramework;
     if (!FRAMEWORKS.has(framework)) { void fail(reply, 400, 'framework must be react or vue.'); return undefined; }
-    if (!record.artifacts[framework]) { void fail(reply, 404, `Composition ${record.compositionId} version ${record.version} was generated for ${available.join(', ') || 'no framework'}, not ${framework}; ask design.preview for it.`); return undefined; }
+    if (!record.artifacts[framework]) { void fail(reply, 404, `Composition ${record.compositionId} version ${record.version} was generated for ${available.join(', ') || 'no framework'}, not ${framework}; ask design_preview for it.`); return undefined; }
     const brand = query.brand ?? record.brand;
     const theme = query.theme ?? record.theme;
     if (!tokens.isBrand(brand)) { void fail(reply, 400, `brand must be one of ${tokens.brands().join(', ')} (the token build's brands); ${JSON.stringify(brand)} is not built.`); return undefined; }
@@ -260,7 +260,7 @@ export async function registerPreviewHost(fastify: FastifyInstance, options: Pre
     const identity = { compositionId: record.compositionId, version: record.version, framework: resolved.framework, brand: resolved.brand, theme: resolved.theme, chartScoped };
     const send = (body: Record<string, unknown>, status = 200) => reply.code(status).type('application/json; charset=utf-8').send(JSON.stringify(body));
     if (chartScoped && key !== scopeKey(record.brand, record.theme) && !record.scopes?.[key]?.artifacts[resolved.framework]) {
-      if (!options.runTool) return send({ ...identity, available: false, generatedFor: { brand: record.brand, theme: record.theme, chartScoped }, reason: 'This preview host has no native server to re-generate with; ask design.preview for this brand and theme.' });
+      if (!options.runTool) return send({ ...identity, available: false, generatedFor: { brand: record.brand, theme: record.theme, chartScoped }, reason: 'This preview host has no native server to re-generate with; ask design_preview for this brand and theme.' });
       // Generations run one at a time: design.preview holds one native call per tool.
       const run = scopeQueue.then(() => options.runTool!('design.preview', { compositionId: record!.compositionId, version: record!.version, framework: resolved.framework, preferences: { brand: resolved.brand, theme: resolved.theme } }));
       scopeQueue = run.catch(() => undefined);
@@ -278,7 +278,7 @@ export async function registerPreviewHost(fastify: FastifyInstance, options: Pre
   // Edits from the page: one operation → design.preview action edit on the native server → a new version to open.
   fastify.post<{ Params: Params; Body: { operation?: string; framework?: string; brand?: string; theme?: string } & Record<string, unknown> }>(`${base}/:id/:version/edit`, async (request, reply) => {
     const record = load(request.params, reply); if (!record) return;
-    if (!options.runTool) return fail(reply, 501, 'This preview host has no native server to re-compose with; edit through design.preview instead.');
+    if (!options.runTool) return fail(reply, 501, 'This preview host has no native server to re-compose with; edit through design_preview instead.');
     const body = request.body ?? {};
     const { framework, brand, theme, ...edit } = body;
     if (typeof edit.operation !== 'string') return fail(reply, 400, 'An edit needs an operation: reorder-region, swap-slot, reorder-fields or seed.');
@@ -337,7 +337,7 @@ export async function registerPreviewHost(fastify: FastifyInstance, options: Pre
   fastify.get<{ Params: { left: string; right: string }; Querystring: ScopeQuery }>(`${compareBase}/:left/:right`, async (request, reply) => {
     const pair = loadPair(request.params, reply); if (!pair) return;
     const frameworks = sharedFrameworks(pair.left, pair.right);
-    if (!frameworks.length) return fail(reply, 409, 'The two versions share no generated framework yet; ask design.preview for both.');
+    if (!frameworks.length) return fail(reply, 409, 'The two versions share no generated framework yet; ask design_preview for both.');
     const framework = (request.query.framework && request.query.framework.length ? request.query.framework : frameworks[0]) as PreviewFramework;
     if (!frameworks.includes(framework)) return fail(reply, 404, `Both versions carry ${frameworks.join(', ')}, not ${framework}.`);
     const resolved = scope(pair.left, { ...request.query, framework }, reply); if (!resolved) return;

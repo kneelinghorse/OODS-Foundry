@@ -1,4 +1,4 @@
-import { internalToolName, withoutPreviewPrefix } from '../product-reality/tool-language.js';
+import { internalToolName } from '../product-reality/tool-language.js';
 import { handle as previewReadWriteSplit } from '../../src/tools/design.versions.js';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -91,7 +91,7 @@ describe('design.preview action accept records the accepted version with its mea
     const id = composed.compositionId!;
     const refusal = await preview({ action: 'accept', compositionId: id, version: 1 }, context).catch(error => error);
     expect(refusal).toMatchObject({ opiCode: 'OODS-V205', message: expect.stringMatching(/has not been generated.*open it with design_preview first/) });
-    expect(withoutPreviewPrefix(refusal.message)).not.toMatch(internalToolName);
+    expect(refusal.message).not.toMatch(internalToolName);
     expect(fs.existsSync(acceptedPath(compositionsDir, id))).toBe(false);
     expect(await previewReadWriteSplit({ action: 'versions', compositionId: id }, context)).toMatchObject({ action: 'versions', accepted: null });
   }, 120_000);

@@ -51,10 +51,10 @@ import { placeEndingFields } from '../compose/ending-fields.js';
 import { placeRememberedFacts } from '../compose/remembered-facts.js';
 import { declaredKeyField } from '../objects/record-identity.js';
 import { declaredActions, declaredOrder } from '../objects/state-actions.js';
-import { boundFields, dropFormFactFilters, readFormFacts, reconcileFormDetail, KEPT_BESIDE_PATTERN, formFactFields } from '../compose/form-detail.js';
+import { boundFields, dropBorrowedToolbar, dropFormFactFilters, readFormFacts, reconcileFormDetail, KEPT_BESIDE_PATTERN, formFactFields } from '../compose/form-detail.js';
 import { enforceApprovalFacts } from '../compose/approval-facts.js';
 import { isLongTextField } from '../compose/long-text.js';
-import { populateRecordDisplay } from '../compose/record-display.js';
+import { populateRecordDisplay, recordNameField } from '../compose/record-display.js';
 import { populateObjectSchema, populateBindings, fillSlotsWithObject, wireFieldProps, applySelectionsToSchema, dropUnfilledInteractiveSlots, neutralizeUnfilledSurfaceSlots, bindCardHeadingField } from '../compose/object-slot-filler.js';
 import { enforceResultStateFamily } from '../compose/result-state.js';
 import { nameStatusTables } from '../compose/status-table.js';
@@ -461,6 +461,43 @@ function inferTabLabelFromFields(
   };
 
   return CATEGORY_TO_LABEL[dominant] ?? 'Details';
+}
+
+/**
+ * s261 (next step 1935): a context other than the detail, composed in the detail layout, keeps that layout's tabs, which
+ * the composer sized for the record's field groups. A tab no slot filled is left empty, and the composer numbered a tab
+ * whose field group took a name already used ("Details 5") or, where no label source named the tabs, kept the
+ * template's "Tab 3". So a tab panel that holds nothing (an unfilled slot is nothing) is dropped; a panel the composer
+ * numbered is named by the fields it shows, as an expanded tab is named by its field group; and panels that share a name
+ * become one panel, as on the detail page. A name the caller gave in tabLabels is kept as given.
+ */
+const COMPOSER_NUMBERED_TAB = /^(?:Tab|Additional|Status|Pricing|Dates & History|Settings|Options|Collections|Contact|Details) \d+$/;
+function nameBorrowedTabs(schema: UiSchema, fields: Record<string, FieldDefinition>, semantics: Record<string, SemanticMapping>, userLabels: readonly string[]): void {
+  // A slot the composer left unfilled (a bare StatusBadge or Stack with no props) holds nothing, as on the detail page.
+  const unfilled = (node: UiElement) => Boolean(node.meta?.intent?.startsWith('slot:')) && !Object.keys(node.props ?? {}).length && !node.children?.length;
+  const holds = (node: UiElement): boolean => boundFields(node.props).length > 0 || ['content', 'text'].some(key => node.props?.[key] !== undefined)
+    || (!['Stack', 'Card'].includes(node.component) && !unfilled(node)) || Boolean(node.children?.some(holds));
+  const shownFields = (node: UiElement): string[] => [...boundFields(node.props), ...(node.children ?? []).flatMap(shownFields)];
+  const visit = (node: UiElement): void => {
+    node.children?.forEach(visit);
+    node.children = node.children?.filter(child => {
+      if (child.component !== 'Tabs' || child.collectionControl || !child.children) return true;
+      const named = new Map<string, UiElement>();
+      for (const panel of child.children.filter(holds)) {
+        const label = panel.props?.label;
+        if (typeof label === 'string' && COMPOSER_NUMBERED_TAB.test(label) && !userLabels.includes(label)) {
+          panel.props = { ...panel.props, label: inferTabLabelFromFields([...new Set(shownFields(panel))], fields, semantics) };
+        }
+        const key = typeof panel.props?.label === 'string' ? panel.props.label : panel.id;
+        const first = named.get(key);
+        if (first) first.children = [...(first.children ?? []), ...(panel.children ?? [])];
+        else named.set(key, panel);
+      }
+      child.children = [...named.values()];
+      return child.children.length > 0;
+    }).filter(child => !(child.component === 'Card' && child.children?.length === 0));
+  };
+  schema.screens.forEach(visit);
 }
 
 /* ------------------------------------------------------------------ */
@@ -1209,8 +1246,10 @@ function applyFormFieldBindingsFromGroups(
     const slotName = getSlotName(node);
     const fieldName = slotName ? fieldBySlot.get(slotName) : undefined;
     // A slot can host several trait editors. Its container owns no field value;
-    // each editor keeps its explicit field directives instead.
-    if (fieldName && typeof node.props?.field !== 'string' && !node.children?.length) {
+    // each editor keeps its explicit field directives instead. A trait component that names its own fields (Agent's
+    // MembershipPanel, Plan's OwnerBadge, Subscription's PaymentEventTimeline) reads those, never the slot's field, as
+    // the form's Role Assignment does (form-detail.ts, s244-m02).
+    if (fieldName && typeof node.props?.field !== 'string' && !node.children?.length && !boundFields(node.props).length) {
       node.props = {
         ...(node.props ?? {}),
         field: fieldName,
@@ -1676,7 +1715,7 @@ export async function handle(input: DesignComposeInput): Promise<DesignComposeOu
       const fuzzy = fuzzyMatchObject(effectiveObject);
       const hint = fuzzy && fuzzy.similarity >= 0.4
         ? `Did you mean "${fuzzy.match}"? (similarity: ${(fuzzy.similarity * 100).toFixed(0)}%)`
-        : 'The object tool (action: list) describes each object.';
+        : 'object_registry (action: list) describes each object.';
       // s206-m03: a name that is not an object is said plainly; any other load failure keeps its own cause.
       const available = listObjects();
       const message = available.includes(effectiveObject)
@@ -1763,6 +1802,9 @@ export async function handle(input: DesignComposeInput): Promise<DesignComposeOu
   // The record's whole contract, before a screen hides its read-only or write-only fields (the approval-facts rule asks
   // what the record keeps, not what this screen shows).
   const recordSchema = composed?.schema;
+  // s261 (next step 1935): the record's semantics before the form layout drops the hints to fields it hides, so a page
+  // that binds such a field again (3b) reads it as its own page does.
+  const recordSemantics = composed?.semantics;
   if (composed) {
     const visible = Object.fromEntries(Object.entries(composed.schema).filter(([name, field]) => layoutType === 'form' ? !field.readOnly || formFacts.has(name) : !field.writeOnly));
     // s248-m01 (next step 1861): a reference keeps the hint to its kept name, which joins the form's record below.
@@ -2194,8 +2236,26 @@ export async function handle(input: DesignComposeInput): Promise<DesignComposeOu
       };
       schema.screens.forEach(visit);
     }
+    // s261 (next step 1935): a page that is not a form names its record as its own page does, so the field that names
+    // the record stays in its record when the form layout hid it (Approval's read-only name).
+    if (layoutType === 'form' && effectiveContext && effectiveContext !== 'form' && recordSchema && recordSemantics) {
+      const named = recordNameField(composed.object.name, Object.fromEntries(Object.entries(recordSchema).map(([field, entry]) => [field, { type: entry.type, required: entry.required, semanticType: recordSemantics[field]?.semantic_type, enum: entry.validation?.enum }])));
+      if (named && recordSchema[named]?.unavailable !== true) bound.add(named);
+    }
     const kept = [...bound].filter(name => !Object.hasOwn(composed!.schema, name) && recordSchema?.[name]);
     const objectFields = kept.length ? { ...composed.schema, ...Object.fromEntries(kept.map(name => [name, recordSchema![name]!])) } : composed.schema;
+    // s261 (next step 1935): an id the form layout parted from its kept name (the hint was dropped with the hidden name)
+    // gets the hint back once both are in the record again, so the page reads one row for the party, not an id row and a
+    // name row under one label.
+    if (kept.length && recordSemantics) {
+      const hints = ['displayLabelField', 'displayFallbackField'] as const;
+      composed = { ...composed, semantics: Object.fromEntries(Object.entries(composed.semantics).map(([field, semantic]) => {
+        const original = recordSemantics[field]?.ui_hints;
+        const restore = hints.filter(key => semantic.ui_hints?.[key] === undefined && typeof original?.[key] === 'string' && kept.includes(original[key] as string)
+          && Object.hasOwn(objectFields, original[key] as string) && (key !== 'displayLabelField' || /^string\??$/.test(objectFields[original[key] as string]!.type)));
+        return [field, restore.length ? { ...semantic, ui_hints: { ...semantic.ui_hints, ...Object.fromEntries(restore.map(key => [key, original![key]])) } } : semantic];
+      })) };
+    }
     const objectSamples = kept.length ? composed.samples?.map((sample, index) => ({ ...sample, ...Object.fromEntries(kept.filter(name => Object.hasOwn(recordSamples?.[index] ?? {}, name)).map(name => [name, recordSamples![index]![name]])) })) : composed.samples;
     populateObjectSchema(schema, objectFields, composed.semantics, composed.traits, objectSamples);
     populateRecordDisplay(schema, composed);
@@ -2228,9 +2288,20 @@ export async function handle(input: DesignComposeInput): Promise<DesignComposeOu
   if (composed && effectiveContext) {
     const facts = formFactFields(composed);
     if (effectiveContext !== 'list') dropFormFactFilters(schema, facts);
+    if (effectiveContext !== 'list') dropBorrowedToolbar(schema);
     populateCollections(schema, effectiveContext, composed.object.name, composed.traits.find(trait => trait.ref.name === 'behavioral/Searchable')?.ref.parameters?.placeholder as string | undefined, listColumns, composed.semantics, declaredKey);
     reconcileFormDetail(schema, effectiveContext, composed, input.preferences?.tabLabels, readTab, viewState, declaredKey);
+    if (layoutType === 'detail' && effectiveContext !== 'detail' && effectiveContext !== 'dashboard') nameBorrowedTabs(schema, composed.schema, composed.semantics, input.preferences?.tabLabels ?? []);
     if (effectiveContext !== 'form') readFormFacts(schema, facts);
+  }
+  // s261 (next step 1935): the form layout's action bar (its pre-filled Save) submits a form. Another context composed in
+  // the form layout is read, not submitted: its page keeps no Save button.
+  if (layoutType === 'form' && effectiveContext && effectiveContext !== 'form') {
+    const dropFormActions = (node: UiElement): void => {
+      node.children = node.children?.filter(child => !(/^form-actions-\d+$/.test(child.id) && child.component === 'Stack'));
+      node.children?.forEach(dropFormActions);
+    };
+    schema.screens.forEach(dropFormActions);
   }
   // s249-m02: an object's declared related lists end its detail page (and so a generated app's detail screen), after the
   // record's own panels; a declaration that no longer fits the registered objects says so here.

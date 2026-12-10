@@ -1,6 +1,6 @@
 {
   "schema": "oods-foundry-errors/v1",
-  "version": "0.24.0",
+  "version": "0.25.0",
   "codes": [
     {
       "code": "OODS-A11Y-R-01",
@@ -1100,8 +1100,8 @@
       "category": "not_found",
       "severity": "error",
       "retryable": false,
-      "message": "brand.apply: canonical brand source is not shipped in this runtime",
-      "cause": "The runtime lacks the canonical brand source required by brand.apply.",
+      "message": "brand_apply: canonical brand source is not shipped in this runtime",
+      "cause": "The runtime lacks the canonical brand source required by brand_apply.",
       "fix": "Use a runtime containing the token compiler kit and brand source, or restore those assets.",
       "tools": [
         "brand_apply",
@@ -1114,8 +1114,8 @@
       "category": "not_found",
       "severity": "error",
       "retryable": true,
-      "message": "design.preview: no preview host is reachable; call through the HTTP bridge or the stdio adapter, or set OODS_PREVIEW_HOST_URL",
-      "cause": "No preview host is reachable for design.preview.",
+      "message": "design_preview: no preview host is reachable; call through the HTTP bridge or the stdio adapter, or set OODS_PREVIEW_HOST_URL",
+      "cause": "No preview host is reachable for design_preview.",
       "fix": "Call through the HTTP bridge or stdio adapter, or configure a reachable OODS_PREVIEW_HOST_URL.",
       "tools": [
         "design_preview"
@@ -3501,7 +3501,7 @@
       "category": "validation",
       "severity": "error",
       "retryable": true,
-      "message": "viz.render pattern conflicts with explicit data or source identity/presentation overrides",
+      "message": "viz_render pattern conflicts with explicit data or source identity/presentation overrides",
       "cause": "A pattern request overrides data, identity or presentation owned by the source pattern.",
       "fix": "Remove the conflicting options or render an explicit chart instead of a pattern.",
       "tools": [
@@ -3526,7 +3526,7 @@
       "category": "validation",
       "severity": "error",
       "retryable": false,
-      "message": "viz.render pattern is authoring-only because its source structure is not supported by the public renderer",
+      "message": "viz_render pattern is authoring-only because its source structure is not supported by the public renderer",
       "cause": "The selected pattern has source structure the public renderer does not support.",
       "fix": "Use its authoring source or select a publicly renderable pattern.",
       "tools": [
@@ -3553,7 +3553,7 @@
       "category": "validation",
       "severity": "error",
       "retryable": true,
-      "message": "artifact.certify: bubble-map size is negative or non-finite",
+      "message": "artifact_certify: bubble-map size is negative or non-finite",
       "cause": "A bubble-map row has a negative or non-finite size magnitude.",
       "fix": "Supply finite non-negative size values.",
       "tools": [
@@ -3580,7 +3580,7 @@
       "category": "validation",
       "severity": "error",
       "retryable": true,
-      "message": "artifact.certify: bubble-map magnitudes use radius rather than area scaling",
+      "message": "artifact_certify: bubble-map magnitudes use radius rather than area scaling",
       "cause": "The emitted bubble diameter scales with magnitude instead of its area doing so.",
       "fix": "Choose an encoding that preserves magnitude by area; the current public bubble builder exposes no size-scale override.",
       "tools": [
@@ -3607,7 +3607,7 @@
       "category": "validation",
       "severity": "error",
       "retryable": true,
-      "message": "artifact.certify: overlapping bubble-map rows have conflicting encoded values",
+      "message": "artifact_certify: overlapping bubble-map rows have conflicting encoded values",
       "cause": "Bubble-map rows at the same coordinates have conflicting encoded values.",
       "fix": "Aggregate or separate the rows so one point does not conceal a different value.",
       "tools": [
@@ -3634,7 +3634,7 @@
       "category": "validation",
       "severity": "error",
       "retryable": true,
-      "message": "artifact.certify: flow-map strength is negative or non-finite",
+      "message": "artifact_certify: flow-map strength is negative or non-finite",
       "cause": "A flow-map route has a negative or non-finite strength.",
       "fix": "Supply finite non-negative route strengths.",
       "tools": [
@@ -3661,7 +3661,7 @@
       "category": "validation",
       "severity": "error",
       "retryable": true,
-      "message": "artifact.certify: a directed geographic flow appears more than once",
+      "message": "artifact_certify: a directed geographic flow appears more than once",
       "cause": "The geographic operand repeats the same directed route between coordinates.",
       "fix": "Merge duplicate directed routes while retaining intentional reciprocal flows.",
       "tools": [
@@ -3688,7 +3688,7 @@
       "category": "validation",
       "severity": "error",
       "retryable": true,
-      "message": "artifact.certify: a force-graph directed edge appears more than once",
+      "message": "artifact_certify: a force-graph directed edge appears more than once",
       "cause": "A force-graph operand repeats a directed source-target edge.",
       "fix": "Merge duplicate directed edges while retaining intentional reciprocal edges.",
       "tools": [
@@ -3715,7 +3715,7 @@
       "category": "validation",
       "severity": "error",
       "retryable": false,
-      "message": "viz.render: pattern retired; use the named supported alternative",
+      "message": "viz_render: pattern retired; use the named supported alternative",
       "cause": "The requested pattern has been retired from public rendering.",
       "fix": "Use the supported alternative named in the returned message.",
       "tools": [
@@ -3742,7 +3742,7 @@
       "category": "validation",
       "severity": "warning",
       "retryable": false,
-      "message": "viz.render: static SVG shows the default selection state",
+      "message": "viz_render: static SVG shows the default selection state",
       "cause": "A chart with interactions was rendered to static SVG in its default selection state.",
       "fix": "Use a client renderer to provide the declared interactive behavior.",
       "tools": [
@@ -3767,8 +3767,8 @@
       "category": "validation",
       "severity": "error",
       "retryable": true,
-      "message": "map.apply input invalid",
-      "cause": "map.apply received neither or both of report and reportPath.",
+      "message": "component_map (action: apply) input invalid",
+      "cause": "component_map (action: apply) received neither or both of report and reportPath.",
       "fix": "Provide exactly one of report or reportPath.",
       "tools": [
         "component_map"
@@ -3780,7 +3780,7 @@
       "category": "validation",
       "severity": "error",
       "retryable": true,
-      "message": "structuredData.fetch input invalid",
+      "message": "structured_data_fetch input invalid",
       "cause": "The structured-data request combines unsupported options or omits a required runPath.",
       "fix": "Use the reported fetch-kind contract and provide its required path and supported options.",
       "tools": [
@@ -4336,7 +4336,7 @@
     },
     {
       "code": "OODS-V200",
-      "reason": "Reserved map-validation code; the current map tool does not emit it."
+      "reason": "Reserved map-validation code; component_map does not emit it."
     }
   ],
   "notes": [

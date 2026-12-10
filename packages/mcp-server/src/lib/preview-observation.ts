@@ -55,7 +55,7 @@ export async function observeForVersion(
   now: string = new Date().toISOString(),
 ): Promise<StoredObservation> {
   if (!version.object || !listObjects().includes(version.object)) {
-    throw new ToolError('OODS-V210', `design.preview: this composition shows ${JSON.stringify(version.object || null)}, which is not an object the registry holds, so there is nothing to compare an observation against. Nothing was written.`, { object: version.object || null });
+    throw new ToolError('OODS-V210', `design_preview: this composition shows ${JSON.stringify(version.object || null)}, which is not an object the registry holds, so there is nothing to compare an observation against. Nothing was written.`, { object: version.object || null });
   }
   const screens: ForgeContext[] = version.context === 'workflow'
     ? [...COMPOSED_CONTEXTS]

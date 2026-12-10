@@ -7,7 +7,7 @@
   "properties": {
     "filterMode": {
       "type": "string",
-      "description": "Controls when filter changes take effect: immediate (on change) or batch (on apply).",
+      "description": "When filter changes should take effect:\n- immediate: Filters apply as soon as the user changes a value.\n- batch: Filters accumulate until the user clicks an explicit \"Apply\" button.\nGenerated screens do not use this parameter: their filter panel has no \"Apply\" button.\n",
       "enum": ["immediate", "batch"],
       "default": "immediate"
     },

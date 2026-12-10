@@ -306,6 +306,10 @@ ${collectionEditors.size ? "    // Collection editors dispatch whole domain valu
     files.push({ path: 'src/ssr.tsx', contents: "import React from 'react';\nimport { renderToString } from 'react-dom/server';\nimport App from './App';\nimport type { StoreOptions } from './store';\nexport function renderApp(options: StoreOptions = {}) { return renderToString(<App {...options} />); }\n" });
     files.push({ path: 'src/main.tsx', contents: mountTheme + "import React from 'react';\nimport { createRoot, hydrateRoot } from 'react-dom/client';\nimport App from './App';\nconst query = new URLSearchParams(window.location.search);\nconst root = document.getElementById('app')!;\nconst app = <App empty={query.get('mode') === 'empty'} fail={query.get('mode') === 'error'} latency={Number(query.get('latency') ?? 180)} />;\nif (root.hasChildNodes()) hydrateRoot(root, app); else createRoot(root).render(app);\n" });
   } else {
+    // s261-m02 (settled 2.14): src/App.vue, src/main.ts and src/ssr.ts import vue, whatever the screens import. The 27
+    // workflows whose screens import nothing from it listed @vue/server-renderer without vue, and npm's install held two
+    // copies of Vue's runtime that vue-tsc could not compare. React's screens always list react.
+    imports.add('vue');
     imports.add('@vitejs/plugin-vue');
     imports.add('@vue/server-renderer');
     files.push({ path: 'src/ssr.ts', contents: "import { createSSRApp } from 'vue';\nimport { renderToString } from '@vue/server-renderer';\nimport App from './App.vue';\nimport type { StoreOptions } from './store';\nexport function renderApp(options: StoreOptions = {}) { return renderToString(createSSRApp(App, { ...options })); }\n" });

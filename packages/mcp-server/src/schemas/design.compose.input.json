@@ -135,7 +135,7 @@
         "validate": {
           "type": "boolean",
           "default": true,
-          "description": "Auto-validate the generated schema via the `repl` tool's `validate` action."
+          "description": "Auto-validate the generated schema with schema_render (action: validate)."
         },
         "topN": {
           "type": "integer",

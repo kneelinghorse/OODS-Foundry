@@ -18,12 +18,12 @@
     },
     "requireReason": {
       "type": "boolean",
-      "description": "Whether a cancellation reason must be supplied.",
+      "description": "Whether a structured cancellation reason must be supplied by the actor.",
       "default": false
     },
     "allowedReasons": {
       "type": "array",
-      "description": "Allow list of valid cancellation reason codes.",
+      "description": "Allow list of valid cancellation reason codes when requireReason is true.",
       "items": {
         "type": "string",
         "minLength": 1,

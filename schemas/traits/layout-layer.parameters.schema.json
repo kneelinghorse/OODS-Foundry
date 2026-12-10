@@ -12,12 +12,12 @@
     },
     "syncInteractions": {
       "type": "boolean",
-      "description": "Whether interaction predicates propagate across layers.",
+      "description": "Whether interaction predicates propagate across all layers.",
       "default": true
     },
     "sharedChannels": {
       "type": "array",
-      "description": "Channels that remain synchronized across layers.",
+      "description": "Channels whose scales remain synchronized across layers.",
       "items": {
         "type": "string",
         "enum": ["x", "y", "color", "size", "shape", "detail"]
@@ -27,7 +27,7 @@
     },
     "orderHint": {
       "type": "array",
-      "description": "Optional explicit bottom→top ordering for marks. Entries name layers by mark options.id when set (preferred — repeated same-trait marks need distinct ids to be addressable), else by mark trait; duplicates cannot address distinct layers.",
+      "description": "Optional list describing explicit bottom→top layer ordering. Entries name layers by mark options.id when set (preferred — repeated same-trait marks need distinct ids to be addressable), else by mark trait.",
       "items": {
         "type": "string",
         "minLength": 1
@@ -36,7 +36,7 @@
     },
     "projection": {
       "type": "string",
-      "description": "Projection hint for adapters.",
+      "description": "Projection hint for adapters when layering across spaces.",
       "enum": ["cartesian", "polar", "radial"],
       "default": "cartesian"
     }

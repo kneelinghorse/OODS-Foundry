@@ -1,0 +1,90 @@
+# s261-m01 (settled 1.2; R3, Sprint 261 planning): the s259-names Parcel with declared list columns, so its list row is
+# columns, not a title: the shape whose colours an archived row keeps.
+# s259-m02 (settled 2.8): a team that keeps its history, its last event and its archive flag under its own names. Each is
+# declared by type only and bound to the trait field it carries; the rest of each trait keeps the trait's own names.
+object:
+  name: ParcelColumns
+  version: 1.0.0
+  domain: test
+  description: R3 planning fixture. Parcel whose list shows declared columns.
+traits:
+  - name: lifecycle/Stateful
+    fieldBindings: { state_history: history }
+    parameters:
+      states: [booked, in_transit, on_hold, delivered, cancelled]
+      initialState: booked
+      transitionRules:
+        booked: [in_transit, cancelled]
+        in_transit: [on_hold, delivered, cancelled]
+        on_hold: [in_transit, cancelled]
+        delivered: []
+        cancelled: []
+      actions:
+        - { id: hold, from: [in_transit], to: on_hold, verb: Hold, event: held }
+  - name: lifecycle/Timestampable
+    fieldBindings: { last_event: latest_event, last_event_at: latest_event_at }
+    parameters: { recordedEvents: [created, updated, held, cancellation_requested], timezone: UTC }
+  - name: lifecycle/Cancellable
+  - name: lifecycle/Archivable
+    fieldBindings: { is_archived: archived, archived_at: archived_on }
+metadata:
+  listColumns:
+    - { field: name, label: Parcel }
+    - { field: latest_event, label: Last event }
+schema:
+  parcel_id: { type: string, required: true, description: The parcel's own id. }
+  name: { type: string, required: true, description: What the parcel holds. }
+  history: { type: "StateTransition[]", required: false, description: Where the parcel has been, as the team records it. }
+  latest_event: { type: string, required: true, description: The last thing that happened to the parcel. }
+  latest_event_at: { type: datetime, required: false, description: When that happened. }
+  archived: { type: boolean, required: true, description: Whether the parcel is archived. }
+  archived_on: { type: "datetime?", required: false, description: When the parcel was archived. }
+samples:
+  - parcel_id: pc_1
+    name: Books for Ada
+    status: booked
+    history: []
+    latest_event: created
+    latest_event_at: '2026-11-02T09:00:00Z'
+    created_at: '2026-11-02T09:00:00Z'
+    archived: false
+  - parcel_id: pc_2
+    name: Lamp for Bruno
+    status: in_transit
+    history:
+      - { title: In transit, from: booked, to: in_transit, at: '2026-11-04T07:30:00Z', reason: Collected by the courier }
+    latest_event: updated
+    latest_event_at: '2026-11-04T07:30:00Z'
+    created_at: '2026-11-03T09:00:00Z'
+    archived: false
+  - parcel_id: pc_3
+    name: Chairs for Chen
+    status: on_hold
+    history:
+      - { title: In transit, from: booked, to: in_transit, at: '2026-11-06T08:00:00Z', reason: Collected by the courier }
+      - { title: On hold, from: in_transit, to: on_hold, at: '2026-11-07T16:20:00Z', reason: Held at the depot }
+    latest_event: held
+    latest_event_at: '2026-11-07T16:20:00Z'
+    created_at: '2026-11-05T10:00:00Z'
+    archived: false
+  - parcel_id: pc_4
+    name: Plates for Dana
+    status: delivered
+    history:
+      - { title: In transit, from: booked, to: in_transit, at: '2026-11-09T08:00:00Z', reason: Collected by the courier }
+      - { title: Delivered, from: in_transit, to: delivered, at: '2026-11-10T13:05:00Z', reason: Signed for at the door }
+    latest_event: updated
+    latest_event_at: '2026-11-10T13:05:00Z'
+    created_at: '2026-11-08T11:00:00Z'
+    archived: false
+  - parcel_id: pc_5
+    name: Rug for Eli
+    status: delivered
+    history:
+      - { title: In transit, from: booked, to: in_transit, at: '2026-11-12T08:00:00Z', reason: Collected by the courier }
+      - { title: Delivered, from: in_transit, to: delivered, at: '2026-11-13T09:40:00Z', reason: Left with a neighbour }
+    latest_event: updated
+    latest_event_at: '2026-11-13T09:40:00Z'
+    created_at: '2026-11-11T12:00:00Z'
+    archived: true
+    archived_on: '2026-11-20T10:00:00Z'

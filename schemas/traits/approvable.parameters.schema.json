@@ -29,37 +29,37 @@
   "properties": {
     "levels": {
       "type": "array",
-      "description": "The levels of yes the product declares, least deliberate first, each named for the kind of yes asked for.",
+      "description": "The levels of yes the product declares, least deliberate first, each named for the kind of yes asked for. Every\nlevel the rule\nnames is one of these, and the approvals of this thing are asked at these levels (Decision's `levels`).\n",
       "minItems": 1,
       "uniqueItems": true,
       "items": { "$ref": "#/definitions/levelName" }
     },
     "levelDefinitions": {
       "type": "object",
-      "description": "What each level is, keyed by a declared level's name.",
+      "description": "What each level is, keyed by its name: who may give it, what it permits, what must be in front of the person,\nwhat a wrong one costs, how deliberate the act is, and when it lapses. Each key is a declared level. A product\ndeclares its own, beside its own levels; the four example levels' definitions are in this trait's metadata.\n",
       "propertyNames": { "$ref": "#/definitions/levelName" },
       "additionalProperties": { "$ref": "#/definitions/levelDefinition" }
     },
     "requiredLevels": {
       "type": "object",
-      "description": "Which change needs which level: each key is a change (a lifecycle state the thing moves to, or a named action), each value a declared level.",
+      "description": "Which change needs which level: each key is a change (a lifecycle state the thing moves to, such as published,\nor a named action, such as resend), each value a declared level. Under this rule your product requires no approval for an unlisted change.\n",
       "propertyNames": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[A-Za-z0-9_-]+$" },
       "additionalProperties": { "$ref": "#/definitions/levelName" }
     },
     "approvalsNeeded": {
       "type": "object",
-      "description": "A map of required counts by level. For a level with no count, the rule calls for one eligible approver. Your product checks and counts the answers.",
+      "description": "How many eligible approvers your product requires at each named level. The map starts empty.\nFor a level with no count, the rule calls for one eligible approver. Your product checks and counts the answers.\n",
       "propertyNames": { "$ref": "#/definitions/levelName" },
       "additionalProperties": { "type": "integer", "minimum": 1, "maximum": 20 }
     },
     "askerMayAnswer": {
       "type": "boolean",
-      "description": "Whether the one who asked may also give the yes.",
+      "description": "Whether your product permits the asker to give the yes. The default is false. Your product checks who answered.",
       "default": false
     },
     "agentLevels": {
       "type": "array",
-      "description": "The levels an agent's yes may satisfy.",
+      "description": "The levels for which your product accepts an agent’s yes. The default list is empty. Your product checks who answered.",
       "uniqueItems": true,
       "items": { "$ref": "#/definitions/levelName" }
     },
@@ -70,13 +70,13 @@
     },
     "inAdvance": {
       "type": "array",
-      "description": "The changes a standing yes, given in advance under a grant, may allow without a person being asked at the time. Each is a change requiredLevels names and, where two or more levels are declared, none needs the last; both are checked when the object is validated.",
+      "description": "The changes a standing yes, given in advance under a grant, may allow without a person being asked at the time.\nEach is a change `requiredLevels` names; where the rule declares two or more levels, none needs the last, most\ndeliberate one, which is always asked. Empty by default, so every change the rule names is asked each time. The product checks a standing yes\nagainst its grant's terms; OODS Foundry keeps the setting and shows the outcome.\n",
       "uniqueItems": true,
       "items": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[A-Za-z0-9_-]+$" }
     },
     "outcomes": {
       "type": "array",
-      "description": "The outcomes approval_state can hold, as the product works them out.",
+      "description": "The outcomes `approval_state` can hold, as the product works them out: not required, waiting, approved,\ndeclined, out of date by default. Not required means the rule asks for no approval for this change.\nNot needed is the ending of a particular Approval that is no longer needed. A rule that opens changes in advance may add allowed in advance\n(`allowed_in_advance`): the change needed a yes, and a grant's standing yes gave it, with no one asked this time.\n",
       "minItems": 1,
       "uniqueItems": true,
       "items": {

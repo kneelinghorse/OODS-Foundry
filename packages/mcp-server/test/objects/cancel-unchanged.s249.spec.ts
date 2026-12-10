@@ -51,7 +51,9 @@ const beforeFiles = (object: Object) => {
   const files = ['store.ts', 'sample-data.ts'].map(name => ({ path: `src/${name}`, contents: before(object, `src/${name}`) }));
   const charts = file(apps[object].react, 'src/chart-assets.ts');
   if (lines[object].chartAssets) {
-    expect(sha(charts ?? ''), `${object}'s chart assets`).toBe(lines[object].chartAssets);
+    // s261 (next step 1932): the header names the tool by its advertised name, viz_render; under the internal name the
+    // bytes are still 0.15.0's.
+    expect(sha((charts ?? '').replace('// Static chart assets (viz_render output', '// Static chart assets (viz.render output')), `${object}'s chart assets`).toBe(lines[object].chartAssets);
     files.push({ path: 'src/chart-assets.ts', contents: charts! });
   }
   return files;

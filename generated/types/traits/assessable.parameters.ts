@@ -5,7 +5,10 @@
  */
 export interface AssessableTraitParameters {
   /**
-   * The result states the source writes as items. Stage1's a11y evidence writes violations as items and needs-review, passed and not-applicable only as page-level counts.
+   * The result states the source of truth writes as items. Current capture evidence writes violations
+   * and needs-review items; historical counts alone never become invented findings. Artifact indices
+   * declare measured results separately from their absence.
+   *
    *
    * @minItems 1
    */

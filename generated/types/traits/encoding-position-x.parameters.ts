@@ -11,7 +11,7 @@ export interface EncodingPositionXTraitParameters {
     ...('nominal' | 'ordinal' | 'quantitative' | 'temporal')[]
   ];
   /**
-   * Default scale used when none is specified.
+   * Default scale used when none is specified by the spec author.
    */
   defaultScale: 'linear' | 'temporal';
   /**

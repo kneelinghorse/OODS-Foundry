@@ -5,6 +5,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { ToolError } from '../../src/errors/tool-error.js';
 import { listObjects } from '../../src/objects/object-loader.js';
 import { handle as register, reloadDefinitions } from '../../src/tools/object.register.js';
+import { handle as generate } from '../../src/tools/code.generate.js';
+import { handle as compose } from '../../src/tools/design.compose.js';
 
 const { throwsOnDetail } = vi.hoisted(() => ({ throwsOnDetail: { value: false } }));
 vi.mock('../../src/tools/design.compose.js', async importOriginal => {
@@ -64,17 +66,29 @@ it('restores the bytes of the working definition when its overwrite is refused',
   expect(listObjects()).toContain('SpendApproval');
 });
 
-it('removes an approval whose unavailable fact makes its compositions throw', async () => {
+// s261 (next step 1929): a fact bound only to a field declared unavailable is one the record keeps none of, so the
+// approval registers and warns OODS-V222 where an answer is given, as IMPORTING-OBJECTS.md promises. Before 0.25.0 it
+// was refused (OODS-V221) and the registration removed; tests (a) and (b) keep the refused registration's guarantee.
+it('registers an approval whose record keeps none of a fact, and warns where an answer is given', async () => {
   const yaml = approval.replace('name: SpendApproval', 'name: ShownUnavailable')
     .replace(/^schema:\n/m, 'schema:\n  shown:\n    type: string\n    required: false\n    unavailable: true\n    description: The source withholds what was shown.\n')
     .replace(/^    shown: .*\n/gm, '');
   expect(yaml).toContain('    unavailable: true');
-  await expect(register({ yaml })).rejects.toMatchObject({
-    opiCode: 'OODS-V215',
-    details: { contexts: expect.arrayContaining(['detail', 'form', 'workflow'].map(context => ({
-      context, status: 'error', messages: [expect.stringMatching(/^OODS-V221:/)],
-    }))) },
-  });
-  expect(fs.readdirSync(objects)).toEqual([]);
-  expect(listObjects()).not.toContain('ShownUnavailable');
+  const registered = await register({ yaml });
+  expect(registered).toMatchObject({ kind: 'object', name: 'ShownUnavailable', status: 'created' });
+  expect(registered.contexts).toEqual(['list', 'detail', 'form', 'timeline', 'card', 'inline', 'workflow'].map(context => ({ context, status: 'ok', messages: [] })));
+  expect(fs.readdirSync(objects)).toEqual(['ShownUnavailable.object.yaml']);
+  expect(listObjects()).toContain('ShownUnavailable');
+  for (const context of ['list', 'detail', 'form', 'timeline', 'card', 'inline', 'workflow'] as const) {
+    const result = await compose({ object: 'ShownUnavailable', context, options: { transient: true } });
+    expect(result.status, `${context}: ${JSON.stringify(result.errors)}`).toBe('ok');
+    const v222 = (result.warnings ?? []).filter(warning => warning.code === 'OODS-V222').map(warning => warning.message);
+    // Only a screen where an answer is given asks for the facts: the detail, the form, and a workflow's detail and form
+    // screens (a workflow lists each screen's warnings).
+    expect(v222, context).toEqual(Array(context === 'workflow' ? 2 : ['detail', 'form'].includes(context) ? 1 : 0).fill(
+      "ShownUnavailable's approvals do not keep exactly what was shown, so the screen where an answer is given cannot show it: the person answering sees only what the record keeps. Bind the Decision field for each to a field the source keeps."));
+  }
+  const list = await compose({ object: 'ShownUnavailable', context: 'list', options: { transient: true } });
+  const html = await generate({ schema: list.schema, framework: 'html', profile: 'build' });
+  expect(html.status, JSON.stringify(html.errors)).toBe('ok');
 });

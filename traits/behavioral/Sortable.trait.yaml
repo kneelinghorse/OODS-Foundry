@@ -1,6 +1,6 @@
 trait:
   name: Sortable
-  version: 1.0.0
+  version: 1.0.1
   description: |
     Adds column sorting controls to list and table views. Sortable injects sort indicators
     into the header region near column headers, wires sort state to the data layer, and
@@ -38,7 +38,7 @@ parameters:
     required: false
     description: |
       List of field names that support sorting. When empty, all fields in the schema are
-      considered sortable. When specified, only these fields show sort controls in the header.
+      considered sortable. Generated list screens show one sort control, not one per field.
     default: []
     validation:
       uniqueItems: true

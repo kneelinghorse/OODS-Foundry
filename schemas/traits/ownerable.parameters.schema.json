@@ -7,7 +7,7 @@
   "properties": {
     "ownerTypes": {
       "type": "array",
-      "description": "Principal types permitted to own the entity.",
+      "description": "Allow list of principals permitted to own the entity.",
       "minItems": 1,
       "uniqueItems": true,
       "items": {
@@ -20,7 +20,7 @@
     },
     "primaryOwnerType": {
       "type": "string",
-      "description": "Default owner type applied to new records.",
+      "description": "Default owner type applied when authoring new records.",
       "minLength": 1,
       "maxLength": 48,
       "pattern": "^[a-z0-9_\\-]+$",

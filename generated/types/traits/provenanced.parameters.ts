@@ -5,7 +5,7 @@
  */
 export interface ProvenancedTraitParameters {
   /**
-   * The producing system, shown as recorded (e.g. Stage1).
+   * The producing system every record of this object comes from, shown as recorded (e.g. a capture tool).
    */
   source: string;
   /**

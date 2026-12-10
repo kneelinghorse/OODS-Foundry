@@ -12,14 +12,14 @@
     },
     "debounceMs": {
       "type": "integer",
-      "description": "Debounce delay in milliseconds before the search query is emitted.",
+      "description": "Debounce delay in milliseconds before the search query is emitted.\nPrevents excessive re-renders or API calls while the user is typing.\n",
       "minimum": 0,
       "maximum": 2000,
       "default": 300
     },
     "minQueryLength": {
       "type": "integer",
-      "description": "Minimum number of characters before the search triggers.",
+      "description": "Minimum number of characters before the search triggers.\nPrevents overly broad queries on large datasets.\n",
       "minimum": 0,
       "maximum": 10,
       "default": 1

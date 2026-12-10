@@ -514,21 +514,21 @@ export async function handle(input: PipelineInput, context: ToolContext = {}): P
     return fail(
       'codegen',
       'OODS-S009',
-      'code.generate returned without its mandatory validation receipt.',
+      'code_generate returned without its mandatory validation receipt.',
     );
   }
   if (codegenResult.framework !== framework) {
     return fail(
       'codegen',
       'OODS-S009',
-      `code.generate returned framework ${JSON.stringify(codegenResult.framework)} for requested target ${JSON.stringify(framework)}.`,
+      `code_generate returned framework ${JSON.stringify(codegenResult.framework)} for requested target ${JSON.stringify(framework)}.`,
     );
   }
   if (codegenResult.artifact?.framework !== undefined && codegenResult.artifact.framework !== framework) {
     return fail(
       'codegen',
       'OODS-S009',
-      `code.generate returned an artifact for ${JSON.stringify(codegenResult.artifact.framework)} instead of ${JSON.stringify(framework)}.`,
+      `code_generate returned an artifact for ${JSON.stringify(codegenResult.artifact.framework)} instead of ${JSON.stringify(framework)}.`,
     );
   }
   if (codegenResult.artifact) {
@@ -537,7 +537,7 @@ export async function handle(input: PipelineInput, context: ToolContext = {}): P
       return fail(
         'codegen',
         'OODS-S009',
-        `code.generate returned an invalid artifact envelope: ${artifactIssues[0]}`,
+        `code_generate returned an invalid artifact envelope: ${artifactIssues[0]}`,
       );
     }
   }
@@ -553,7 +553,7 @@ export async function handle(input: PipelineInput, context: ToolContext = {}): P
     return fail(
       'codegen',
       'OODS-S009',
-      `code.generate returned an invalid validation receipt: ${receiptIssues[0]}.`,
+      `code_generate returned an invalid validation receipt: ${receiptIssues[0]}.`,
     );
   }
   validationReceipt = withTargetResolution(codegenResult.validationReceipt, targetResolution);
@@ -564,7 +564,7 @@ export async function handle(input: PipelineInput, context: ToolContext = {}): P
     return fail('codegen', issue.code, issue.message);
   }
   if (!codegenResult.artifact) {
-    return fail('codegen', 'OODS-N017', 'code.generate returned success without an artifact envelope.');
+    return fail('codegen', 'OODS-N017', 'code_generate returned success without an artifact envelope.');
   }
 
   output.code = {

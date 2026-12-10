@@ -11,20 +11,34 @@ import { handle as removeMapping } from '../../src/tools/map.delete.js';
 import { handle as updateMapping } from '../../src/tools/map.update.js';
 import { handle as validateObject } from '../../src/tools/object.validate.js';
 import { handle as validateSchema } from '../../src/tools/repl.validate.js';
-import { internalToolName } from './tool-language.js';
+import { bareToolName, internalToolName } from './tool-language.js';
 
-const base = fileURLToPath(new URL('../../src/', import.meta.url));
+// s261 (next step 1932): the scan reads the server, the preview page the bridge serves and the published component
+// contracts, and every string in their JSON but a maintainer's $comment (design_compose's advertised input is there).
+const roots = ['../../src/', '../../../mcp-bridge/src/', '../../../component-contracts/src/'].map(root => fileURLToPath(new URL(root, import.meta.url)));
+const packages = fileURLToPath(new URL('../../../', import.meta.url));
 
 function internalToolSentences(): string[] {
   const hits: string[] = [];
-  for (const file of fs.readdirSync(base, { recursive: true })) {
-    if (typeof file !== 'string' || !file.endsWith('.ts') || /(?:^|\/)(?:__tests__|__fixtures__|__snapshots__)(?:\/|$)|(?:\.(?:spec|test)|\/generated)\.ts$/.test(file)) continue;
+  for (const base of roots) for (const file of fs.readdirSync(base, { recursive: true })) {
+    if (typeof file !== 'string') continue;
+    const where = path.relative(packages, path.join(base, file));
+    const check = (text: string) => {
+      const words = text.replace(/\s+/g, ' ').trim();
+      if (words.includes(' ') && (internalToolName.test(words) || bareToolName.test(words))) hits.push(`${where} · ${words}`);
+    };
+    if (file.endsWith('.json') && !/(?:^|\/)(?:__tests__|__fixtures__|__snapshots__|fixtures)(?:\/|$)/.test(file)) {
+      const visit = (value: unknown, key: string): void => {
+        if (typeof value === 'string') { if (key !== '$comment') check(value); }
+        else if (value && typeof value === 'object') for (const [name, entry] of Object.entries(value)) visit(entry, Array.isArray(value) ? key : name);
+      };
+      visit(JSON.parse(fs.readFileSync(path.join(base, file), 'utf8')), '');
+      continue;
+    }
+    if (!file.endsWith('.ts') || /(?:^|\/)(?:__tests__|__fixtures__|__snapshots__)(?:\/|$)|(?:\.(?:spec|test)|\/generated)\.ts$/.test(file)) continue;
     const source = ts.createSourceFile(file, fs.readFileSync(path.join(base, file), 'utf8'), ts.ScriptTarget.Latest, true);
     const visit = (node: ts.Node): void => {
-      if (ts.isStringLiteralLike(node) || ts.isTemplateExpression(node)) {
-        const words = node.getText(source).slice(1, -1).replace(/\s+/g, ' ').trim();
-        if (words.includes(' ') && internalToolName.test(words)) hits.push(`${file} · ${words}`);
-      }
+      if (ts.isStringLiteralLike(node) || ts.isTemplateExpression(node)) check(node.getText(source).slice(1, -1));
       ts.forEachChild(node, visit);
     };
     visit(source);
@@ -33,10 +47,13 @@ function internalToolSentences(): string[] {
 }
 
 it('keeps new tool instructions free of legacy internal names', () => {
-  const legacy = JSON.parse(fs.readFileSync(new URL('../fixtures/tool-language/legacy-internal-names.s260.json', import.meta.url), 'utf8'));
-  expect(internalToolSentences()).toEqual(legacy);
+  expect(internalToolSentences()).toEqual([]);
   expect('Run design.compose again.').toMatch(internalToolName);
+  expect('map.apply requires exactly one of report or reportPath.').toMatch(internalToolName);
   expect('Run design_compose again. Use color.brand.A and tokens.css.').not.toMatch(internalToolName);
+  expect("Auto-validate the generated schema via the `repl` tool's `validate` action.").toMatch(bareToolName);
+  expect('Call schema (action=save) to persist the schema.').toMatch(bareToolName);
+  expect('object_registry (action: list) describes each object; schema_store (action: save) keeps it.').not.toMatch(bareToolName);
 });
 
 it('gives callers usable recovery names for schema validation, codegen, mappings and compact HTML', async () => {

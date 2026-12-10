@@ -94,7 +94,7 @@ describe('viz.render registered pattern wire boundary (s195-m03)', () => {
     // The input schema no longer offers it (above); a caller that skips the schema still gets the served reason.
     const result = wire('viz.render', 'output', await render(request(id)));
     expect(result.status).toBe('error');
-    expect(result.errors).toEqual([{ code: 'OODS-V174', message: `viz.render: pattern "${id}" is retired: ${translated.reasons.join('; ')}`, severity: 'error' }]);
+    expect(result.errors).toEqual([{ code: 'OODS-V174', message: `viz_render: pattern "${id}" is retired: ${translated.reasons.join('; ')}`, severity: 'error' }]);
     for (const key of ['svg', 'svgHash', 'contentHash', 'normalizedSpec', 'specRef']) expect(result).not.toHaveProperty(key);
     expect(getDefinition('OODS-V174')).toMatchObject({ category: 'validation', retryable: false });
     retain(id.split(':').at(-1)!, { input: request(id), result });
@@ -146,7 +146,7 @@ describe('viz.render registered pattern wire boundary (s195-m03)', () => {
     const input = wire('viz.render', 'input', { ...request('pattern:viz:simple-bar'), [field]: value });
     const result = wire('viz.render', 'output', await render(input));
     expect(result.status).toBe('error');
-    expect(result.errors).toEqual([{ code: 'OODS-V166', message: `viz.render: pattern cannot be combined with ${field}; the source identity, data and presentation must remain intact.`, severity: 'error' }]);
+    expect(result.errors).toEqual([{ code: 'OODS-V166', message: `viz_render: pattern cannot be combined with ${field}; the source identity, data and presentation must remain intact.`, severity: 'error' }]);
     expect(result).not.toHaveProperty('svg');
     expect(getDefinition('OODS-V166')).toMatchObject({ category: 'validation', retryable: true });
     retain('conflict-' + field, { input, result });

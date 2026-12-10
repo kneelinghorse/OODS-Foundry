@@ -26,7 +26,7 @@ export interface ScaleLinearTraitParameters {
    */
   zeroBaseline?: boolean;
   /**
-   * Distinguishes continuous vs band heuristics.
+   * Whether this scale behaves as continuous or band for categories.
    */
   mode?: 'continuous' | 'band';
   /**

@@ -22,9 +22,9 @@ export function resolveTraitRecipeProps(resolved: ResolvedTrait, extension: View
     if (directive === 'intentParameter' && value !== undefined) {
       // Trait parameters currently support scalars, so the authored JSON string
       // crosses into a typed component value here, once, before generation.
-      if (typeof value !== 'string') throw new Error(`${extension.component}.${name} must be a JSON-encoded viz.render input fragment.`);
+      if (typeof value !== 'string') throw new Error(`${extension.component}.${name} must be a JSON-encoded viz_render input fragment.`);
       const fragment: unknown = JSON.parse(value);
-      if (!isVizIntentFragment(fragment)) throw new Error(`${extension.component}.${name} is not a supported Cartesian viz.render input fragment.`);
+      if (!isVizIntentFragment(fragment)) throw new Error(`${extension.component}.${name} is not a supported Cartesian viz_render input fragment.`);
       props[runtimeProp] = fragment;
     } else if (value !== undefined) props[runtimeProp] = structuredClone(value);
   }

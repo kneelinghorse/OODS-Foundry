@@ -19,7 +19,7 @@ describe('Error Registry', () => {
     ['OODS-V173', 'force-graph directed edge'],
   ])('%s keeps its distinct operand-profile accuracy meaning and names the tool', (code, meaning) => {
     expect(getDefinition(code)).toMatchObject({ code, category: 'validation', retryable: true });
-    expect(getDefinition(code)?.message).toContain('artifact.certify:');
+    expect(getDefinition(code)?.message).toContain('artifact_certify:');
     expect(getDefinition(code)?.message).toContain(meaning);
   });
 
@@ -105,12 +105,12 @@ describe('Error Registry', () => {
   it('distinguishes fixable viz.render pattern conflicts from authoring-only structural limits', () => {
     expect(getDefinition('OODS-V166')).toMatchObject({
       code: 'OODS-V166', category: 'validation',
-      message: 'viz.render pattern conflicts with explicit data or source identity/presentation overrides',
+      message: 'viz_render pattern conflicts with explicit data or source identity/presentation overrides',
       retryable: true,
     });
     expect(getDefinition('OODS-V167')).toMatchObject({
       code: 'OODS-V167', category: 'validation',
-      message: 'viz.render pattern is authoring-only because its source structure is not supported by the public renderer',
+      message: 'viz_render pattern is authoring-only because its source structure is not supported by the public renderer',
       retryable: false,
     });
   });
@@ -135,7 +135,7 @@ describe('Error Registry', () => {
   it('distinguishes canonical brand source absence from transient token build failures', () => {
     expect(getDefinition('OODS-N020')).toMatchObject({
       code: 'OODS-N020', category: 'not_found',
-      message: 'brand.apply: canonical brand source is not shipped in this runtime',
+      message: 'brand_apply: canonical brand source is not shipped in this runtime',
       retryable: false,
     });
     expect(getDefinition('OODS-N011')).toMatchObject({ category: 'not_found', retryable: false });

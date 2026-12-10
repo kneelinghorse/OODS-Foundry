@@ -15,7 +15,7 @@ export interface LayoutFacetTraitParameters2 {
    */
   columnField?: string;
   /**
-   * Direction to wrap when panel count exceeds the budget.
+   * Direction to wrap when panels exceed the budget.
    */
   wrapDirection?: 'row' | 'column' | 'auto';
   /**
@@ -23,7 +23,7 @@ export interface LayoutFacetTraitParameters2 {
    */
   maxPanels?: number;
   /**
-   * Channels that remain synchronized across panels.
+   * Encoding channels that remain synchronized across panels.
    */
   sharedChannels?: ('x' | 'y' | 'color' | 'size' | 'shape' | 'detail')[];
   /**

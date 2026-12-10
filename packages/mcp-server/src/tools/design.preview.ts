@@ -51,14 +51,14 @@ export function resolvePreviewHostUrl(context?: ToolContext, env: NodeJS.Process
 }
 
 const unreachable = (reason: string, details: Record<string, unknown>) =>
-  new ToolError('OODS-N021', `design.preview: ${reason}`, { dependency: 'preview-host', ...details });
+  new ToolError('OODS-N021', `design_preview: ${reason}`, { dependency: 'preview-host', ...details });
 
 type RefusedStep = Array<{ code?: string; message?: string; hint?: string; component?: string }> | undefined;
 
 /** The composition the preview asked for was refused: its own first error, typed and plain (s206-m03), not a JSON dump. */
 function compositionRefusal(errors: RefusedStep): ToolError {
   const first = errors?.[0];
-  return new ToolError(first?.code ?? 'OODS-V203', `design.preview: ${first?.message ?? 'the composition failed.'}${first?.hint ? ` ${first.hint}` : ''}`, { errors: errors ?? [] });
+  return new ToolError(first?.code ?? 'OODS-V203', `design_preview: ${first?.message ?? 'the composition failed.'}${first?.hint ? ` ${first.hint}` : ''}`, { errors: errors ?? [] });
 }
 
 /** Generation refused: the first cause once, with the count, and the next step when the install itself is damaged. */
@@ -66,11 +66,11 @@ function generationRefusal(framework: string, errors: RefusedStep): ToolError {
   const list = errors ?? [];
   if (list.some(error => /attestation-invalid/.test(error.message ?? ''))) {
     const components = new Set(list.map(error => error.component).filter(Boolean));
-    return new ToolError('OODS-N015', `design.preview could not generate the ${framework} app: this runtime's files no longer match what the release sealed, so code generation refuses (${components.size} components, evidence state: attestation-invalid). Extract the release archive again into an empty directory and restart your MCP client.`, { errors: list });
+    return new ToolError('OODS-N015', `design_preview could not generate the ${framework} app: this runtime's files no longer match what the release sealed, so code generation refuses (${components.size} components, evidence state: attestation-invalid). Extract the release archive again into an empty directory and restart your MCP client.`, { errors: list });
   }
   const first = list[0];
   const more = list.length > 1 ? ` (${list.length - 1} more in details)` : '';
-  return new ToolError(first?.code ?? 'OODS-N015', `design.preview could not generate the ${framework} app: ${first?.message ?? 'generation failed.'}${more}`, { errors: list });
+  return new ToolError(first?.code ?? 'OODS-N015', `design_preview could not generate the ${framework} app: ${first?.message ?? 'generation failed.'}${more}`, { errors: list });
 }
 
 async function probeHost(hostUrl: string): Promise<HostStatus> {
@@ -105,7 +105,7 @@ export async function handle(input: DesignPreviewInputSchema.DesignPreviewInput,
     throw unreachable(`the preview cannot compile generated screens on ${status.platform.os}-${status.platform.arch}: ${status.platform.reason ?? 'no esbuild binary is shipped for this platform'}. ${next}`, { hostUrl, platform: status.platform });
   }
   if (!input.compositionId && !(input.object && input.context)) {
-    throw new ToolError('OODS-V203', 'design.preview needs either compositionId (with an optional version) or object and context', { input: Object.keys(input) });
+    throw new ToolError('OODS-V203', 'design_preview needs either compositionId (with an optional version) or object and context', { input: Object.keys(input) });
   }
   if (input.action === 'compare') return compare(input, hostUrl, compositionsDir, started);
   if (input.action === 'accept') return accept(input, hostUrl, compositionsDir, started);
@@ -137,7 +137,7 @@ export async function handle(input: DesignPreviewInputSchema.DesignPreviewInput,
   let record: CompositionVersion;
   let edit: RenderOutput['edit'] = undefined;
   if (input.action === 'edit') {
-    if (!input.compositionId || !input.edit) throw new ToolError('OODS-V204', 'design.preview action edit needs compositionId (with version) and edit.operation', { input: Object.keys(input) });
+    if (!input.compositionId || !input.edit) throw new ToolError('OODS-V204', 'design_preview (action: edit) needs compositionId (with version) and edit.operation', { input: Object.keys(input) });
     const parentVersion = input.version ?? await latestVersion(compositionsDir, input.compositionId);
     const parent = await readVersion(compositionsDir, input.compositionId, parentVersion);
     if (parent.comparisonView) throw new ToolError('OODS-V214', 'Comparison views are read-only. Nothing was written.');
@@ -254,7 +254,7 @@ export async function handle(input: DesignPreviewInputSchema.DesignPreviewInput,
     try {
       storedContext = validateContext({ items: input.contextItems, searched: input.contextSearched }, { object, urn, version: record.version });
     } catch (error) {
-      if (error instanceof ContextRefusal) throw new ToolError(error.code, `design.preview: ${error.message}`, error.data);
+      if (error instanceof ContextRefusal) throw new ToolError(error.code, `design_preview: ${error.message}`, error.data);
       throw error;
     }
   }
@@ -345,7 +345,7 @@ export function editableOf(record: CompositionVersion): RenderOutput['editable']
   };
 }
 
-const refuse = (reason: string, details: Record<string, unknown>) => new ToolError('OODS-V204', `design.preview action edit: ${reason}`, details);
+const refuse = (reason: string, details: Record<string, unknown>) => new ToolError('OODS-V204', `design_preview (action: edit): ${reason}`, details);
 
 /**
  * One edit = one new version: the parent's compose inputs re-composed through the override surface
@@ -406,7 +406,7 @@ async function applyEdit(compositionsDir: string, parent: CompositionVersion, ed
   return readVersion(compositionsDir, composed.compositionId, composed.version);
 }
 
-const refuseAccept = (reason: string, details: Record<string, unknown>) => new ToolError('OODS-V205', `design.preview action accept: ${reason}`, details);
+const refuseAccept = (reason: string, details: Record<string, unknown>) => new ToolError('OODS-V205', `design_preview (action: accept): ${reason}`, details);
 
 /**
  * Accept a version (Sprint 202 m04): recorded once in the composition's accepted.json with when, the heads, the schema
@@ -414,7 +414,7 @@ const refuseAccept = (reason: string, details: Record<string, unknown>) => new T
  * A version that was never generated has no measurements to stand on, and the standing version cannot be accepted again.
  */
 async function accept(input: DesignPreviewInputSchema.DesignPreviewInput, hostUrl: string, compositionsDir: string, started: number): Promise<AcceptOutput> {
-  if (!input.compositionId) throw new ToolError('OODS-V203', 'design.preview action accept needs compositionId (with an optional version)', { input: Object.keys(input) });
+  if (!input.compositionId) throw new ToolError('OODS-V203', 'design_preview (action: accept) needs compositionId (with an optional version)', { input: Object.keys(input) });
   const version = input.version ?? await latestVersion(compositionsDir, input.compositionId);
   const record = await readVersion(compositionsDir, input.compositionId, version);
   const generated = (['react', 'vue'] as const).filter(framework => record.artifacts[framework]);
@@ -463,7 +463,7 @@ export function summarizeMeasurements(record: CompositionVersion): RenderOutput[
 
 /** The same what-changed the compare page shows, from the host that computes it over the two version records. */
 async function compare(input: DesignPreviewInputSchema.DesignPreviewInput, hostUrl: string, compositionsDir: string, started: number): Promise<CompareOutput> {
-  if (!input.compositionId || !input.against) throw new ToolError('OODS-V203', 'design.preview action compare needs compositionId (with version) on the left and against.version on the right', { input: Object.keys(input) });
+  if (!input.compositionId || !input.against) throw new ToolError('OODS-V203', 'design_preview (action: compare) needs compositionId (with version) on the left and against.version on the right', { input: Object.keys(input) });
   const leftVersion = input.version ?? await latestVersion(compositionsDir, input.compositionId);
   const rightId = input.against.compositionId ?? input.compositionId;
   let left = await readVersion(compositionsDir, input.compositionId, leftVersion);

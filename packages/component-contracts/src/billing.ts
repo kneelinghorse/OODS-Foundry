@@ -18,7 +18,7 @@ export function currencyMinorUnits(currency?: string, declared?: number): number
   }
   if (!currency) return BILLING_MINOR_UNITS;
   try {
-    return 10 ** new Intl.NumberFormat('en-US', { style: 'currency', currency: currency.toUpperCase() }).resolvedOptions().maximumFractionDigits;
+    return 10 ** new Intl.NumberFormat('en-US', { style: 'currency', currency: currency.toUpperCase() }).resolvedOptions().maximumFractionDigits!;
   } catch { return BILLING_MINOR_UNITS; }
 }
 

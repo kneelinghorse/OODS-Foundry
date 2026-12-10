@@ -23,7 +23,7 @@
         "vue",
         "html"
       ],
-      "description": "Target framework. HTML uses the same record document renderer as repl render; build checks are static and do not execute a browser."
+      "description": "Target framework. HTML uses the same record document renderer as schema_render; build checks are static and do not execute a browser."
     },
     "profile": {
       "type": "string",

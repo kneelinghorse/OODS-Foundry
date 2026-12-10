@@ -5,7 +5,10 @@
  */
 export interface DecisionTraitParameters {
   /**
-   * The levels of yes the product declares, in order, each named for the kind of yes asked for. A record's level is one of them.
+   * The levels of yes the product declares, in order, each named for the kind of yes asked for, so it reads beside
+   * any answer ("Sign-off, declined"). A record's level is one of them. The thing approved declares the same list
+   * through Approvable. The defaults are four example levels taken from working systems.
+   *
    *
    * @minItems 1
    */

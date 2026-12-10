@@ -1,4 +1,4 @@
-/** The Cartesian subset of viz.render's public input, without its data operand. */
+/** The Cartesian subset of viz_render's public input, without its data operand. */
 export type VizChartType = 'bar' | 'line' | 'area' | 'scatter' | 'heatmap';
 export type VizChannel = 'x' | 'y' | 'color' | 'size' | 'shape';
 export type VizScale = 'linear' | 'temporal' | 'log' | 'sqrt' | 'band' | 'point' | 'diverging';

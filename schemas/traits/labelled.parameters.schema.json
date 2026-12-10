@@ -7,26 +7,26 @@
   "properties": {
     "maxLabelLength": {
       "type": "integer",
-      "description": "Maximum character length for the label field.",
+      "description": "Maximum label length in generated text inputs.",
       "minimum": 1,
       "maximum": 255,
       "default": 80
     },
     "maxDescriptionLength": {
       "type": "integer",
-      "description": "Maximum character length for the description field.",
+      "description": "Maximum description length in generated text controls.",
       "minimum": 1,
       "maximum": 1000,
       "default": 160
     },
     "requireDescription": {
       "type": "boolean",
-      "description": "When true, description becomes a required field.",
+      "description": "When true, generated forms require a description.\n",
       "default": false
     },
     "copyVariants": {
       "type": "array",
-      "description": "Named copy variants for context-sensitive rendering.",
+      "description": "Named copy variants available for context-sensitive rendering.\n\"primary\" is the default label. Additional variants (e.g., \"short\", \"formal\")\ncan be used for list truncation, exports, or formal documents.\n",
       "items": {
         "type": "string",
         "minLength": 1

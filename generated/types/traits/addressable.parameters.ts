@@ -10,7 +10,7 @@ export type AddressableTraitParameters1 = {
 
 export interface AddressableTraitParameters2 {
   /**
-   * Ordered list of supported address roles.
+   * Ordered list of supported address roles (billing, shipping, warehouse, etc.).
    *
    * @minItems 1
    * @maxItems 16

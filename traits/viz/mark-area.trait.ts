@@ -3,14 +3,14 @@ import type { TraitDefinition } from '../../src/core/trait-definition.ts';
 const MarkAreaTrait = {
   trait: {
     name: 'MarkArea',
-    version: '0.2.1',
+    version: '0.2.2',
     description: 'Canonical area mark for cumulative totals and ranges.',
     category: 'viz.mark',
     tags: ['viz', 'mark', 'area', 'band'],
   },
 
   parameters: [
-    {"name": "chart", "type": "object", "required": false, "description": "Optional read-only chart declaration binding existing domain fields; projects into supported detail and dashboard views."},
+    {"name": "chart", "type": "object", "required": false, "description": "Read-only chart rendered by public viz_render during code generation. Payment events retain the Subscription projection. Record-array charts bind a declared object array and use authored sampleRows to seed generated sample records, with no separate generated chart series. Edge-array charts bind a declared neighborhood array: sorted distinct node ids, row-ordered directed links, optional bidirectional reverse links deduplicated by ordered pair, without numeric values or groups. Static SVG assets are keyed by seed record identity; consumers can replace the typed svg prop. One distinct chart declaration is supported per generated object; repeated identical projections share the same asset."},
     {"name": "title", "type": "string", "required": false, "description": "Title for the bound chart and its accessible figure.", "default": "Payment amounts"},
     {"name": "description", "type": "string", "required": false, "description": "Description of the bound chart measurements and units.", "default": "Values recorded for this record."},
     { name: 'previewSvg', type: 'string', required: false, description: 'Static SVG returned by viz_render for the authored sample.' },

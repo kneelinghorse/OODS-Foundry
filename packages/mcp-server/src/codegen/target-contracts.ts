@@ -424,26 +424,26 @@ const FORM_SHELL_VALUES: Readonly<Record<string, PropValueContract>> = {
 const PROP_VALUE_CONTRACTS: Readonly<
   Record<GovernedComponentId, Readonly<Record<string, PropValueContract>>>
 > = {
-  VizAreaControls: { title: STRING_VALUE, value: valueContract('a Cartesian viz.render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))), disabled: BOOLEAN_VALUE },
-  VizAxisControls: { title: STRING_VALUE, value: valueContract('a Cartesian viz.render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))), disabled: BOOLEAN_VALUE },
-  VizColorControls: { title: STRING_VALUE, value: valueContract('a Cartesian viz.render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))), disabled: BOOLEAN_VALUE },
-  VizHeatmapControls: { title: STRING_VALUE, value: valueContract('a Cartesian viz.render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))), disabled: BOOLEAN_VALUE },
-  VizLineControls: { title: STRING_VALUE, value: valueContract('a Cartesian viz.render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))), disabled: BOOLEAN_VALUE },
-  VizMarkControls: { title: STRING_VALUE, value: valueContract('a Cartesian viz.render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))), disabled: BOOLEAN_VALUE },
-  VizOpacityControls: { title: STRING_VALUE, value: valueContract('a Cartesian viz.render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))), disabled: BOOLEAN_VALUE },
-  VizPointControls: { title: STRING_VALUE, value: valueContract('a Cartesian viz.render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))), disabled: BOOLEAN_VALUE },
-  VizScaleControls: { title: STRING_VALUE, value: valueContract('a Cartesian viz.render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))), disabled: BOOLEAN_VALUE },
-  VizScatterControls: { title: STRING_VALUE, value: valueContract('a Cartesian viz.render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))), disabled: BOOLEAN_VALUE },
-  VizShapeControls: { title: STRING_VALUE, value: valueContract('a Cartesian viz.render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))), disabled: BOOLEAN_VALUE },
-  VizSizeControls: { title: STRING_VALUE, value: valueContract('a Cartesian viz.render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))), disabled: BOOLEAN_VALUE },
-  VizColorLegendConfig: { title: STRING_VALUE, value: valueContract('a Cartesian viz.render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))), disabled: BOOLEAN_VALUE },
-  VizShapeLegend: { title: STRING_VALUE, value: valueContract('a Cartesian viz.render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))), disabled: BOOLEAN_VALUE },
-  VizAxisSummary: { title: STRING_VALUE, value: valueContract('a Cartesian viz.render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))) },
-  VizOpacitySummary: { title: STRING_VALUE, value: valueContract('a Cartesian viz.render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))) },
-  VizScaleSummary: { title: STRING_VALUE, value: valueContract('a Cartesian viz.render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))) },
-  VizSizeSummary: { title: STRING_VALUE, value: valueContract('a Cartesian viz.render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))) },
-  VizEncodingBadge: { title: STRING_VALUE, value: valueContract('a Cartesian viz.render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))) },
-  VizRoleBadge: { title: STRING_VALUE, value: valueContract('a Cartesian viz.render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))) },
+  VizAreaControls: { title: STRING_VALUE, value: valueContract('a Cartesian viz_render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))), disabled: BOOLEAN_VALUE },
+  VizAxisControls: { title: STRING_VALUE, value: valueContract('a Cartesian viz_render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))), disabled: BOOLEAN_VALUE },
+  VizColorControls: { title: STRING_VALUE, value: valueContract('a Cartesian viz_render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))), disabled: BOOLEAN_VALUE },
+  VizHeatmapControls: { title: STRING_VALUE, value: valueContract('a Cartesian viz_render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))), disabled: BOOLEAN_VALUE },
+  VizLineControls: { title: STRING_VALUE, value: valueContract('a Cartesian viz_render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))), disabled: BOOLEAN_VALUE },
+  VizMarkControls: { title: STRING_VALUE, value: valueContract('a Cartesian viz_render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))), disabled: BOOLEAN_VALUE },
+  VizOpacityControls: { title: STRING_VALUE, value: valueContract('a Cartesian viz_render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))), disabled: BOOLEAN_VALUE },
+  VizPointControls: { title: STRING_VALUE, value: valueContract('a Cartesian viz_render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))), disabled: BOOLEAN_VALUE },
+  VizScaleControls: { title: STRING_VALUE, value: valueContract('a Cartesian viz_render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))), disabled: BOOLEAN_VALUE },
+  VizScatterControls: { title: STRING_VALUE, value: valueContract('a Cartesian viz_render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))), disabled: BOOLEAN_VALUE },
+  VizShapeControls: { title: STRING_VALUE, value: valueContract('a Cartesian viz_render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))), disabled: BOOLEAN_VALUE },
+  VizSizeControls: { title: STRING_VALUE, value: valueContract('a Cartesian viz_render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))), disabled: BOOLEAN_VALUE },
+  VizColorLegendConfig: { title: STRING_VALUE, value: valueContract('a Cartesian viz_render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))), disabled: BOOLEAN_VALUE },
+  VizShapeLegend: { title: STRING_VALUE, value: valueContract('a Cartesian viz_render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))), disabled: BOOLEAN_VALUE },
+  VizAxisSummary: { title: STRING_VALUE, value: valueContract('a Cartesian viz_render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))) },
+  VizOpacitySummary: { title: STRING_VALUE, value: valueContract('a Cartesian viz_render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))) },
+  VizScaleSummary: { title: STRING_VALUE, value: valueContract('a Cartesian viz_render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))) },
+  VizSizeSummary: { title: STRING_VALUE, value: valueContract('a Cartesian viz_render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))) },
+  VizEncodingBadge: { title: STRING_VALUE, value: valueContract('a Cartesian viz_render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))) },
+  VizRoleBadge: { title: STRING_VALUE, value: valueContract('a Cartesian viz_render input fragment', isVizIntentFragment), channel: valueContract('a chart channel', value => ['x', 'y', 'color', 'size', 'shape'].includes(String(value))) },
   VizHeatmapPreview: { svg: STATIC_SVG_VALUE, svgNarrow: STATIC_SVG_VALUE, svgWide: STATIC_SVG_VALUE, ...THEME_SVG_VALUES, title: STRING_VALUE, description: STRING_VALUE, width: NUMBER_VALUE, height: NUMBER_VALUE },
   VizLinePreview: { svg: STATIC_SVG_VALUE, svgNarrow: STATIC_SVG_VALUE, svgWide: STATIC_SVG_VALUE, ...THEME_SVG_VALUES, title: STRING_VALUE, description: STRING_VALUE, width: NUMBER_VALUE, height: NUMBER_VALUE },
   VizGraphPreview: { svg: STATIC_SVG_VALUE, svgNarrow: STATIC_SVG_VALUE, svgWide: STATIC_SVG_VALUE, ...THEME_SVG_VALUES, title: STRING_VALUE, description: STRING_VALUE, width: NUMBER_VALUE, height: NUMBER_VALUE },
@@ -1026,6 +1026,9 @@ function issue(message: string, node?: UiElement): CodegenIssue {
 
 type FieldValueKind = 'string' | 'number' | 'boolean' | 'object' | 'array' | 'unknown';
 
+/** The Vue text fields whose number value the emitter passes as text (vue-emitter.ts, numberAsText). */
+const VUE_NUMBER_AS_TEXT: ReadonlySet<string> = new Set(['Input', 'Textarea', 'DatePicker']);
+
 function fieldValueKind(entry: FieldSchemaEntry): FieldValueKind {
   if (entry.enum?.length) return 'string';
   // Nullable data retains its field kind; emitters handle the empty control value.
@@ -1064,7 +1067,9 @@ function acceptedFieldKinds(
         ? ['string', 'boolean']
         : ['string', 'number', 'boolean'];
     }
-    return framework === 'vue' ? ['string'] : ['string', 'number'];
+    // A number shown in a text field with no writer of its own reads as its text, as React's value={field} does
+    // (vue-emitter's numberAsText); a field another control writes keeps its local string state.
+    return framework === 'vue' && !VUE_NUMBER_AS_TEXT.has(component) ? ['string'] : ['string', 'number'];
   }
   if (propName === 'content') return ['string', 'number'];
   if (propName === 'description' && component === 'ClassificationEditor') return ['string'];

@@ -7,7 +7,7 @@
   "properties": {
     "recordedEvents": {
       "type": "array",
-      "description": "Canonical lifecycle events captured when tracking timestamp provenance.",
+      "description": "Canonical lifecycle events captured in the audit timeline.",
       "minItems": 1,
       "uniqueItems": true,
       "items": {
@@ -25,7 +25,7 @@
     },
     "allowNullUpdatedAt": {
       "type": "boolean",
-      "description": "When true, updated_at may be omitted until a mutation occurs."
+      "description": "Whether updated_at may be omitted when no mutations have occurred."
     }
   },
   "required": ["recordedEvents"],

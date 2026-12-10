@@ -371,7 +371,7 @@ export function BubbleMap({
               (value !== null && value !== undefined && categoricalColorMap?.get(String(value))) ??
               categoricalColorMap?.values().next().value ??
               resolvedDefaultColor;
-            color = mapped;
+            color = mapped as string;
           } else if (colorScale) {
             const raw = datum[colorField];
             const numeric = typeof raw === 'number' ? raw : Number(raw);

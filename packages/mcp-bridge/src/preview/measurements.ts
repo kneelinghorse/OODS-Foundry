@@ -79,7 +79,7 @@ export function renderMeasurementPanel(record: CompositionVersion, brands: reado
     const not = receipt.notChecked ?? [];
     return `<li data-oods-measured="validation:${framework}"><strong>${framework}</strong> · profile <code>${escapeHtml(String(receipt.profile ?? '?'))}</code> · ${ran.length} checks ran (${ran.map(escapeHtml).join(', ') || 'none'}) · ${not.length} not checked (${not.map(escapeHtml).join(', ') || 'none'}).</li>`;
   });
-  sections.push(`<h4>Generation receipt (code.generate)</h4><ul>${validationRows.join('') || '<li data-oods-not-measured="validation">No framework generated yet (not run).</li>'}</ul>`);
+  sections.push(`<h4>Generation receipt (code_generate)</h4><ul>${validationRows.join('') || '<li data-oods-not-measured="validation">No framework generated yet (not run).</li>'}</ul>`);
 
   const components = (measurements.componentContracts as Record<string, SubstitutionContractReport[]> | undefined) ?? {};
   if (Object.keys(components).length) {
@@ -94,15 +94,15 @@ export function renderMeasurementPanel(record: CompositionVersion, brands: reado
     const wide = chart.wide ? ` · wide render <code>${escapeHtml(chart.wide.path)}</code> <strong>${verdictOf(chart.wide.certification)}</strong> (${chart.wide.certification.findings.length} findings)` : '';
     return `<li data-oods-measured="chart:${escapeHtml(chart.path)}${scope ? `@${escapeHtml(scope)}` : ''}"><code>${escapeHtml(chart.path)}</code> · ${escapeHtml(chart.chartType)} · ${escapeHtml(chart.brand)}/${escapeHtml(chart.theme)} · <strong>${verdictOf(chart.certification)}</strong> · coverage ${escapeHtml(String(chart.certification.coverage ?? 'null'))} · ${pillars} · ${chart.certification.findings.length} findings${narrow}${wide}.</li>`;
   };
-  if (charts === undefined) sections.push('<h4>Placed charts (artifact.certify)</h4><ul><li data-oods-not-measured="charts">Placed charts not certified (not run).</li></ul>');
-  else if (charts.length === 0) sections.push('<h4>Placed charts (artifact.certify)</h4><ul><li data-oods-measured="charts:none">No chart is placed on this version; nothing to certify.</li></ul>');
+  if (charts === undefined) sections.push('<h4>Placed charts (artifact_certify)</h4><ul><li data-oods-not-measured="charts">Placed charts not certified (not run).</li></ul>');
+  else if (charts.length === 0) sections.push('<h4>Placed charts (artifact_certify)</h4><ul><li data-oods-measured="charts:none">No chart is placed on this version; nothing to certify.</li></ul>');
   else {
-    sections.push(`<h4>Placed charts (artifact.certify) <span class="count">${charts.length}</span></h4><ul>${charts.map(chart => chartRow(chart)).join('')}</ul>`);
+    sections.push(`<h4>Placed charts (artifact_certify) <span class="count">${charts.length}</span></h4><ul>${charts.map(chart => chartRow(chart)).join('')}</ul>`);
     // A brand or theme switch renders and certifies the placed charts for that scope; each stored scope is listed as measured.
     for (const [scope, generation] of Object.entries(record.scopes ?? {})) {
       const scoped = generation?.charts as Chart[] | undefined;
       if (!scoped?.length) continue;
-      sections.push(`<h4>Placed charts rendered for ${escapeHtml(scope)} (artifact.certify, on a brand or theme switch) <span class="count">${scoped.length}</span></h4><ul data-oods-chart-scope="${escapeHtml(scope)}">${scoped.map(chart => chartRow(chart, scope)).join('')}</ul>`);
+      sections.push(`<h4>Placed charts rendered for ${escapeHtml(scope)} (artifact_certify, on a brand or theme switch) <span class="count">${scoped.length}</span></h4><ul data-oods-chart-scope="${escapeHtml(scope)}">${scoped.map(chart => chartRow(chart, scope)).join('')}</ul>`);
     }
   }
 

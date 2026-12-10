@@ -233,7 +233,7 @@ async function composeScreen(object: string, context: ForgeContext, supplied?: u
     // A refused screen is not a screen Forge composes, so it must not become a composed-only row.
     if (result.status !== 'ok') {
       const error = (result.errors ?? [])[0] ?? {};
-      return { object, context, code: String(error.code ?? 'unknown'), message: String(error.message ?? `design.compose returned status ${result.status}`) };
+      return { object, context, code: String(error.code ?? 'unknown'), message: String(error.message ?? `design_compose returned status ${result.status}`) };
     }
     schema = result.schema;
   }
@@ -339,7 +339,7 @@ export async function computeObservation(input: ObservationInput, now: () => num
   // Say which Forge screen a row compared: the caller's own schema (the version on screen) or a fresh composition.
   const forgeSource = (object: string, context: ForgeContext): string => input.schemas?.[`${object}:${context}`] !== undefined
     ? `the supplied ${object} ${context} schema (the version on screen)`
-    : `design.compose ${object} context ${context}, transient`;
+    : `design_compose ${object} context ${context}, transient`;
   const searchedObjects = `the ${objects.length} compared objects (${objects.join(', ')}) by name and plural against the route's resource segment`;
 
   for (const screen of screens.values()) {
@@ -373,7 +373,7 @@ export async function computeObservation(input: ObservationInput, now: () => num
         observed: `Stage1 observed ${screen.key} (${screen.routes.length} route${screen.routes.length === 1 ? '' : 's'}).`,
         composed: `OODS Foundry does not compose ${object} ${screen.shape}: ${refusal.code} ${refusal.message}`,
         stage1: stage1(rollupRead, screen.routePointers),
-        forge: { object, context: screen.shape as ScreenShape, urn: null, schemaDigest: null, searched: `design.compose ${object} context ${screen.shape}, transient`, found: 0 },
+        forge: { object, context: screen.shape as ScreenShape, urn: null, schemaDigest: null, searched: `design_compose ${object} context ${screen.shape}, transient`, found: 0 },
       });
       continue;
     }

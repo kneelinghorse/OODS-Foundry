@@ -43,9 +43,9 @@ async function fetchKind(kind: 'run_manifest' | 'a11y_report' | 'report_index' |
       if (kind === 'run_manifest' && /No Stage1 run manifest|does not have the shape|runPath does not exist/.test(message)) {
         // s206-m03: a path that does not exist says so; a directory that is not a run says what one looks like.
         const cause = /runPath does not exist/.test(message) ? `runPath ${runPath} does not exist.` : `${runPath} is not a Stage1 run: ${message}`;
-        throw new ToolError('OODS-V212', `design.preview: ${cause} Point runPath at one Stage1 run, the directory that holds the run's manifest.json. Nothing was written.`, { runPath, kind, reason: message });
+        throw new ToolError('OODS-V212', `design_preview: ${cause} Point runPath at one Stage1 run, the directory that holds the run's manifest.json. Nothing was written.`, { runPath, kind, reason: message });
       }
-      throw new ToolError('OODS-V213', `design.preview: the run's ${kind} is outside the admitted contract — ${message} Nothing was written.`, { runPath, kind, reason: message, detail: error.details ?? null });
+      throw new ToolError('OODS-V213', `design_preview: the run's ${kind} is outside the admitted contract — ${message} Nothing was written.`, { runPath, kind, reason: message, detail: error.details ?? null });
     }
     throw error;
   }
@@ -139,10 +139,10 @@ export async function readRunView(runPath: string): Promise<RunView> {
 /** OODS-V214: the run must match the composition it is shown in. */
 export function assertRunMatches(object: string, view: RunView, bound: StoredRunView | undefined): void {
   if (!(RUN_VIEW_OBJECTS as readonly string[]).includes(object)) {
-    throw new ToolError('OODS-V214', `design.preview: this composition shows ${JSON.stringify(object || null)}, and a run view shows only ${RUN_VIEW_OBJECTS.join(', ')}. Nothing was written.`, { object: object || null, runId: view.runId });
+    throw new ToolError('OODS-V214', `design_preview: this composition shows ${JSON.stringify(object || null)}, and a run view shows only ${RUN_VIEW_OBJECTS.join(', ')}. Nothing was written.`, { object: object || null, runId: view.runId });
   }
   if (bound && (bound.target !== view.target || bound.runId !== view.runId || (bound.manifestSha256 && bound.manifestSha256 !== view.manifestSha256))) {
-    throw new ToolError('OODS-V214', `design.preview: this version shows run ${bound.runId} of ${bound.target}; ${view.runId} is a run of ${view.target}. A version's records never change subject underneath it — compose a new one. Nothing was written.`, { bound: { runId: bound.runId, target: bound.target }, requested: { runId: view.runId, target: view.target } });
+    throw new ToolError('OODS-V214', `design_preview: this version shows run ${bound.runId} of ${bound.target}; ${view.runId} is a run of ${view.target}. A version's records never change subject underneath it — compose a new one. Nothing was written.`, { bound: { runId: bound.runId, target: bound.target }, requested: { runId: view.runId, target: view.target } });
   }
 }
 
@@ -150,6 +150,6 @@ export function assertRunMatches(object: string, view: RunView, bound: StoredRun
 export function selectRunRecord(view: RunView, object: RunViewObject, recordId?: string): Row | undefined {
   const key = { Run: 'run_id', Finding: 'finding_id', CapturedArtifact: 'artifact_id' }[object];
   const row = recordId === undefined ? view.records[object][0] : view.records[object].find(row => row[key] === recordId);
-  if (recordId !== undefined && !row) throw new ToolError('OODS-V214', `design.preview: no ${object} record ${JSON.stringify(recordId)} in run ${view.runId}. Nothing was written.`, { recordId, runId: view.runId });
+  if (recordId !== undefined && !row) throw new ToolError('OODS-V214', `design_preview: no ${object} record ${JSON.stringify(recordId)} in run ${view.runId}. Nothing was written.`, { recordId, runId: view.runId });
   return row;
 }

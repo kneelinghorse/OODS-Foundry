@@ -201,7 +201,7 @@ export async function handle(input: MapApplyInput): Promise<MapApplyOutput> {
 
 function loadReport(input: MapApplyInput): Stage1ReconciliationReport {
   if ((input.report ? 1 : 0) + (input.reportPath ? 1 : 0) !== 1) {
-    throw new ToolError('OODS-V201', 'map.apply requires exactly one of report or reportPath.', {
+    throw new ToolError('OODS-V201', 'component_map (action: apply) requires exactly one of report or reportPath.', {
       reportProvided: Boolean(input.report),
       reportPathProvided: Boolean(input.reportPath),
     });
@@ -287,7 +287,7 @@ async function routeCreate(
         objectId: candidate.object_id,
         name: candidate.name,
         action: candidate.action,
-        message: result.errors?.message ?? 'map.create failed while applying reconciliation report.',
+        message: result.errors?.message ?? 'component_map (action: create) failed while applying reconciliation report.',
         ...(result.errors ? { details: result.errors } : {}),
       },
     };
@@ -356,7 +356,7 @@ async function routePatch(
           objectId: candidate.object_id,
           name: candidate.name,
           action: candidate.action,
-          message: result.message ?? `map.update failed while applying patch for '${existing.id}'.`,
+          message: result.message ?? `component_map (action: update) failed while applying patch for '${existing.id}'.`,
         },
       };
     }

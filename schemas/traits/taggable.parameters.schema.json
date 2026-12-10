@@ -7,19 +7,19 @@
   "properties": {
     "maxTags": {
       "type": "integer",
-      "description": "Maximum number of tags that can be stored.",
+      "description": "Maximum number of tags that can be attached to an entity.",
       "minimum": 1,
       "maximum": 64,
       "default": 10
     },
     "allowCustomTags": {
       "type": "boolean",
-      "description": "Whether users may add new tags outside the allow list.",
+      "description": "Whether editors may author tags outside of the approved allow list. When false,\nonly tags from allowedTags are permitted. When true with allowedTags present,\nthe allow list serves as suggestions rather than a constraint.\n",
       "default": true
     },
     "allowedTags": {
       "type": "array",
-      "description": "Optional allow list of approved tags.",
+      "description": "Curated allow list of permitted tags. Behavior depends on allowCustomTags:\n- allowCustomTags=false: Only these tags are permitted (strict mode).\n- allowCustomTags=true: These tags serve as suggestions rather than a constraint.\nGenerated tag inputs do not use this list: they neither suggest nor restrict tags.\n",
       "items": {
         "type": "string",
         "minLength": 1,
@@ -30,31 +30,31 @@
     },
     "caseSensitive": {
       "type": "boolean",
-      "description": "Whether tag comparisons should be case sensitive.",
+      "description": "Whether tag comparisons should treat casing as significant.",
       "default": false
     },
     "tagMinLength": {
       "type": "integer",
-      "description": "Minimum character length for a tag value.",
+      "description": "Minimum character length for a tag value. Prevents single-character or empty tags\nthat add noise to the taxonomy. Applied to both custom and allow-list tags.\n",
       "minimum": 1,
       "maximum": 32,
       "default": 2
     },
     "tagMaxLength": {
       "type": "integer",
-      "description": "Maximum character length for a tag value.",
+      "description": "Maximum character length for a tag value. Prevents excessively long tags that\nbreak UI layouts and reduce readability.\n",
       "minimum": 1,
       "maximum": 256,
       "default": 64
     },
     "allowTagModeration": {
       "type": "boolean",
-      "description": "When true, custom tags enter pending state and require moderator approval.",
+      "description": "When true, newly created custom tags enter a \"pending\" state and require approval\nfrom a moderator before becoming visible to other users. Tags from the allowedTags\nlist are pre-approved and skip moderation. Useful for public-facing taxonomies where\ntag quality matters. Generated screens do not use this parameter: they have no\npending state and no approval step.\n",
       "default": false
     },
     "synonymResolution": {
       "type": "string",
-      "description": "Synonym handling mode: none, suggest (suggest canonical form), or auto (auto-replace).",
+      "description": "Controls how synonym/alias tags are handled:\n- none: No synonym resolution. Tags are stored as-is.\n- suggest: When a tag matches a known synonym, the UI suggests the canonical form\n  but allows the original.\n- auto: Tags matching known synonyms are automatically replaced with the canonical\n  form on save. Requires a synonym map in tag_metadata.\n",
       "enum": ["none", "suggest", "auto"],
       "default": "none"
     }

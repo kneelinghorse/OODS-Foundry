@@ -10,10 +10,14 @@ export interface SearchableTraitParameters {
   placeholder?: string;
   /**
    * Debounce delay in milliseconds before the search query is emitted.
+   * Prevents excessive re-renders or API calls while the user is typing.
+   *
    */
   debounceMs?: number;
   /**
    * Minimum number of characters before the search triggers.
+   * Prevents overly broad queries on large datasets.
+   *
    */
   minQueryLength?: number;
   /**

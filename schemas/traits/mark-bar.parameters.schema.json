@@ -179,11 +179,11 @@
     },
     "title": {
       "type": "string",
-      "description": "Title of the read-only chart projection."
+      "description": "Title for the bound chart and its accessible figure."
     },
     "description": {
       "type": "string",
-      "description": "Accessible description of the read-only chart projection."
+      "description": "Description of the bound chart measurements and units."
     }
   },
   "required": [

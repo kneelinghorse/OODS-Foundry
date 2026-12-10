@@ -9,7 +9,7 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 64,
-      "description": "The producing system, shown as recorded (e.g. Stage1)."
+      "description": "The producing system every record of this object comes from, shown as recorded (e.g. a capture tool)."
     },
     "methodLabel": {
       "type": "string",

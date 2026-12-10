@@ -8,6 +8,9 @@ import { relationshipOptions } from './relationship-options.js';
 import { fieldLabel } from './label-generator.js';
 import { enumOptionLabel } from './internal-fields.js';
 
+// s261: design.compose reads the record's name field through this module (settled 2.2).
+export { recordNameField };
+
 /** Data counterpart of codegen's display expression, used by HTML and preview sorting. */
 export function recordDisplayValue(field: string, fields: Record<string, FieldSchemaEntry>, read: (name: string) => unknown): unknown {
   const entry = fields[field];

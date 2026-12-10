@@ -6,19 +6,19 @@ export interface LayoutLayerTraitParameters {
    */
   blendMode?: 'normal' | 'multiply' | 'screen' | 'overlay';
   /**
-   * Whether interaction predicates propagate across layers.
+   * Whether interaction predicates propagate across all layers.
    */
   syncInteractions?: boolean;
   /**
-   * Channels that remain synchronized across layers.
+   * Channels whose scales remain synchronized across layers.
    */
   sharedChannels?: ('x' | 'y' | 'color' | 'size' | 'shape' | 'detail')[];
   /**
-   * Optional explicit bottom→top ordering for marks. Entries name layers by mark options.id when set (preferred — repeated same-trait marks need distinct ids to be addressable), else by mark trait; duplicates cannot address distinct layers.
+   * Optional list describing explicit bottom→top layer ordering. Entries name layers by mark options.id when set (preferred — repeated same-trait marks need distinct ids to be addressable), else by mark trait.
    */
   orderHint?: string[];
   /**
-   * Projection hint for adapters.
+   * Projection hint for adapters when layering across spaces.
    */
   projection?: 'cartesian' | 'polar' | 'radial';
 }

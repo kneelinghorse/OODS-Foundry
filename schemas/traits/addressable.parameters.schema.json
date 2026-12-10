@@ -7,7 +7,7 @@
   "properties": {
     "roles": {
       "type": "array",
-      "description": "Ordered list of supported address roles.",
+      "description": "Ordered list of supported address roles (billing, shipping, warehouse, etc.).",
       "minItems": 1,
       "maxItems": 16,
       "uniqueItems": true,

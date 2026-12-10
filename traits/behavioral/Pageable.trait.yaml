@@ -1,6 +1,6 @@
 trait:
   name: Pageable
-  version: 1.0.0
+  version: 1.0.1
   description: |
     Adds pagination controls to list and collection views. Pageable injects a pagination bar
     into the footer region, wires page state to the data layer, and provides semantic token
@@ -31,8 +31,8 @@ parameters:
     type: number[]
     required: false
     description: |
-      Available page size choices for the user. Displayed as a dropdown in the pagination bar.
-      Must be sorted ascending.
+      Available page size choices for the user. Must be sorted ascending.
+      Generated screens do not use this parameter: their pagination bar has no page size dropdown.
     default: [10, 25, 50, 100]
     validation:
       minItems: 1
@@ -41,7 +41,7 @@ parameters:
   - name: showPageSizeSelector
     type: boolean
     required: false
-    description: Whether to display the page size dropdown selector.
+    description: Whether to display the page size dropdown selector. Generated screens do not use this parameter and show no page size dropdown.
     default: true
 
   - name: showGotoPage

@@ -79,11 +79,11 @@
     },
     "title": {
       "type": "string",
-      "description": "Title of the read-only chart projection."
+      "description": "Title for the chart and its accessible figure."
     },
     "description": {
       "type": "string",
-      "description": "Accessible description of the read-only chart projection."
+      "description": "Accessible description including the provenance of example edges."
     }
   },
   "$defs": {

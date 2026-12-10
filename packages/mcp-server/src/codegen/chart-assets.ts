@@ -279,7 +279,7 @@ export async function prepareChartAssets(input: UiSchema, options: Pick<CodegenO
   if (schema.workflow) {
     // Named as workflow-data-emitter.ts imports them: svg -> chartSvgByRecord, svgDarkNarrow -> chartSvgDarkNarrowByRecord.
     const maps = VIZ_SVG_PROPS.map(prop => `export const chart${prop[0]!.toUpperCase()}${prop.slice(1)}ByRecord: Readonly<Record<string, string>> = ${JSON.stringify(byRecord[prop], null, 2)};`);
-    files.push({ path: 'src/chart-assets.ts', contents: `// Static chart assets (viz.render output or a named empty state), keyed by the seed record identity: the design-size render, the narrow render the figure shows below ${PLACED_CHART_NARROW_BREAKPOINT}px and the wide render it shows from ${PLACED_CHART_WIDE_BREAKPOINT}px, in the light theme and then (Dark, Hc) the dark and high-contrast themes; the figure shows the theme its page is in. A record with no dark or hc render (an empty state) shows its one render in every theme.\n${maps.join('\n')}\n` });
+    files.push({ path: 'src/chart-assets.ts', contents: `// Static chart assets (viz_render output or a named empty state), keyed by the seed record identity: the design-size render, the narrow render the figure shows below ${PLACED_CHART_NARROW_BREAKPOINT}px and the wide render it shows from ${PLACED_CHART_WIDE_BREAKPOINT}px, in the light theme and then (Dark, Hc) the dark and high-contrast themes; the figure shows the theme its page is in. A record with no dark or hc render (an empty state) shows its one render in every theme.\n${maps.join('\n')}\n` });
   }
   return { schema, files };
 }

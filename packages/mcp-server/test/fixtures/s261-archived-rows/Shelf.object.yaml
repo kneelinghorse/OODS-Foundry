@@ -1,0 +1,16 @@
+# s261-m01 (settled 1.2; R3, Sprint 261 planning): an archivable object titled by Labelled, so its list row's title is a
+# LabelCell's primary line, as in 5 of the 22 shipped lists.
+object:
+  name: Shelf
+  version: 1.0.0
+  domain: test
+  description: R3 planning fixture. A shelf titled by its label, with one archived sample.
+traits:
+  - name: content/Labelled
+  - name: lifecycle/Archivable
+schema:
+  shelf_id: { type: string, required: true, description: The shelf's own id. }
+samples:
+  - { shelf_id: sh_1, label: Front window, description: Seasonal display by the door, is_archived: false }
+  - { shelf_id: sh_2, label: Back wall, description: Bulk stock along the back wall, is_archived: false }
+  - { shelf_id: sh_3, label: Old counter, description: Removed in the autumn refit, is_archived: true, archived_at: '2026-11-20T10:00:00Z' }

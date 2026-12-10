@@ -408,13 +408,13 @@ async function handleRollupFetch(
 ): Promise<StructuredDataFetchOutput> {
   const kind = input.kind as Stage1RollupKind;
   if (!input.runPath) {
-    throw new ToolError('OODS-V202', `structuredData.fetch requires runPath when kind is set.`, { kind });
+    throw new ToolError('OODS-V202', `structured_data_fetch requires runPath when kind is set.`, { kind });
   }
   if (input.listVersions) {
-    throw new ToolError('OODS-V202', 'structuredData.fetch: listVersions is not supported in kind mode.', { kind });
+    throw new ToolError('OODS-V202', 'structured_data_fetch: listVersions is not supported in kind mode.', { kind });
   }
   if (input.version) {
-    throw new ToolError('OODS-V202', 'structuredData.fetch: version is not supported in kind mode.', { kind });
+    throw new ToolError('OODS-V202', 'structured_data_fetch: version is not supported in kind mode.', { kind });
   }
 
   const includePayload = input.includePayload !== false;
@@ -484,8 +484,8 @@ function validateRunManifest(manifest: Record<string, any>): void {
 
 async function handleRunViewFetch(input: StructuredDataFetchInput & { kind: RunViewKind }): Promise<StructuredDataFetchOutput> {
   const kind = input.kind;
-  if (!input.runPath) throw new ToolError('OODS-V202', `structuredData.fetch requires runPath when kind is set.`, { kind });
-  if (input.listVersions || input.version) throw new ToolError('OODS-V202', `structuredData.fetch: version and listVersions are not supported in kind mode.`, { kind });
+  if (!input.runPath) throw new ToolError('OODS-V202', `structured_data_fetch requires runPath when kind is set.`, { kind });
+  if (input.listVersions || input.version) throw new ToolError('OODS-V202', `structured_data_fetch: version and listVersions are not supported in kind mode.`, { kind });
   const spec = RUN_VIEW_KINDS[kind];
   const runDir = resolveRunDirectory(input.runPath);
   const manifestBytes = fs.readFileSync(path.join(runDir, 'manifest.json'));
@@ -605,7 +605,7 @@ function datasetProjection(input: StructuredDataFetchInput, payload: Record<stri
 async function fetchStructuredData(input: StructuredDataFetchInput): Promise<StructuredDataFetchOutput> {
   if (input.kind && (input.detail !== undefined || input.page !== undefined || input.pageSize !== undefined)) throw new ToolError('OODS-V202', 'detail, page and pageSize apply to dataset reads only.');
   if (input.kind === 'derived_analysis') {
-    if (!input.runPath || input.listVersions || input.version) throw new ToolError('OODS-V202', 'structuredData.fetch derived_analysis requires runPath and does not support version/listVersions.');
+    if (!input.runPath || input.listVersions || input.version) throw new ToolError('OODS-V202', 'structured_data_fetch derived_analysis requires runPath and does not support version/listVersions.');
     const view = readDerivedAnalysis(path.resolve(REPO_ROOT, input.runPath));
     const payload = { manifest: view.manifest, analysis: view.analysis, sourceManifest: view.sourceManifest, report: view.report, index: view.index, ...(view.figTokens ? { figTokens: view.figTokens } : {}) };
     const etag = computeStructuredDataEtag(payload);
@@ -627,7 +627,7 @@ async function fetchStructuredData(input: StructuredDataFetchInput): Promise<Str
   if (!input.dataset) {
     throw new ToolError(
       'OODS-V202',
-      'structuredData.fetch requires either dataset (components|tokens|manifest) or kind+runPath.',
+      'structured_data_fetch requires either dataset (components|tokens|manifest) or kind+runPath.',
       { input },
     );
   }

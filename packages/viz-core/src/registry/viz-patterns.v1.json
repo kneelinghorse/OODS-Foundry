@@ -1224,7 +1224,7 @@
     "publicSvg": false,
     "status": "retired",
     "reasons": [
-      "viz.render: pattern \"pattern:viz:linked-brush-scatter\" is retired: Drag brushing has no keyboard-equivalent interaction and duplicates correlation-scatter; use pattern:viz:correlation-scatter."
+      "viz_render: pattern \"pattern:viz:linked-brush-scatter\" is retired: Drag brushing has no keyboard-equivalent interaction and duplicates correlation-scatter; use pattern:viz:correlation-scatter."
     ],
     "scopes": [
       {
@@ -1234,7 +1234,7 @@
         "errors": [
           {
             "code": "OODS-V174",
-            "message": "viz.render: pattern \"pattern:viz:linked-brush-scatter\" is retired: Drag brushing has no keyboard-equivalent interaction and duplicates correlation-scatter; use pattern:viz:correlation-scatter."
+            "message": "viz_render: pattern \"pattern:viz:linked-brush-scatter\" is retired: Drag brushing has no keyboard-equivalent interaction and duplicates correlation-scatter; use pattern:viz:correlation-scatter."
           }
         ]
       },
@@ -1245,7 +1245,7 @@
         "errors": [
           {
             "code": "OODS-V174",
-            "message": "viz.render: pattern \"pattern:viz:linked-brush-scatter\" is retired: Drag brushing has no keyboard-equivalent interaction and duplicates correlation-scatter; use pattern:viz:correlation-scatter."
+            "message": "viz_render: pattern \"pattern:viz:linked-brush-scatter\" is retired: Drag brushing has no keyboard-equivalent interaction and duplicates correlation-scatter; use pattern:viz:correlation-scatter."
           }
         ]
       },
@@ -1256,7 +1256,7 @@
         "errors": [
           {
             "code": "OODS-V174",
-            "message": "viz.render: pattern \"pattern:viz:linked-brush-scatter\" is retired: Drag brushing has no keyboard-equivalent interaction and duplicates correlation-scatter; use pattern:viz:correlation-scatter."
+            "message": "viz_render: pattern \"pattern:viz:linked-brush-scatter\" is retired: Drag brushing has no keyboard-equivalent interaction and duplicates correlation-scatter; use pattern:viz:correlation-scatter."
           }
         ]
       },
@@ -1267,7 +1267,7 @@
         "errors": [
           {
             "code": "OODS-V174",
-            "message": "viz.render: pattern \"pattern:viz:linked-brush-scatter\" is retired: Drag brushing has no keyboard-equivalent interaction and duplicates correlation-scatter; use pattern:viz:correlation-scatter."
+            "message": "viz_render: pattern \"pattern:viz:linked-brush-scatter\" is retired: Drag brushing has no keyboard-equivalent interaction and duplicates correlation-scatter; use pattern:viz:correlation-scatter."
           }
         ]
       }

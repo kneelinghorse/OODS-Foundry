@@ -9,21 +9,24 @@ export interface PageableTraitParameters {
    */
   defaultPageSize?: number;
   /**
-   * Available page size choices displayed as a dropdown. Must be sorted ascending.
+   * Available page size choices for the user. Must be sorted ascending.
+   * Generated screens do not use this parameter: their pagination bar has no page size dropdown.
+   *
    *
    * @minItems 1
    */
   pageSizeOptions?: [number, ...number[]];
   /**
-   * Whether to display the page size dropdown selector.
+   * Whether to display the page size dropdown selector. Generated screens do not use this parameter and show no page size dropdown.
    */
   showPageSizeSelector?: boolean;
   /**
-   * Whether to display a go-to-page input for direct page navigation.
+   * Whether to display a "go to page" input for direct page navigation.
    */
   showGotoPage?: boolean;
   /**
-   * Whether to display the item range indicator (e.g., Showing 26-50 of 312).
+   * Whether to display the item range indicator (e.g., "Showing 26-50 of 312").
+   *
    */
   showItemRange?: boolean;
 }

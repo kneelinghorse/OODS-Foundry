@@ -14,7 +14,7 @@
     },
     "wrapDirection": {
       "type": "string",
-      "description": "Direction to wrap when panel count exceeds the budget.",
+      "description": "Direction to wrap when panels exceed the budget.",
       "enum": ["row", "column", "auto"],
       "default": "row"
     },
@@ -27,7 +27,7 @@
     },
     "sharedChannels": {
       "type": "array",
-      "description": "Channels that remain synchronized across panels.",
+      "description": "Encoding channels that remain synchronized across panels.",
       "items": {
         "type": "string",
         "enum": ["x", "y", "color", "size", "shape", "detail"]

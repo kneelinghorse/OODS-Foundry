@@ -6,7 +6,7 @@
   "properties": {
     "supportedSchemes": {
       "type": "array",
-      "description": "Palette categories this encoding may leverage.",
+      "description": "Palette categories that this encoding may leverage.",
       "items": {
         "type": "string",
         "enum": [
@@ -25,7 +25,7 @@
     },
     "defaultScheme": {
       "type": "string",
-      "description": "Palette category used when unspecified.",
+      "description": "Palette category used when author does not specify.",
       "enum": [
         "categorical",
         "sequential",
@@ -52,7 +52,7 @@
     },
     "channel": {
       "type": "string",
-      "description": "Graphical channel color touches (fill vs stroke).",
+      "description": "Which graphical channel color touches (fill vs stroke).",
       "enum": [
         "fill",
         "stroke"

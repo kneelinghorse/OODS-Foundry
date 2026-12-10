@@ -41,10 +41,11 @@ it.each(cases)('$object/$context in $layout composes a description that generate
   expect(result.status, JSON.stringify(result.errors)).toBe('ok');
   if (object === 'Approval' && context === 'detail') {
     const bound = result.schema.screens.flatMap(nodes).map(node => node.props?.field);
-    for (const field of ['subject_type', 'answered_by_id', 'answered_by_name', 'answered_by_kind']) {
-      expect(result.schema.objectSchema).toHaveProperty(field);
-      expect(bound).toContain(field);
-    }
+    for (const field of ['subject_type', 'answered_by_id', 'answered_by_name', 'answered_by_kind']) expect(result.schema.objectSchema).toHaveProperty(field);
+    // s261 (settled 2.2): whoever answered reads as one row, by name; the id stays in the record and no node binds it.
+    for (const field of ['subject_type', 'answered_by_kind']) expect(bound).toContain(field);
+    expect(bound.filter(field => field === 'answered_by_name')).toHaveLength(1);
+    expect(bound).not.toContain('answered_by_id');
   }
   for (const framework of ['html', 'react', 'vue'] as const) {
     const output = await generate({ schema: result.schema, framework, profile: 'build' });

@@ -7,7 +7,7 @@
   "properties": {
     "supportedCurrencies": {
       "type": "array",
-      "description": "ISO 4217 currency codes supported for pricing.",
+      "description": "ISO currency codes permitted for pricing this entity.",
       "minItems": 1,
       "uniqueItems": true,
       "items": {
@@ -26,7 +26,7 @@
     },
     "pricingModels": {
       "type": "array",
-      "description": "Supported monetization strategies applied to the entity.",
+      "description": "Supported strategies describing how the entity is monetized.",
       "minItems": 1,
       "uniqueItems": true,
       "items": {
@@ -39,7 +39,7 @@
     },
     "billingIntervals": {
       "type": "array",
-      "description": "Allowed billing cadences when the pricing model recurs.",
+      "description": "Allowed billing cadences when the pricing model is subscription based.",
       "uniqueItems": true,
       "items": {
         "type": "string",
@@ -51,7 +51,7 @@
     },
     "taxBehavior": {
       "type": "string",
-      "description": "Determines whether prices are tax inclusive or exclusive.",
+      "description": "Indicates whether prices are tax inclusive or exclusive.",
       "enum": ["exclusive", "inclusive"]
     }
   },

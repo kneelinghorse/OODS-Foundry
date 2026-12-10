@@ -8,7 +8,7 @@
     "approvedRuntimeCensus": null,
     "classificationStatus": "proposed-awaiting-approval"
   },
-  "generatedAt": "2026-12-08T16:32:49Z",
+  "generatedAt": "2026-12-10T10:13:58Z",
   "stats": {
     "componentCount": 114,
     "traitCount": 56,
@@ -24741,7 +24741,7 @@
     },
     {
       "name": "Filterable",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Adds multi-facet filtering to list and collection views. Filterable injects a filter panel\ninto the sidebar or header region, wires filter state to the data layer, and provides\nsemantic token mappings for consistent filter UI styling across brands.\n\nFilters are defined as an array of filter descriptors, each specifying a field, operator,\nand available values. Active filters are tracked separately for apply/clear lifecycle.\nThe trait supports both immediate-apply and batch-apply modes for UX flexibility.",
       "category": "behavioral",
       "tags": [
@@ -24786,7 +24786,7 @@
           "name": "filterMode",
           "type": "string",
           "required": false,
-          "description": "Controls when filter changes take effect:\n- immediate: Filters apply as soon as the user changes a value.\n- batch: Filters accumulate until the user clicks an explicit \"Apply\" button.\n",
+          "description": "When filter changes should take effect:\n- immediate: Filters apply as soon as the user changes a value.\n- batch: Filters accumulate until the user clicks an explicit \"Apply\" button.\nGenerated screens do not use this parameter: their filter panel has no \"Apply\" button.\n",
           "default": "immediate",
           "validation": {
             "enum": [
@@ -27954,7 +27954,7 @@
     },
     {
       "name": "MarkArea",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "description": "Canonical area mark for cumulative totals and ranges. Fills the region\nbetween the series baseline and value curve with configurable opacity and\ninterpolation.",
       "category": "viz.mark",
       "tags": [
@@ -28010,7 +28010,7 @@
           "name": "chart",
           "type": "object",
           "required": false,
-          "description": "Optional read-only chart declaration binding existing domain fields; projects into supported detail and dashboard views."
+          "description": "Read-only chart rendered by public viz_render during code generation. Payment events retain the Subscription projection. Record-array charts bind a declared object array and use authored sampleRows to seed generated sample records, with no separate generated chart series. Edge-array charts bind a declared neighborhood array: sorted distinct node ids, row-ordered directed links, optional bidirectional reverse links deduplicated by ordered pair, without numeric values or groups. Static SVG assets are keyed by seed record identity; consumers can replace the typed svg prop. One distinct chart declaration is supported per generated object; repeated identical projections share the same asset."
         },
         {
           "name": "title",
@@ -28068,7 +28068,7 @@
           "name": "baseline",
           "type": "string",
           "required": false,
-          "description": "Baseline reference for filling the region (zero, min, or custom).",
+          "description": "Baseline reference for filling the region (zero or min).",
           "default": "zero",
           "validation": {
             "enum": [
@@ -28241,7 +28241,7 @@
     },
     {
       "name": "MarkBar",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "description": "Canonical rectangular mark for magnitude comparisons. Supports stacked\nor grouped categories and enforces RDS.7 accessibility requirements for\nredundant encodings.",
       "category": "viz.mark",
       "tags": [
@@ -28310,7 +28310,7 @@
           "name": "chart",
           "type": "object",
           "required": false,
-          "description": "Optional read-only chart declaration binding existing domain fields; projects into supported detail and dashboard views."
+          "description": "Read-only chart rendered by public viz_render during code generation. Payment events retain the Subscription projection. Record-array charts bind a declared object array and use authored sampleRows to seed generated sample records, with no separate generated chart series. Edge-array charts bind a declared neighborhood array: sorted distinct node ids, row-ordered directed links, optional bidirectional reverse links deduplicated by ordered pair, without numeric values or groups. Static SVG assets are keyed by seed record identity; consumers can replace the typed svg prop. One distinct chart declaration is supported per generated object; repeated identical projections share the same asset."
         },
         {
           "name": "title",
@@ -28551,7 +28551,7 @@
     },
     {
       "name": "MarkGraph",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Read-only force graph over a declared neighborhood edge array, rendered by public viz_render.",
       "category": "viz.mark",
       "tags": [
@@ -28579,7 +28579,7 @@
           "name": "chart",
           "type": "object",
           "required": false,
-          "description": "Declared edge-array chart source for the host object's neighborhood."
+          "description": "Read-only chart rendered by public viz_render during code generation. Payment events retain the Subscription projection. Record-array charts bind a declared object array and use authored sampleRows to seed generated sample records, with no separate generated chart series. Edge-array charts bind a declared neighborhood array: sorted distinct node ids, row-ordered directed links, optional bidirectional reverse links deduplicated by ordered pair, without numeric values or groups. Static SVG assets are keyed by seed record identity; consumers can replace the typed svg prop. One distinct chart declaration is supported per generated object; repeated identical projections share the same asset."
         },
         {
           "name": "title",
@@ -28637,7 +28637,7 @@
     },
     {
       "name": "MarkLine",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "description": "Canonical line mark for trends, rates, and progressions. Encodes values as\nconnected segments with configurable curve smoothing and join policies.",
       "category": "viz.mark",
       "tags": [
@@ -28706,7 +28706,7 @@
           "name": "chart",
           "type": "object",
           "required": false,
-          "description": "Optional read-only chart declaration binding existing domain fields; projects into supported detail and dashboard views."
+          "description": "Read-only chart rendered by public viz_render during code generation. Payment events retain the Subscription projection. Record-array charts bind a declared object array and use authored sampleRows to seed generated sample records, with no separate generated chart series. Edge-array charts bind a declared neighborhood array: sorted distinct node ids, row-ordered directed links, optional bidirectional reverse links deduplicated by ordered pair, without numeric values or groups. Static SVG assets are keyed by seed record identity; consumers can replace the typed svg prop. One distinct chart declaration is supported per generated object; repeated identical projections share the same asset."
         },
         {
           "name": "title",
@@ -28939,7 +28939,7 @@
     },
     {
       "name": "MarkPoint",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "description": "Canonical point mark for scatterplots and overlays. Encodes each datum as a\ndiscrete glyph with configurable shape, size, and fill semantics.",
       "category": "viz.mark",
       "tags": [
@@ -28995,7 +28995,7 @@
           "name": "chart",
           "type": "object",
           "required": false,
-          "description": "Optional read-only chart declaration binding existing domain fields; projects into supported detail and dashboard views."
+          "description": "Read-only chart rendered by public viz_render during code generation. Payment events retain the Subscription projection. Record-array charts bind a declared object array and use authored sampleRows to seed generated sample records, with no separate generated chart series. Edge-array charts bind a declared neighborhood array: sorted distinct node ids, row-ordered directed links, optional bidirectional reverse links deduplicated by ordered pair, without numeric values or groups. Static SVG assets are keyed by seed record identity; consumers can replace the typed svg prop. One distinct chart declaration is supported per generated object; repeated identical projections share the same asset."
         },
         {
           "name": "title",
@@ -29255,7 +29255,7 @@
     },
     {
       "name": "MarkRect",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Heatmap authoring over the existing MarkRect renderer",
       "category": "viz.mark",
       "tags": [
@@ -29291,7 +29291,7 @@
           "name": "chart",
           "type": "object",
           "required": false,
-          "description": "Optional read-only chart declaration binding existing domain fields; projects into supported detail and dashboard views."
+          "description": "Read-only chart rendered by public viz_render during code generation. Payment events retain the Subscription projection. Record-array charts bind a declared object array and use authored sampleRows to seed generated sample records, with no separate generated chart series. Edge-array charts bind a declared neighborhood array: sorted distinct node ids, row-ordered directed links, optional bidirectional reverse links deduplicated by ordered pair, without numeric values or groups. Static SVG assets are keyed by seed record identity; consumers can replace the typed svg prop. One distinct chart declaration is supported per generated object; repeated identical projections share the same asset."
         },
         {
           "name": "title",
@@ -29518,7 +29518,7 @@
     },
     {
       "name": "Pageable",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Adds pagination controls to list and collection views. Pageable injects a pagination bar\ninto the footer region, wires page state to the data layer, and provides semantic token\nmappings for consistent pagination UI styling across brands.\n\nThe trait supports configurable page sizes, total item counts for page calculation,\nand both simple (prev/next) and full (goto page) navigation modes. Page state is managed\nvia the page and pageSize props, which the consuming layout binds to data offset/limit\nparameters or API pagination cursors.",
       "category": "behavioral",
       "tags": [
@@ -29564,7 +29564,7 @@
           "name": "pageSizeOptions",
           "type": "number[]",
           "required": false,
-          "description": "Available page size choices for the user. Displayed as a dropdown in the pagination bar.\nMust be sorted ascending.\n",
+          "description": "Available page size choices for the user. Must be sorted ascending.\nGenerated screens do not use this parameter: their pagination bar has no page size dropdown.\n",
           "default": [
             10,
             25,
@@ -29580,7 +29580,7 @@
           "name": "showPageSizeSelector",
           "type": "boolean",
           "required": false,
-          "description": "Whether to display the page size dropdown selector.",
+          "description": "Whether to display the page size dropdown selector. Generated screens do not use this parameter and show no page size dropdown.",
           "default": true
         },
         {
@@ -32921,7 +32921,7 @@
     },
     {
       "name": "Sortable",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Adds column sorting controls to list and table views. Sortable injects sort indicators\ninto the header region near column headers, wires sort state to the data layer, and\nprovides semantic token mappings for consistent sort UI styling across brands.\n\nThe trait supports single-column sorting with ascending/descending/none cycle.\nSort state is managed via sortField and sortDirection props, which the consuming layout\nbinds to data ordering parameters or API sort queries.",
       "category": "behavioral",
       "tags": [
@@ -32974,7 +32974,7 @@
           "name": "sortableFields",
           "type": "string[]",
           "required": false,
-          "description": "List of field names that support sorting. When empty, all fields in the schema are\nconsidered sortable. When specified, only these fields show sort controls in the header.\n",
+          "description": "List of field names that support sorting. When empty, all fields in the schema are\nconsidered sortable. Generated list screens show one sort control, not one per field.\n",
           "default": [],
           "validation": {
             "uniqueItems": true
@@ -33873,7 +33873,7 @@
     },
     {
       "name": "Taggable",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "description": "Adds configurable tag management with guardrails for custom authoring, taxonomy alignment,\nand tag governance. Taggable supports both open tagging (user-defined) and controlled\nvocabularies (allow-list), with optional moderation workflows for tag quality control.\n\nTags are first-class metadata in OODS — they drive discovery, filtering, and cross-object\nrelationships. The trait provides per-tag governance metadata (creator, creation date,\nusage count) for taxonomy health monitoring, and optional synonym resolution to prevent\ntag fragmentation (e.g., \"javascript\" and \"js\" resolve to the same canonical tag).",
       "category": "behavioral",
       "tags": [
@@ -33962,7 +33962,7 @@
           "name": "allowedTags",
           "type": "string[]",
           "required": false,
-          "description": "Curated allow list of permitted tags. Behavior depends on allowCustomTags:\n- allowCustomTags=false: Only these tags are permitted (strict mode).\n- allowCustomTags=true: These tags appear as suggestions in TagInput autocomplete.\n",
+          "description": "Curated allow list of permitted tags. Behavior depends on allowCustomTags:\n- allowCustomTags=false: Only these tags are permitted (strict mode).\n- allowCustomTags=true: These tags serve as suggestions rather than a constraint.\nGenerated tag inputs do not use this list: they neither suggest nor restrict tags.\n",
           "validation": {
             "minItems": 1,
             "uniqueItems": true,
@@ -34005,7 +34005,7 @@
           "name": "allowTagModeration",
           "type": "boolean",
           "required": false,
-          "description": "When true, newly created custom tags enter a \"pending\" state and require approval\nfrom a moderator before becoming visible to other users. Tags from the allowedTags\nlist are pre-approved and skip moderation. Useful for public-facing taxonomies where\ntag quality matters.\n",
+          "description": "When true, newly created custom tags enter a \"pending\" state and require approval\nfrom a moderator before becoming visible to other users. Tags from the allowedTags\nlist are pre-approved and skip moderation. Useful for public-facing taxonomies where\ntag quality matters. Generated screens do not use this parameter: they have no\npending state and no approval step.\n",
           "default": false
         },
         {

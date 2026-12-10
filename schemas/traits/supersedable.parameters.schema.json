@@ -7,7 +7,7 @@
   "properties": {
     "states": {
       "type": "array",
-      "description": "The supersession states the source of truth can actually write.",
+      "description": "The supersession states this store can actually write. A store that only ever distinguishes a\nstanding record from a replaced one declares two; a decision store declares four because it also\nretires a decision without replacing it (archived) and marks one as needing review (stale).\n",
       "minItems": 2,
       "uniqueItems": true,
       "items": {
@@ -23,7 +23,7 @@
       "minLength": 1,
       "maxLength": 32,
       "pattern": "^[a-z0-9_]+$",
-      "description": "The state a newly recorded entry holds before anything replaces it. Must be a member of states."
+      "description": "The state a newly recorded entry holds before anything replaces it."
     },
     "recordedDirection": {
       "type": "string",

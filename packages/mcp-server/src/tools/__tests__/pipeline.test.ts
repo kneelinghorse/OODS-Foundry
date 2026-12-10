@@ -577,7 +577,7 @@ describe('pipeline orchestration', () => {
       expect(result.error).toEqual({
         step: 'codegen',
         code: 'OODS-S009',
-        message: 'code.generate returned without its mandatory validation receipt.',
+        message: 'code_generate returned without its mandatory validation receipt.',
       });
       expect(result.code).toBeUndefined();
       expect(result.validationReceipt.profile).toBe('release');
@@ -746,7 +746,7 @@ describe('pipeline orchestration', () => {
       expect(result.error).toEqual({
         step: 'codegen',
         code: 'OODS-N017',
-        message: 'code.generate returned success without an artifact envelope.',
+        message: 'code_generate returned success without an artifact envelope.',
       });
       expect(result.code).toBeUndefined();
       expect(mockSchemaSaveHandle).not.toHaveBeenCalled();

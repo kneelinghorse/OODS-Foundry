@@ -243,12 +243,12 @@ export async function handle(input: VizRenderInput): Promise<VizRenderOutput> {
   if (Object.hasOwn(input, 'pattern')) {
     const conflicts = ['chartType', 'encodings', 'rows', 'datasetRef', 'intent', 'hierarchy', 'sankey', 'chord', 'network', 'geo', 'id', 'name', 'description', 'opacity']
       .filter(field => Object.hasOwn(input, field));
-    if (conflicts.length) return errorOut('OODS-V166', `viz.render: pattern cannot be combined with ${conflicts.join(', ')}; the source identity, data and presentation must remain intact.`, input.output?.compact ?? true, input.output?.echarts ?? false);
+    if (conflicts.length) return errorOut('OODS-V166', `viz_render: pattern cannot be combined with ${conflicts.join(', ')}; the source identity, data and presentation must remain intact.`, input.output?.compact ?? true, input.output?.echarts ?? false);
     let translated: ReturnType<typeof translatePattern>;
     try { translated = translatePattern(input.pattern!); }
-    catch (error) { return errorOut('OODS-V123', `viz.render: ${error instanceof Error ? error.message : String(error)}`, input.output?.compact ?? true, input.output?.echarts ?? false); }
-    if (translated.status === 'authoring-only') return errorOut('OODS-V167', `viz.render: pattern "${input.pattern}" is authoring-only: ${translated.reasons.join('; ')}`, input.output?.compact ?? true, input.output?.echarts ?? false);
-    if (translated.status === 'retired') return errorOut('OODS-V174', `viz.render: pattern "${input.pattern}" is retired: ${translated.reasons.join('; ')}`, input.output?.compact ?? true, input.output?.echarts ?? false);
+    catch (error) { return errorOut('OODS-V123', `viz_render: ${error instanceof Error ? error.message : String(error)}`, input.output?.compact ?? true, input.output?.echarts ?? false); }
+    if (translated.status === 'authoring-only') return errorOut('OODS-V167', `viz_render: pattern "${input.pattern}" is authoring-only: ${translated.reasons.join('; ')}`, input.output?.compact ?? true, input.output?.echarts ?? false);
+    if (translated.status === 'retired') return errorOut('OODS-V174', `viz_render: pattern "${input.pattern}" is retired: ${translated.reasons.join('; ')}`, input.output?.compact ?? true, input.output?.echarts ?? false);
     const { pattern: _pattern, ...controls } = input;
     if (translated.status === 'scene') {
       scene = { spec: translated.spec, chartType: translated.baseChartType, mode: 'explicit' };
@@ -321,7 +321,7 @@ async function renderSpec(input: VizRenderInput, presentation?: PatternPresentat
   if (input.intent && input.chartType) {
     return errorOut(
       'OODS-V123',
-      'viz.render: `intent` and `chartType` are mutually exclusive — `intent` carries `chartFamily`, not the explicit-render `chartType`.',
+      'viz_render: `intent` and `chartType` are mutually exclusive — `intent` carries `chartFamily`, not the explicit-render `chartType`.',
       compact,
       wantEcharts,
     );

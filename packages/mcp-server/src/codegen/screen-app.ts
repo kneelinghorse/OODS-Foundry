@@ -5,12 +5,16 @@ import { GENERATED_APP_NODE_FLOOR, GENERATED_DEPENDENCY_CATALOG } from './artifa
 import { deriveConsumerModel } from './preview-model.js';
 import { workflowSampleRecords } from './workflow-data-emitter.js';
 import { snakeToCamel } from './binding-utils.js';
+import { collectionSources } from './collection-emitter.js';
 
 /** The component API remains the boundary; this app supplies sample data and makes unwired actions visible. */
 export function screenApp(result: CodegenResult, schema: UiSchema, options: CodegenOptions, record: Record<string, unknown>): void {
   const framework = result.framework as 'react' | 'vue';
   const theme = options.theme ?? 'light', brand = options.brand ?? 'A';
-  const model = options.sampleModel ?? deriveConsumerModel(schema, Object.fromEntries(Object.entries(record).map(([key, value]) => [snakeToCamel(key), value])));
+  const seeded = options.sampleModel ?? deriveConsumerModel(schema, Object.fromEntries(Object.entries(record).map(([key, value]) => [snakeToCamel(key), value])));
+  // The seed reads a timeline layout's screen as a timeline and adds the record's events; a screen that draws no events
+  // collection takes no events prop (collection-emitter.ts), so the app passes none.
+  const model = collectionSources(schema.screens).has('events') ? seeded : Object.fromEntries(Object.entries(seeded).filter(([key]) => key !== 'events'));
   const json = (value: unknown) => JSON.stringify(value, null, 2).replaceAll('<', '\\u003c');
   const actionNames = result.actions?.map(action => action.name) ?? [];
   const actions = actionNames.map(name => `${JSON.stringify(name)}: (..._args: unknown[]) => { notice${framework === 'react' ? '(' : '.value = '}${JSON.stringify(`${name} needs your application’s data or navigation handler. No record was changed.`)}${framework === 'react' ? ')' : ''}; }`).join(',\n');

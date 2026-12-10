@@ -14,7 +14,7 @@
     },
     "pageSizeOptions": {
       "type": "array",
-      "description": "Available page size choices displayed as a dropdown. Must be sorted ascending.",
+      "description": "Available page size choices for the user. Must be sorted ascending.\nGenerated screens do not use this parameter: their pagination bar has no page size dropdown.\n",
       "items": {
         "type": "integer",
         "minimum": 1
@@ -25,17 +25,17 @@
     },
     "showPageSizeSelector": {
       "type": "boolean",
-      "description": "Whether to display the page size dropdown selector.",
+      "description": "Whether to display the page size dropdown selector. Generated screens do not use this parameter and show no page size dropdown.",
       "default": true
     },
     "showGotoPage": {
       "type": "boolean",
-      "description": "Whether to display a go-to-page input for direct page navigation.",
+      "description": "Whether to display a \"go to page\" input for direct page navigation.",
       "default": false
     },
     "showItemRange": {
       "type": "boolean",
-      "description": "Whether to display the item range indicator (e.g., Showing 26-50 of 312).",
+      "description": "Whether to display the item range indicator (e.g., \"Showing 26-50 of 312\").\n",
       "default": true
     }
   },

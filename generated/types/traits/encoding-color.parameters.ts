@@ -2,13 +2,13 @@
 
 export interface EncodingColorTraitParameters {
   /**
-   * Palette categories this encoding may leverage.
+   * Palette categories that this encoding may leverage.
    *
    * @minItems 1
    */
   supportedSchemes: ['categorical' | 'sequential' | 'diverging', ...('categorical' | 'sequential' | 'diverging')[]];
   /**
-   * Palette category used when unspecified.
+   * Palette category used when author does not specify.
    */
   defaultScheme: 'categorical' | 'sequential' | 'diverging';
   /**
@@ -20,7 +20,7 @@ export interface EncodingColorTraitParameters {
    */
   minContrast?: number;
   /**
-   * Graphical channel color touches (fill vs stroke).
+   * Which graphical channel color touches (fill vs stroke).
    */
   channel?: 'fill' | 'stroke';
   /**

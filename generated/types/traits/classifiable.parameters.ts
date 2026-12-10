@@ -5,7 +5,8 @@
  */
 export interface ClassifiableTraitParameters {
   /**
-   * Switches between taxonomy-only, tag-only, or hybrid storage.
+   * taxonomy = hierarchical only, tag = folksonomy only, hybrid = WordPress three-table pattern.
+   *
    */
   classification_mode: 'taxonomy' | 'tag' | 'hybrid';
   /**

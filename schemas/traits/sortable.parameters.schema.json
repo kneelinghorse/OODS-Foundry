@@ -18,7 +18,7 @@
     },
     "sortableFields": {
       "type": "array",
-      "description": "List of field names that support sorting. When empty, all fields are sortable.",
+      "description": "List of field names that support sorting. When empty, all fields in the schema are\nconsidered sortable. Generated list screens show one sort control, not one per field.\n",
       "items": {
         "type": "string",
         "minLength": 1
@@ -28,7 +28,7 @@
     },
     "triStateSort": {
       "type": "boolean",
-      "description": "When true, sort cycles through ascending, descending, none. When false, toggles between ascending and descending only.",
+      "description": "When true, sort cycles through ascending → descending → none (unsorted).\nWhen false, sort toggles between ascending and descending only.\n",
       "default": true
     }
   },

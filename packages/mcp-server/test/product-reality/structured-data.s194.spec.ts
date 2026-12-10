@@ -36,7 +36,7 @@ it.each([{ listVersions: true }, { version: '2026-09-11' }])('kind mode rejects 
   try { await fetch(input); } catch (caught) { error = caught as ToolError; }
   expect(error).toBeInstanceOf(ToolError);
   expect(error!.opiCode).toBe('OODS-V202');
-  expect(error!.message).toContain('structuredData.fetch');
-  expect(createError(error!.opiCode).message).toBe('structuredData.fetch input invalid');
+  expect(error!.message).toContain('structured_data_fetch');
+  expect(createError(error!.opiCode).message).toBe('structured_data_fetch input invalid');
   expect(error!.toStructured().message).not.toContain('map.apply');
 });

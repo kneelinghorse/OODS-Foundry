@@ -1,6 +1,6 @@
 trait:
   name: Taggable
-  version: 2.0.0
+  version: 2.0.1
   description: |
     Adds configurable tag management with guardrails for custom authoring, taxonomy alignment,
     and tag governance. Taggable supports both open tagging (user-defined) and controlled
@@ -44,7 +44,8 @@ parameters:
     description: |
       Curated allow list of permitted tags. Behavior depends on allowCustomTags:
       - allowCustomTags=false: Only these tags are permitted (strict mode).
-      - allowCustomTags=true: These tags appear as suggestions in TagInput autocomplete.
+      - allowCustomTags=true: These tags serve as suggestions rather than a constraint.
+      Generated tag inputs do not use this list: they neither suggest nor restrict tags.
     validation:
       minItems: 1
       uniqueItems: true
@@ -87,7 +88,8 @@ parameters:
       When true, newly created custom tags enter a "pending" state and require approval
       from a moderator before becoming visible to other users. Tags from the allowedTags
       list are pre-approved and skip moderation. Useful for public-facing taxonomies where
-      tag quality matters.
+      tag quality matters. Generated screens do not use this parameter: they have no
+      pending state and no approval step.
     default: false
 
   - name: synonymResolution

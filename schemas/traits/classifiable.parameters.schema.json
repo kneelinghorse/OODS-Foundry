@@ -7,7 +7,7 @@
   "properties": {
     "classification_mode": {
       "type": "string",
-      "description": "Switches between taxonomy-only, tag-only, or hybrid storage.",
+      "description": "taxonomy = hierarchical only, tag = folksonomy only, hybrid = WordPress three-table pattern.\n",
       "enum": ["taxonomy", "tag", "hybrid"],
       "default": "hybrid"
     },

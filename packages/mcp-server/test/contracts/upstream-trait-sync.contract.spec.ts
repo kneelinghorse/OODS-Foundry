@@ -43,7 +43,10 @@ describe('Taggable v2 params visible in structured data', () => {
     const traits = await fetchTraits();
     const taggable = findTrait(traits, 'Taggable');
 
-    expect(taggable.version).toBe('2.0.0');
+    // s261-m03 (decision #3166): Taggable 2.0.1 says what generated screens do with allowedTags and allowTagModeration.
+    expect(taggable.version).toBe('2.0.1');
+    expect(taggable.parameters.find(parameter => parameter.name === 'allowedTags')?.description).toContain('Generated tag inputs do not use this list');
+    expect(taggable.parameters.find(parameter => parameter.name === 'allowTagModeration')?.description).toContain('Generated screens do not use this parameter');
     const paramNames = taggable.parameters.map((p) => p.name);
 
     // Original params

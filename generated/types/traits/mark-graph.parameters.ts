@@ -41,11 +41,11 @@ export interface MarkGraphTraitParameters {
   previewSvg?: string;
   chart?: MarkGraphChartDeclaration;
   /**
-   * Title of the read-only chart projection.
+   * Title for the chart and its accessible figure.
    */
   title?: string;
   /**
-   * Accessible description of the read-only chart projection.
+   * Accessible description including the provenance of example edges.
    */
   description?: string;
 }

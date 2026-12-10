@@ -5,7 +5,10 @@
  */
 export interface AuditableTraitParameters {
   /**
-   * Number of days to retain audit log entries. 0 means indefinite.
+   * Number of days to retain audit log entries before archival eligibility.
+   * Value of 0 means indefinite retention. Does not auto-delete — serves as
+   * a policy signal for downstream archival processes.
+   *
    */
   retentionDays?: number;
   /**

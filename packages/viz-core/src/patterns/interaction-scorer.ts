@@ -126,7 +126,7 @@ function sortInteractions(entries: ReadonlyArray<InteractionScoreEntry>): Intera
 }
 
 function normalizeGoal(goal: SchemaIntent['goal']): ReadonlyArray<IntentGoal> {
-  return Array.isArray(goal) ? goal : [goal];
+  return Array.isArray(goal) ? goal : [goal as IntentGoal];
 }
 
 function getRequiredPattern(id: string): ChartPatternV2 {

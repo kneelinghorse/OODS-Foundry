@@ -406,6 +406,9 @@ function wrapReactStateNode(
   return `{${keepCollectionControls ? `(${condition} || uiState === 'empty')` : condition} && (\n${indent(stateBody, 1)}\n)}`;
 }
 
+/** Value fields that show a missing (null) value as an empty field. */
+const EMPTY_WHEN_MISSING: ReadonlySet<string> = new Set(['Input', 'Textarea', 'DatePicker']);
+
 function reactFieldExpression(
   node: UiElement,
   fieldName: string,
@@ -419,6 +422,10 @@ function reactFieldExpression(
     : undefined;
   if (node.component === 'Select' && propName === 'value' && entry?.type === 'boolean') {
     return `String(${fieldName})`;
+  }
+  // A missing value shows an empty field: the package's text, number and date fields take no null.
+  if (propName === 'value' && EMPTY_WHEN_MISSING.has(node.component) && entry?.type.endsWith('?')) {
+    return `${fieldName} ?? ''`;
   }
   if (node.component === 'Text' && isChildren && entry && node.meta?.intent === 'read-only-field') {
     if (isReferenceField(entry)) return referenceFieldExpression(sourceField as string, objectSchema);
@@ -941,6 +948,9 @@ function generateReactActionTypes(
   ].join('\n');
 }
 
+/** The states a generated workflow app passes to every screen (workflow-emitter.ts, UIState). */
+const WORKFLOW_UI_STATES = ['loading', 'empty', 'error', 'success'] as const;
+
 function generateReactStateTypes(
   states: readonly string[],
   typescript: boolean,
@@ -1176,9 +1186,15 @@ export function emit(schema: UiSchema, options: CodegenOptions): CodegenResult {
   const hasObjectSchema = normalizedSchema.objectSchema && Object.keys(normalizedSchema.objectSchema).length > 0;
   const hasDomainActions = bindingAnalysis.handlers.some((handler) => handler.kind === 'domain');
   // A rows collection keeps its controls mounted through the empty state, so the union names it even without an empty branch.
-  const stateNames = Array.from(new Set([
+  const branchStates = [
     ...collectUiStateBranches(ctx.tree).map(({ state }) => state),
     ...(collectionSources(ctx.tree).has('rows') && collectUiStateBranches(ctx.tree).length ? ['empty'] : []),
+  ];
+  // A workflow screen receives the app's own uiState (workflow-emitter's UIState), so a screen that reads it names every
+  // state the app can pass, whichever branches it draws: the form layout's list screen draws no empty branch.
+  const stateNames = Array.from(new Set([
+    ...branchStates,
+    ...(options.workflowCollections && branchStates.length ? WORKFLOW_UI_STATES : []),
   ]));
   const hasStateBranches = stateNames.length > 0;
   const stateTypes = generateReactStateTypes(

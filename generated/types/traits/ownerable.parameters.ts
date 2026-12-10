@@ -5,13 +5,13 @@
  */
 export interface OwnerableTraitParameters {
   /**
-   * Principal types permitted to own the entity.
+   * Allow list of principals permitted to own the entity.
    *
    * @minItems 1
    */
   ownerTypes: [string, ...string[]];
   /**
-   * Default owner type applied to new records.
+   * Default owner type applied when authoring new records.
    */
   primaryOwnerType?: string;
   /**

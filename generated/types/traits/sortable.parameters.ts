@@ -13,11 +13,15 @@ export interface SortableTraitParameters {
    */
   defaultSortDirection?: 'asc' | 'desc';
   /**
-   * List of field names that support sorting. When empty, all fields are sortable.
+   * List of field names that support sorting. When empty, all fields in the schema are
+   * considered sortable. Generated list screens show one sort control, not one per field.
+   *
    */
   sortableFields?: string[];
   /**
-   * When true, sort cycles through ascending, descending, none. When false, toggles between ascending and descending only.
+   * When true, sort cycles through ascending → descending → none (unsorted).
+   * When false, sort toggles between ascending and descending only.
+   *
    */
   triStateSort?: boolean;
 }

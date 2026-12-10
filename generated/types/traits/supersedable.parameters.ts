@@ -5,13 +5,16 @@
  */
 export interface SupersedableTraitParameters {
   /**
-   * The supersession states the source of truth can actually write.
+   * The supersession states this store can actually write. A store that only ever distinguishes a
+   * standing record from a replaced one declares two; a decision store declares four because it also
+   * retires a decision without replacing it (archived) and marks one as needing review (stale).
+   *
    *
    * @minItems 2
    */
   states: [string, string, ...string[]];
   /**
-   * The state a newly recorded entry holds before anything replaces it. Must be a member of states.
+   * The state a newly recorded entry holds before anything replaces it.
    */
   initialState: string;
   /**

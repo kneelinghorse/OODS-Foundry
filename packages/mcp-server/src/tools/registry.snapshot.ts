@@ -21,7 +21,7 @@ export async function handle(input: RegistrySnapshotInput): Promise<RegistrySnap
   const componentsResult = await structuredDataFetchHandle({ dataset: 'components', ...(includeInternal ? { includeInternal } : {}) });
 
   if (!componentsResult.payload || typeof componentsResult.payload !== 'object') {
-    throw new ToolError('OODS-N014', 'structuredData.fetch returned no components payload for registry.snapshot.');
+    throw new ToolError('OODS-N014', 'structured_data_fetch returned no components payload for registry_snapshot.');
   }
 
   const payload = componentsResult.payload as ComponentsPayload;

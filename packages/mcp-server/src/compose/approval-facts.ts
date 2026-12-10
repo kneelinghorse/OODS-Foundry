@@ -128,7 +128,10 @@ export function enforceApprovalFacts(schema: UiSchema, composed: ComposedObject 
     ...(events.size ? placed.filter(({ node }) => schema.screens.includes(node) && Object.keys(node.bindings ?? {}).some(event => events.has(event))) : []),
   ];
   if (!answers.length) return [];
-  const keptOf = (fields: readonly string[]) => fields.map(field => target(decision.ref, field)).filter((field): field is string => typeof field === 'string' && Boolean(composed.schema[field]));
+  // s261 (next step 1929): a field declared `unavailable: true` is one the object's data contract never supplies, so no
+  // screen shows it (design.compose drops it from every record): a fact bound only to such fields is not kept, and is
+  // the warning (OODS-V222), not a refusal.
+  const keptOf = (fields: readonly string[]) => fields.map(field => target(decision.ref, field)).filter((field): field is string => typeof field === 'string' && Boolean(composed.schema[field]) && composed.schema[field]!.unavailable !== true);
   // Who it is asked for is held to the screen when the record keeps it, and is never a warning when it does not.
   const facts = APPROVAL_FACTS.flatMap(({ fact, fields, also }) => [{ fact, kept: keptOf(fields), warns: true }, ...(also ? [{ fact: also.fact, kept: keptOf(also.fields), warns: false }] : [])]);
   const unkept = facts.filter(({ kept, warns }) => warns && !kept.length).map(({ fact }) => fact);

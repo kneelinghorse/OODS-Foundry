@@ -5,7 +5,7 @@
  */
 export interface TimestampableTraitParameters {
   /**
-   * Canonical lifecycle events captured when tracking timestamp provenance.
+   * Canonical lifecycle events captured in the audit timeline.
    *
    * @minItems 1
    */
@@ -15,7 +15,7 @@ export interface TimestampableTraitParameters {
    */
   timezone?: 'UTC' | 'LOCAL' | 'OFFSET';
   /**
-   * When true, updated_at may be omitted until a mutation occurs.
+   * Whether updated_at may be omitted when no mutations have occurred.
    */
   allowNullUpdatedAt?: boolean;
 }

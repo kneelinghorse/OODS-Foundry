@@ -175,7 +175,7 @@ async function execute(input: BrandIntakeInput): Promise<BrandIntakeOutput> {
     case 'create':
       return create(input);
     default:
-      throw new ToolError('OODS-V001', `Unknown action ${JSON.stringify((input as { action?: unknown })?.action)}; brand.intake takes derive, template, validate or create.`, { field: 'action' });
+      throw new ToolError('OODS-V001', `Unknown action ${JSON.stringify((input as { action?: unknown })?.action)}; brand_create takes create, draft or apply.`, { field: 'action' });
   }
 }
 

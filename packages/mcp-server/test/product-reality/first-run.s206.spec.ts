@@ -16,7 +16,7 @@ import { handle as preview } from '../../src/tools/design.preview.js';
 import { handle as generate } from '../../src/tools/code.generate.js';
 import { handle as showObject } from '../../src/tools/object.show.js';
 import { handle as saveSchema } from '../../src/tools/schema/save.js';
-import { internalToolName, withoutPreviewPrefix } from './tool-language.js';
+import { internalToolName } from './tool-language.js';
 import type { UiSchema } from '../../src/schemas/generated.js';
 
 /**
@@ -34,7 +34,7 @@ describe('an object or context that does not exist', () => {
   it('design.compose names the objects there are and says to use one', async () => {
     const result = await compose({ object: 'Widget', context: 'detail', options: { transient: true } });
     expect(result.status).toBe('error');
-    expect(result.errors).toEqual([{ code: 'OODS-N005', message: sentence, hint: 'The object tool (action: list) describes each object.' }]);
+    expect(result.errors).toEqual([{ code: 'OODS-N005', message: sentence, hint: 'object_registry (action: list) describes each object.' }]);
   });
 
   it('a near miss is offered as a suggestion', async () => {
@@ -114,11 +114,11 @@ describe('a runPath that is not a Stage1 run', () => {
 
   it('a path that does not exist says so', async () => {
     const missing = path.join(directory, 'no-such-run');
-    await expect(readRunView(missing)).rejects.toMatchObject({ opiCode: 'OODS-V212', message: `design.preview: runPath ${missing} does not exist. Point runPath at one Stage1 run, the directory that holds the run's manifest.json. Nothing was written.` });
+    await expect(readRunView(missing)).rejects.toMatchObject({ opiCode: 'OODS-V212', message: `design_preview: runPath ${missing} does not exist. Point runPath at one Stage1 run, the directory that holds the run's manifest.json. Nothing was written.` });
   });
 
   it('a directory with no run manifest says what a run looks like', async () => {
-    await expect(readRunView(directory)).rejects.toMatchObject({ opiCode: 'OODS-V212', message: `design.preview: ${directory} is not a Stage1 run: No Stage1 run manifest (manifest.json) at or above runPath. Point runPath at one Stage1 run, the directory that holds the run's manifest.json. Nothing was written.` });
+    await expect(readRunView(directory)).rejects.toMatchObject({ opiCode: 'OODS-V212', message: `design_preview: ${directory} is not a Stage1 run: No Stage1 run manifest (manifest.json) at or above runPath. Point runPath at one Stage1 run, the directory that holds the run's manifest.json. Nothing was written.` });
   });
 });
 
@@ -142,16 +142,16 @@ describe('design.preview when the preview host cannot help', () => {
     const refusal = await preview({ object: 'Subscription', context: 'card' }, { previewHostUrl: hostUrl }).catch(error => error);
     expect(refusal).toMatchObject({
       opiCode: 'OODS-N021',
-      message: 'design.preview: the preview cannot compile generated screens on freebsd-x64: no esbuild binary is shipped for freebsd-x64; the preview compiles on darwin-arm64, darwin-x64, linux-x64, linux-arm64. design_compose, code_generate and artifact_certify work here without the preview.',
+      message: 'design_preview: the preview cannot compile generated screens on freebsd-x64: no esbuild binary is shipped for freebsd-x64; the preview compiles on darwin-arm64, darwin-x64, linux-x64, linux-arm64. design_compose, code_generate and artifact_certify work here without the preview.',
     });
-    expect(withoutPreviewPrefix(refusal.message)).not.toMatch(internalToolName);
+    expect(refusal.message).not.toMatch(internalToolName);
   });
 
   it('with the shipped binary missing from the install: says to extract the archive again', async () => {
     platform = { supported: false, os: 'darwin', arch: 'arm64', gap: 'incomplete', reason: '@esbuild/darwin-arm64 is installed without its binary at /x/bin/esbuild' };
     await expect(preview({ object: 'Subscription', context: 'card' }, { previewHostUrl: hostUrl })).rejects.toMatchObject({
       opiCode: 'OODS-N021',
-      message: 'design.preview: the preview cannot compile generated screens on darwin-arm64: @esbuild/darwin-arm64 is installed without its binary at /x/bin/esbuild. This install is missing a file the release shipped: extract the release archive again into an empty directory and restart your MCP client.',
+      message: 'design_preview: the preview cannot compile generated screens on darwin-arm64: @esbuild/darwin-arm64 is installed without its binary at /x/bin/esbuild. This install is missing a file the release shipped: extract the release archive again into an empty directory and restart your MCP client.',
     });
   });
 
@@ -160,7 +160,7 @@ describe('design.preview when the preview host cannot help', () => {
     const refusal = preview({ object: 'Widget', context: 'detail' }, { previewHostUrl: hostUrl });
     await expect(refusal).rejects.toMatchObject({
       opiCode: 'OODS-N005',
-      message: `design.preview: Object "Widget" not found. Available: ${OBJECTS.join(', ')}. Use one of these names; they are case-sensitive. The object tool (action: list) describes each object.`,
+      message: `design_preview: Object "Widget" not found. Available: ${OBJECTS.join(', ')}. Use one of these names; they are case-sensitive. object_registry (action: list) describes each object.`,
     });
     await expect(refusal).rejects.not.toMatchObject({ message: expect.stringContaining('[{') });
   });

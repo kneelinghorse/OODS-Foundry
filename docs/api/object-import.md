@@ -140,16 +140,16 @@ Codes this tool can return, derived from the shipped module graph in `@oods/foun
 | `OODS-V161` | warning | Baked categorical palette recycles: more distinct series than palette slots |
 | `OODS-V164` | error-or-warning | Unknown UI workflow state |
 | `OODS-V165` | error-or-warning | SVG rendering failed |
-| `OODS-V166` | error | viz.render pattern conflicts with explicit data or source identity/presentation overrides |
-| `OODS-V167` | error | viz.render pattern is authoring-only because its source structure is not supported by the public renderer |
-| `OODS-V168` | error | artifact.certify: bubble-map size is negative or non-finite |
-| `OODS-V169` | error | artifact.certify: bubble-map magnitudes use radius rather than area scaling |
-| `OODS-V170` | error | artifact.certify: overlapping bubble-map rows have conflicting encoded values |
-| `OODS-V171` | error | artifact.certify: flow-map strength is negative or non-finite |
-| `OODS-V172` | error | artifact.certify: a directed geographic flow appears more than once |
-| `OODS-V173` | error | artifact.certify: a force-graph directed edge appears more than once |
-| `OODS-V174` | error | viz.render: pattern retired; use the named supported alternative |
-| `OODS-V175` | warning | viz.render: static SVG shows the default selection state |
+| `OODS-V166` | error | viz_render pattern conflicts with explicit data or source identity/presentation overrides |
+| `OODS-V167` | error | viz_render pattern is authoring-only because its source structure is not supported by the public renderer |
+| `OODS-V168` | error | artifact_certify: bubble-map size is negative or non-finite |
+| `OODS-V169` | error | artifact_certify: bubble-map magnitudes use radius rather than area scaling |
+| `OODS-V170` | error | artifact_certify: overlapping bubble-map rows have conflicting encoded values |
+| `OODS-V171` | error | artifact_certify: flow-map strength is negative or non-finite |
+| `OODS-V172` | error | artifact_certify: a directed geographic flow appears more than once |
+| `OODS-V173` | error | artifact_certify: a force-graph directed edge appears more than once |
+| `OODS-V174` | error | viz_render: pattern retired; use the named supported alternative |
+| `OODS-V175` | warning | viz_render: static SVG shows the default selection state |
 | `OODS-V203` | error | Composition id or version is not well-formed |
 | `OODS-V204` | error | Composition edit not applicable to this version |
 | `OODS-V211` | error | Result state bound to a component that cannot be held to the result family |

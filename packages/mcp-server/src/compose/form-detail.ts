@@ -90,6 +90,28 @@ export function dropFormFactFilters(schema: UiSchema, facts: ReadonlySet<string>
   });
 }
 
+/**
+ * s261 (next step 1931): outside the list context the list layout's toolbar search and filter are not collection
+ * controls. A generated app's search box there filters nothing and its filter is an empty list or an editor of one
+ * field the slot happened to pick. Compose leaves them out; the record content the slot filler put in their slot stays,
+ * and a toolbar left with nothing goes too.
+ */
+const TOOLBAR_PRIMARY = /(?:^|-)primary-(?:search|filters)-\d+$/;
+// Only a plain control: a panel or a composite editor placed in the slot (Article's ClassificationPanel) is record content.
+const toolbarControls = new Set([...fieldControls, 'SearchInput', 'FilterPanel']);
+const borrowedToolbarControl = (node: UiElement): boolean => !node.collectionControl && !node.children?.length
+  && toolbarControls.has(node.component)
+  && (node.meta?.intent === 'slot:search' || node.meta?.intent === 'slot:filters' || TOOLBAR_PRIMARY.test(node.id));
+export function dropBorrowedToolbar(schema: UiSchema): void {
+  const prune = (node: UiElement): boolean => {
+    if (!node.children?.length) return false;
+    const emptied = new Set(node.children.filter(prune));
+    node.children = node.children.filter(child => !emptied.has(child) && !borrowedToolbarControl(child));
+    return node.children.length === 0;
+  };
+  for (const screen of schema.screens) prune(screen);
+}
+
 /** A borrowed editor reads a form fact as text when composing another context. */
 export function readFormFacts(schema: UiSchema, facts: ReadonlySet<string>): void {
   if (!facts.size) return;
@@ -161,6 +183,21 @@ export function reconcileFormDetail(schema: UiSchema, context: string, composed:
     // An empty lookup has no label to resolve and must not reclassify an authored string identifier.
     if (options.length) fields[relationship.via].referenceLabels = Object.fromEntries(options.map(option => [option.value, option.label]));
   }
+  // A date picker is a date's control in every context, as the form's own is (below): a borrowed layout's field slot
+  // gave a minutes count (Article), a timezone (User) and a date kept as text (Sprint) a date picker.
+  if (context !== 'form') for (const screen of schema.screens) walk(screen, node => {
+    const field = node.props?.field;
+    const type = typeof field === 'string' ? fields[field]?.type.replace(/\?$/, '') : undefined;
+    if (node.component === 'DatePicker' && type && !['date', 'datetime'].includes(type)) node.component = 'Input';
+  });
+  // s261: outside the form context too, a level-one title that picked up an arbitrary scalar during field wiring
+  // (Decision's "Created at" and User's "Address roles", both empty, gave their pages an empty h1) gives way to the
+  // screen shell's heading, as the form's own does below.
+  if (context !== 'form') for (const screen of schema.screens) walk(screen, parent => {
+    parent.children = parent.children?.filter(node => !(/^form-title-/.test(node.id) && node.meta?.intent === 'slot:title'
+      && node.component === 'Text' && isLevelOneHeading(node) && typeof node.props?.field === 'string'
+      && !node.children?.length && node.props?.content === undefined && node.props?.text === undefined));
+  });
   if (context === 'form') {
     const owned = new Set<string>();
     const fieldEditors = new Set<string>();
