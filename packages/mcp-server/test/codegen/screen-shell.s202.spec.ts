@@ -33,6 +33,10 @@ describe('the generated shell is a page: one main landmark and one level-one hea
     expect(pluralLabel('Customers')).toBe('Customers');
     expect(pluralLabel('Orders')).toBe('Orders');
     expect(pluralLabel('Status')).toBe('Statuses');
+    // s262 (1939): English turns f or fe into ves only in some words; a team's Shelf lists read "Shelves", not "Shelfs".
+    for (const [one, many] of [['Shelf', 'Shelves'], ['Book Shelf', 'Book Shelves'], ['Leaf', 'Leaves'], ['Half', 'Halves'], ['Knife', 'Knives'], ['Life', 'Lives']]) expect(pluralLabel(one), one).toBe(many);
+    for (const [one, many] of [['Roof', 'Roofs'], ['Chief', 'Chiefs'], ['Proof', 'Proofs'], ['Handoff', 'Handoffs'], ['Golf', 'Golfs'], ['Safe', 'Safes'], ['Wildlife', 'Wildlifes'], ['Profile', 'Profiles']]) expect(pluralLabel(one), one).toBe(many);
+    expect(screenTitle('Shelf', 'list')).toBe('Shelves');
     expect(screenTitle('Subscription', 'list')).toBe('Subscriptions');
     expect(screenTitle('Subscription', 'form')).toBe('Subscription form');
     expect(screenTitle('Subscription', 'timeline')).toBe('Subscription timeline');

@@ -1,6 +1,6 @@
 trait:
   name: Labelled
-  version: 2.0.1
+  version: 2.0.2
   description: |
     Canonical label, description, and placeholder copy for authored objects.
     Labelled is a foundational content trait used by Organization, Product,
@@ -9,7 +9,8 @@ trait:
 
     Supports configurable length constraints, required/optional description,
     and copy variants (e.g., primary, short, formal) for context-sensitive
-    text rendering.
+    text rendering. Generated screens apply the length limits and the required
+    description, and do not use copy variants.
   category: content
   tags:
     - label
@@ -48,6 +49,7 @@ parameters:
       Named copy variants available for context-sensitive rendering.
       "primary" is the default label. Additional variants (e.g., "short", "formal")
       can be used for list truncation, exports, or formal documents.
+      Generated screens do not use this parameter and show no copy variant.
     default:
       - primary
 

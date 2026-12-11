@@ -163,8 +163,8 @@ describe('Spatial Trait Composition', () => {
     });
 
     it('should have compatible versions', () => {
-      // All should be version 1.0.0
-      expect(GeocodableTrait.trait.version).toBe('1.0.0');
+      // s262 (next step 1938): Geocodable's twin carries its YAML's version, 1.0.1; the two spatial traits stay 1.0.0.
+      expect(GeocodableTrait.trait.version).toBe('1.0.1');
       expect(HasProjectionTrait.trait.version).toBe('1.0.0');
       expect(LayeredOverlayTrait.trait.version).toBe('1.0.0');
     });

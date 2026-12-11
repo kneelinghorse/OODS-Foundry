@@ -7,7 +7,7 @@
   "properties": {
     "classification_mode": {
       "type": "string",
-      "description": "taxonomy = hierarchical only, tag = folksonomy only, hybrid = WordPress three-table pattern.\n",
+      "description": "How your product classifies records: taxonomy (categories in a hierarchy), tag (freeform tags) or hybrid (both). A generated form's Mode select starts at this mode, and the form shows a category input and a tags input in every mode.\n",
       "enum": ["taxonomy", "tag", "hybrid"],
       "default": "hybrid"
     },

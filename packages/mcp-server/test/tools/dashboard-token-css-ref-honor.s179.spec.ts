@@ -34,7 +34,7 @@ describe("dashboard.render tokenCssRef honor contract (s179 r2)", () => {
 
   it("retains the default reference when the caller omits tokenCssRef", async () => {
     const out = await handle(input());
-    expect(out.tokenCssRef).toBe("tokens.build");
+    expect(out.tokenCssRef).toBe("tokens_build");
   });
 
   it("advertises that a supplied reference is honored, not merely accepted", () => {

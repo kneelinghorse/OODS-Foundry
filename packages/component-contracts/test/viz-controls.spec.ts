@@ -41,3 +41,19 @@ describe('untrusted authoring input and empty bindings', () => {
     expect(titled.encodings?.x).toEqual({ field: 'period', title: 'Revenue' });
   });
 });
+
+describe('chart control notes (s262, next step 1950)', () => {
+  it('each control contract names its own controls and mentions opacity only where it has an opacity control', async () => {
+    const { componentContracts } = await import('../src/contracts.js');
+    const { VIZ_CONTROL_IDS } = await import('../src/viz-controls.js');
+    const withOpacity: string[] = [];
+    for (const id of VIZ_CONTROL_IDS) {
+      const note = componentContracts[id].compatibility;
+      for (const field of vizControlFields(id)) expect(note, `${id} names ${field.label}`).toContain(field.label);
+      expect(note).not.toMatch(/legacy|placeholder|six bounded presets/);
+      if (/Opacity offers/.test(note)) withOpacity.push(id);
+      expect(/Opacity offers/.test(note)).toBe(vizControlFields(id).some(field => field.key === 'opacity'));
+    }
+    expect(withOpacity.sort()).toEqual(['VizAreaControls', 'VizOpacityControls']);
+  });
+});

@@ -167,6 +167,21 @@ describe('the grades', () => {
     expect(proposal(result, 'SignOff', 'Stateful')!.trait.parameters).toMatchObject({ initialState: 'not_requested' });
   });
 
+  it('leaves a same-named field of another type unbound, and the proposal stays valid, as the work rule does', () => {
+    // s262 (1952): Decision keeps meaning, level and subject_name as text. Bound to an integer or a boolean of the same
+    // name, the proposal would not compose, so it could not be accepted. A same-named text field still binds.
+    const typed = defs({
+      User: user,
+      Signoff: { type: 'object', properties: { id: { type: 'string' }, approver: local('User'), decision: { type: 'string', enum: ['pending', 'approved', 'rejected'] }, meaning: { type: 'integer' }, level: { type: 'boolean' }, subject_name: { type: 'integer' } } },
+      TextSignoff: { type: 'object', properties: { id: { type: 'string' }, approver: local('User'), decision: { type: 'string', enum: ['pending', 'approved', 'rejected'] }, meaning: { type: 'string' }, level: { type: 'string' }, subject_name: { type: 'string' } } },
+    });
+    const signoff = proposal(typed, 'Signoff', 'Decision')!;
+    expect(signoff).toMatchObject({ grade: 'medium', valid: true, errors: [] });
+    expect(bound(signoff)).toEqual({ asked_of_id: 'approver' });
+    expect(signoff.trait.fieldBindings).toMatchObject({ meaning: null, level: null, subject_name: null });
+    expect(bound(proposal(typed, 'TextSignoff', 'Decision'))).toEqual({ asked_of_id: 'approver', meaning: 'meaning', level: 'level', subject_name: 'subject_name' });
+  });
+
   it('reads principals with a technical suffix or a plural, and nothing wider', () => {
     for (const name of ['User', 'UserDTO', 'Users', 'OrganizationDTO', 'AccountModel', 'TeamResource', 'directoryObject', 'microsoft.graph.group']) expect(principal(name), name).toBe(true);
     for (const name of ['UserLinkDTO', 'CommitUser', 'OrganizationCreateDTO', 'UserSettings', 'DTO', 'Usage']) expect(principal(name), name).toBe(false);

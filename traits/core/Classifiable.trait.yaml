@@ -1,6 +1,6 @@
 trait:
   name: Classifiable
-  version: 1.0.1
+  version: 1.0.2
   description: >-
     A record's categories and tags, in taxonomy, tag or hybrid mode, as the product keeps them. A list row shows
     the primary category. The detail page has a Classification section. The form has a category input, a tags
@@ -16,8 +16,9 @@ parameters:
     enum: [taxonomy, tag, hybrid]
     default: hybrid
     description: >
-      taxonomy = hierarchical only, tag = folksonomy only, hybrid = WordPress
-      three-table pattern.
+      How your product classifies records: taxonomy (categories in a hierarchy), tag (freeform tags) or
+      hybrid (both). A generated form's Mode select starts at this mode, and the form shows a category
+      input and a tags input in every mode.
 
   - name: hierarchy_storage_model
     type: enum

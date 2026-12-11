@@ -1,10 +1,10 @@
 # object_import
 
-> Draft objects from local OpenAPI, JSON Schema, Postgres SQL, Prisma, dbt, OData or GraphQL files, then apply accepted proposals. Use it when importing a schema; use object_import_read to review a staged object. Returns importId, staged files, proposal counts and re-import differences, or batch registration results. draft takes source.path or source.content; apply requires explicit objects and proposal ids. overwrite replaces team objects; confirmShipped names approved shipped replacements. No network fetch or code execution. Full schema: oods://schemas/object_import.input.json.
+> Draft objects from local OpenAPI, JSON Schema, Postgres SQL, Prisma, dbt, OData or GraphQL files, then apply accepted proposals. Use it when importing a schema; use object_import_read to review a staged object. Returns importId, staged files, proposal counts and re-import differences, or batch registration results. Draft takes source.path or source.content. Apply requires importId and explicit objects. Supply proposal IDs for the traits or lists you accept. overwrite replaces team objects; confirmShipped names approved shipped replacements. No network fetch or code execution. Full schema: oods://schemas/object_import.input.json.
 
 Actions: `draft`, `apply`.
 
-Draft objects from local OpenAPI, JSON Schema, Postgres SQL, Prisma, dbt, OData or GraphQL files, then apply accepted proposals. Use it when importing a schema; use object_import_read to review a staged object. Returns importId, staged files, proposal counts and re-import differences, or batch registration results. draft takes source.path or source.content; apply requires explicit objects and proposal ids. overwrite replaces team objects; confirmShipped names approved shipped replacements. No network fetch or code execution. Full schema: oods://schemas/object_import.input.json.
+Draft objects from local OpenAPI, JSON Schema, Postgres SQL, Prisma, dbt, OData or GraphQL files, then apply accepted proposals. Use it when importing a schema; use object_import_read to review a staged object. Returns importId, staged files, proposal counts and re-import differences, or batch registration results. Draft takes source.path or source.content. Apply requires importId and explicit objects. Supply proposal IDs for the traits or lists you accept. overwrite replaces team objects; confirmShipped names approved shipped replacements. No network fetch or code execution. Full schema: oods://schemas/object_import.input.json.
 
 **Registration:** auto
 
@@ -18,7 +18,7 @@ Draft objects from local OpenAPI, JSON Schema, Postgres SQL, Prisma, dbt, OData 
 | `source.content` | string | No |  | Inline schema text, at most 1 MiB. Set format for SQL, Prisma, OData XML or GraphQL SDL. |
 | `source.name` | string | No |  | File name for inline provenance; no directories. |
 | `source.format` | `openapi` \| `json-schema` \| `sql` \| `prisma` \| `dbt` \| `odata` \| `graphql` | No |  | Explicit source format; inferred from file extension or document when omitted. |
-| `importId` | string | No |  | Content-addressed import id from draft. Required by show and apply. |
+| `importId` | string | No |  | Content-addressed import id from draft. Required by apply. |
 | `objects` | object[] | No |  | Explicit accepted object names and optional proposal ids for apply. |
 | `overwrite` | boolean | No | `false` | Allow replacing existing team objects. |
 | `confirmShipped` | string[] | No |  | Each shipped object name whose replacement is explicitly confirmed. |
@@ -29,12 +29,12 @@ _See tool response._
 
 ## Error Codes
 
-Codes this tool can return, derived from the shipped module graph in `@oods/foundry/errors.json`; that file also gives each cause and fix.
+Codes found in the code this tool loads, as `@oods/foundry/errors.json` lists them; that file also gives each cause and fix. The list is wider than what the tool returns: code it shares with other tools brings their codes too.
 
 | Code | Severity | Description |
 |------|----------|-------------|
-| `OODS-A11Y-R-01` | error-or-warning | Color encodings must have redundant channels per RDV.4 Section 4.1. |
-| `OODS-A11Y-R-02` | error-or-warning | Size channels must remain perceptible (Δarea ≥ 1.5×) to satisfy RDV.4 glyph guidance. |
+| `OODS-A11Y-R-01` | error-or-warning | A color field requires a shape or detail encoding, or a ready table containing that field. |
+| `OODS-A11Y-R-02` | error-or-warning | A size encoding requires at least two numeric values and a maximum at least 1.5 times the smallest positive value. |
 | `OODS-A11Y-R-03` | error-or-warning | Accessible table fallback must be available for every spec. |
 | `OODS-A11Y-R-04` | error-or-warning | Category comparisons (bar/stacked) require narrative summaries of extrema. |
 | `OODS-A11Y-R-05` | error-or-warning | Positional encodings must expose axis titles for assistive tech. |

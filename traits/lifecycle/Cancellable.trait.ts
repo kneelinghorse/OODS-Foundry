@@ -3,7 +3,7 @@ import type { TraitDefinition } from '../../src/core/trait-definition.ts';
 const CancellableTrait = {
   trait: {
     name: 'Cancellable',
-    version: '1.0.0',
+    version: '1.0.1',
     description:
       'Adds lifecycle-aware cancellation workflows with policy guardrails and semantic token mappings.',
     category: 'lifecycle',
@@ -12,46 +12,45 @@ const CancellableTrait = {
 
   parameters: [
     {
-      name: 'allowCancellationAfterStart',
-      type: 'boolean',
-      required: false,
-      description:
-        'Whether cancellation may occur after the entity transitions to an active state.',
-      default: true,
+      "name": "allowCancellationAfterStart",
+      "type": "boolean",
+      "required": false,
+      "description": "Whether your product allows cancellation after activation. OODS Foundry keeps the setting. A generated app uses the declared lifecycle order when present, or its fallback state rules otherwise. Archived records cannot be cancelled.",
+      "default": true
     },
     {
-      name: 'cancellationWindowHours',
-      type: 'number',
-      required: false,
-      description: 'Number of hours after activation where cancellation is permitted.',
-      validation: {
-        minimum: 0,
-        maximum: 720,
-      },
+      "name": "cancellationWindowHours",
+      "type": "number",
+      "required": false,
+      "description": "Hours after activation during which your product permits cancellation. OODS Foundry keeps the setting. A generated app uses the declared lifecycle order when present, or its fallback state rules otherwise. Archived records cannot be cancelled.",
+      "validation": {
+        "minimum": 0,
+        "maximum": 720
+      }
     },
     {
-      name: 'requireReason',
-      type: 'boolean',
-      required: false,
-      description: 'Whether a structured cancellation reason must be supplied by the actor.',
-      default: false,
+      "name": "requireReason",
+      "type": "boolean",
+      "required": false,
+      "description": "Whether a structured cancellation reason must be supplied by the actor.",
+      "default": false
     },
     {
-      name: 'allowedReasons',
-      type: 'string[]',
-      required: false,
-      description: 'Allow list of valid cancellation reason codes when requireReason is true.',
-      validation: {
-        minItems: 1,
-        uniqueItems: true,
-        items: {
-          pattern: '^[a-z0-9_\\-]+$',
-          minLength: 1,
-          maxLength: 64,
-        },
-      },
-    },
-  ] as const,
+      "name": "allowedReasons",
+      "type": "string[]",
+      "required": false,
+      "description": "Allow list of valid cancellation reason codes when requireReason is true.",
+      "validation": {
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "pattern": "^[a-z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      }
+    }
+  ],
 
   schema: {
     cancel_at_period_end: {

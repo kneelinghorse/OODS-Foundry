@@ -10,61 +10,69 @@ const ScaleLinearTrait = {
   },
 
   parameters: [
-    {"name": "renderIntent", "type": "string", "required": false, "default": "{}", "description": "JSON-encoded Cartesian viz_render input fragment for the governed authoring recipes. Data rows remain a consumer operand."},
-
     {
-      name: 'domainMin',
-      type: 'number',
-      required: true,
-      description: 'Default lower domain bound applied when unspecified.',
-      default: 0,
+      "name": "renderIntent",
+      "type": "string",
+      "required": false,
+      "default": "{}",
+      "description": "JSON-encoded Cartesian viz_render input fragment for the governed authoring recipes. Data rows remain a consumer operand."
     },
     {
-      name: 'domainMax',
-      type: 'number',
-      required: true,
-      description: 'Default upper domain bound applied when unspecified.',
-      default: 1,
+      "name": "domainMin",
+      "type": "number",
+      "required": true,
+      "description": "Default lower domain bound applied when unspecified.",
+      "default": 0
     },
     {
-      name: 'rangeMin',
-      type: 'number',
-      required: true,
-      description: 'Default lower range bound (normalized 0-1).',
-      default: 0,
+      "name": "domainMax",
+      "type": "number",
+      "required": true,
+      "description": "Default upper domain bound applied when unspecified.",
+      "default": 1
     },
     {
-      name: 'rangeMax',
-      type: 'number',
-      required: true,
-      description: 'Default upper range bound (normalized 0-1).',
-      default: 1,
+      "name": "rangeMin",
+      "type": "number",
+      "required": true,
+      "description": "Default lower range bound (normalized 0-1).",
+      "default": 0
     },
     {
-      name: 'clamp',
-      type: 'boolean',
-      required: false,
-      description: 'Whether values outside the domain should clamp to edges.',
-      default: true,
+      "name": "rangeMax",
+      "type": "number",
+      "required": true,
+      "description": "Default upper range bound (normalized 0-1).",
+      "default": 1
     },
     {
-      name: 'zeroBaseline',
-      type: 'boolean',
-      required: false,
-      description: 'Forces zero to be included in the domain.',
-      default: true,
+      "name": "clamp",
+      "type": "boolean",
+      "required": false,
+      "description": "Whether values outside the domain should clamp to edges.",
+      "default": true
     },
     {
-      name: 'mode',
-      type: 'string',
-      required: false,
-      description: 'Whether this scale behaves as continuous or band.',
-      default: 'continuous',
-      validation: {
-        enum: ['continuous', 'band'],
-      },
+      "name": "zeroBaseline",
+      "type": "boolean",
+      "required": false,
+      "description": "Forces zero to be included in the domain.",
+      "default": true
     },
-  ] as const,
+    {
+      "name": "mode",
+      "type": "string",
+      "required": false,
+      "description": "Whether this scale behaves as continuous or band for categories.",
+      "default": "continuous",
+      "validation": {
+        "enum": [
+          "continuous",
+          "band"
+        ]
+      }
+    }
+  ],
 
   schema: {
     viz_scale_linear_domain_min: {

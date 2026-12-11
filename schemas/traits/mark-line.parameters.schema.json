@@ -47,9 +47,10 @@
     },
     "chart": {
       "title": "MarkLineChartDeclaration",
-      "description": "Read-only chart rendered by public viz_render during code generation. Payment events retain the Subscription projection. Record-array charts bind a declared object array and use authored sampleRows to seed generated sample records, with no separate generated chart series. Edge-array charts bind a declared neighborhood array: sorted distinct node ids, row-ordered directed links, optional bidirectional reverse links deduplicated by ordered pair, without numeric values or groups. Static SVG assets are keyed by seed record identity; consumers can replace the typed svg prop. One distinct chart declaration is supported per generated object; repeated identical projections share the same asset.",
+      "description": "A read-only chart that code generation draws with viz_render. With source record-array, it draws the rows of a declared object array (dataField), and generated sample records take those rows from sampleRows. Each seed record gets its own static SVG, which an app can replace through the typed svg prop. A generated object takes one distinct chart declaration; identical declarations share one SVG.",
       "oneOf": [
         {
+          "description": "With source record-array, it draws the rows of a declared object array (dataField), and generated sample records take those rows from sampleRows.",
           "type": "object",
           "additionalProperties": false,
           "required": [

@@ -26,7 +26,7 @@
     },
     "copyVariants": {
       "type": "array",
-      "description": "Named copy variants available for context-sensitive rendering.\n\"primary\" is the default label. Additional variants (e.g., \"short\", \"formal\")\ncan be used for list truncation, exports, or formal documents.\n",
+      "description": "Named copy variants available for context-sensitive rendering.\n\"primary\" is the default label. Additional variants (e.g., \"short\", \"formal\")\ncan be used for list truncation, exports, or formal documents.\nGenerated screens do not use this parameter and show no copy variant.\n",
       "items": {
         "type": "string",
         "minLength": 1

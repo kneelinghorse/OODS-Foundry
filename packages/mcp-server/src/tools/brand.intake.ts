@@ -88,7 +88,7 @@ async function create(input: { brand_id: string; documents?: unknown; recipe?: u
     throw new ToolError('OODS-N025', target.kind === 'user'
       ? 'Creating a brand needs the token build, and this runtime does not carry it; validate works here, and nothing was written.'
       : 'Creating a brand needs a brands folder (OODS_BRANDS_DIR; the npm launcher sets ~/.oods-foundry/brands) or a source checkout; validate works here, and nothing was written.',
-      { tool: 'brand.intake', action: 'create', target: target.kind });
+      { tool: 'brand_create', action: 'create', target: target.kind });
   }
   const { report, texts } = from === 'recipe'
     ? checkRecipe({ brandId: input.brand_id, recipe: input.recipe, requireId: true })

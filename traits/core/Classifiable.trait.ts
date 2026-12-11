@@ -1,6 +1,6 @@
 import type { TraitDefinition } from '../../src/core/trait-definition.ts';
 
-export const CLASSIFIABLE_TRAIT_VERSION = '1.0.0';
+export const CLASSIFIABLE_TRAIT_VERSION = '1.0.2';
 
 const ClassifiableTrait = {
   trait: {
@@ -14,51 +14,60 @@ const ClassifiableTrait = {
 
   parameters: [
     {
-      name: 'classification_mode',
-      type: 'enum',
-      required: true,
-      description:
-        'Operating mode for the trait: taxonomy (hierarchical), tag (folksonomy), or hybrid (WordPress terms pattern).',
-      enumValues: ['taxonomy', 'tag', 'hybrid'],
-      default: 'hybrid',
+      "name": "classification_mode",
+      "type": "enum",
+      "required": true,
+      "enum": [
+        "taxonomy",
+        "tag",
+        "hybrid"
+      ],
+      "default": "hybrid",
+      "description": "How your product classifies records: taxonomy (categories in a hierarchy), tag (freeform tags) or hybrid (both). A generated form's Mode select starts at this mode, and the form shows a category input and a tags input in every mode.\n"
     },
     {
-      name: 'hierarchy_storage_model',
-      type: 'enum',
-      required: false,
-      description:
-        'Preferred storage model for taxonomy trees. Materialized path defaults to PostgreSQL ltree for <3ms subtree queries.',
-      enumValues: ['adjacency_list', 'materialized_path', 'closure_table'],
-      default: 'materialized_path',
+      "name": "hierarchy_storage_model",
+      "type": "enum",
+      "required": false,
+      "enum": [
+        "adjacency_list",
+        "materialized_path",
+        "closure_table"
+      ],
+      "default": "materialized_path",
+      "description": "How your product stores its category hierarchy. OODS Foundry keeps the setting."
     },
     {
-      name: 'tag_policy',
-      type: 'enum',
-      required: false,
-      description:
-        'Governance mode for tag creation. Locked = curated-only, moderated = queue before publish, open = user generated.',
-      default: 'moderated',
-      enumValues: ['locked', 'moderated', 'open'],
+      "name": "tag_policy",
+      "type": "enum",
+      "required": false,
+      "enum": [
+        "locked",
+        "moderated",
+        "open"
+      ],
+      "default": "moderated",
+      "description": "Whether your product curates tags, accepts freeform tags or requires moderation. OODS Foundry keeps the setting."
     },
     {
-      name: 'max_tags',
-      type: 'number',
-      required: false,
-      description: 'Maximum number of tags that may be assigned to an object (folksonomy guardrail).',
-      default: 10,
-      validation: {
-        minimum: 1,
-        maximum: 50,
-      },
+      "name": "max_tags",
+      "type": "number",
+      "required": false,
+      "default": 10,
+      "description": "How many tags your product allows on a record. OODS Foundry keeps the setting.",
+      "validation": {
+        "minimum": 1,
+        "maximum": 50
+      }
     },
     {
-      name: 'require_primary_category',
-      type: 'boolean',
-      required: false,
-      description: 'Enforce at least one primary taxonomy category for taxonomy/hybrid modes.',
-      default: false,
-    },
-  ] as const,
+      "name": "require_primary_category",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Whether your product requires a primary category. OODS Foundry keeps the setting."
+    }
+  ],
 
   schema: {
     classification_metadata: {

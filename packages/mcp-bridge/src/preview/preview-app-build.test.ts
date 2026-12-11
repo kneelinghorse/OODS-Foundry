@@ -50,6 +50,8 @@ describe('the preview app build (s202-m03)', () => {
     expect(html).toContain('globalThis.__oodsRuntime');
     expect(manifest.runtime.specifiers).toEqual(expect.arrayContaining(['react', 'react/jsx-runtime', 'react-dom/client', 'vue', '@oods/components-react', '@oods/components-vue', '@oods/component-contracts']));
     expect(manifest.runtime.bytes).toBeGreaterThan(500_000);
+    // Bundling the contracts from both source and dist adds roughly 327 KB to the inlined runtime.
+    expect(manifest.runtime.bytes).toBeLessThan(1_500_000);
     expect(manifest.bytes).toBe(Buffer.byteLength(html));
     expect(manifest.sha256).toBe(createHash('sha256').update(html).digest('hex'));
     expect(manifest.revision).toBe(manifest.sha256.slice(0, 12));

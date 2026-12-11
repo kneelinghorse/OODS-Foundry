@@ -10,7 +10,7 @@ import { assertKnownBrand, DEFAULT_BRAND } from '../lib/brand-registry.js';
 async function compileOutputs(outDir: string) {
   if (!canBuildUserBrands()) {
     throw new ToolError('OODS-N011', 'tokens_build: the shipped compiler kit or its server dependency is missing.', {
-      tool: 'tokens.build', dependency: 'token-compiler-kit', buildAttempted: false,
+      tool: 'tokens_build', dependency: 'token-compiler-kit', buildAttempted: false,
     });
   }
   const compilerRoot = fs.mkdtempSync(path.join(outDir, '.compiler-'));

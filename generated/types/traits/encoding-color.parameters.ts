@@ -16,7 +16,7 @@ export interface EncodingColorTraitParameters {
    */
   redundancyMechanism: 'texture' | 'shape' | 'label';
   /**
-   * Minimum contrast ratio enforced between adjacent categories.
+   * Target contrast ratio between adjacent categories, recorded in the encoding definition.
    */
   minContrast?: number;
   /**

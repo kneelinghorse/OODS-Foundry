@@ -70,7 +70,7 @@ describe('viz.render handler', () => {
 
   it('defaults to compact (tokenCssRef) and omits echartsSpec', async () => {
     const out = await render({ rows: SALES, chartType: 'bar', encodings: { x: 'region', y: 'revenue' } });
-    expect(out.tokenCssRef).toMatch(/^tokens\.build#sha256:[a-f0-9]{64}$/);
+    expect(out.tokenCssRef).toMatch(/^tokens_build#sha256:[a-f0-9]{64}$/);
     expect(out.output?.compact).toBe(true);
     expect(out.echartsSpec).toBeUndefined();
     expect(validateOutput(out)).toBe(true);
@@ -462,7 +462,7 @@ describe('viz.render handler — treemap (hierarchy) path', () => {
   it('compact default returns a tokenCssRef + a resolvable specRef trio (referencing the ECharts payload)', async () => {
     const out = await render({ chartType: 'treemap', hierarchy: ORG_TREE });
     expect(out.output?.compact).toBe(true);
-    expect(out.tokenCssRef).toMatch(/^tokens\.build#sha256:[a-f0-9]{64}$/);
+    expect(out.tokenCssRef).toMatch(/^tokens_build#sha256:[a-f0-9]{64}$/);
     expect(out.specRef).toBeTruthy();
     expect(out.specRefCreatedAt).toBeTruthy();
     expect(out.specRefExpiresAt).toBeTruthy();

@@ -7,7 +7,7 @@ export type SynonymResolution = 'none' | 'suggest' | 'auto';
 const TaggableTrait = {
   trait: {
     name: 'Taggable',
-    version: '2.0.0',
+    version: '2.0.2',
     description:
       'Adds configurable tag management with guardrails for custom authoring, taxonomy alignment, ' +
       'and tag governance. Supports moderation workflows and synonym resolution.',
@@ -17,88 +17,88 @@ const TaggableTrait = {
 
   parameters: [
     {
-      name: 'maxTags',
-      type: 'number',
-      required: false,
-      description: 'Maximum number of tags that can be attached to an entity.',
-      default: TAGGABLE_DEFAULT_MAX_TAGS,
-      validation: {
-        minimum: 1,
-        maximum: 64,
-      },
+      "name": "maxTags",
+      "type": "number",
+      "required": false,
+      "description": "Maximum number of tags that can be attached to an entity.\nGenerated tag inputs do not use this parameter: they set no limit on the number of tags.\n",
+      "default": 10,
+      "validation": {
+        "minimum": 1,
+        "maximum": 64
+      }
     },
     {
-      name: 'allowCustomTags',
-      type: 'boolean',
-      required: false,
-      description:
-        'Whether editors may author tags outside of the approved allow list.',
-      default: true,
+      "name": "allowCustomTags",
+      "type": "boolean",
+      "required": false,
+      "description": "Whether editors may author tags outside of the approved allow list. When false,\nonly tags from allowedTags are permitted. When true with allowedTags present,\nthe allow list serves as suggestions rather than a constraint.\nGenerated tag inputs do not use this parameter: they accept any tag.\n",
+      "default": true
     },
     {
-      name: 'allowedTags',
-      type: 'string[]',
-      required: false,
-      description:
-        'Curated allow list of permitted tags. Strict when allowCustomTags=false, suggestive otherwise.',
-      validation: {
-        minItems: 1,
-        uniqueItems: true,
-        items: {
-          minLength: 1,
-          maxLength: 64,
-        },
-      },
+      "name": "allowedTags",
+      "type": "string[]",
+      "required": false,
+      "description": "Curated allow list of permitted tags. Behavior depends on allowCustomTags:\n- allowCustomTags=false: Only these tags are permitted (strict mode).\n- allowCustomTags=true: These tags serve as suggestions rather than a constraint.\nGenerated tag inputs do not use this list: they neither suggest nor restrict tags.\n",
+      "validation": {
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "minLength": 1,
+          "maxLength": 64
+        }
+      }
     },
     {
-      name: 'caseSensitive',
-      type: 'boolean',
-      required: false,
-      description: 'Whether tag comparisons should treat casing as significant.',
-      default: false,
+      "name": "caseSensitive",
+      "type": "boolean",
+      "required": false,
+      "description": "Whether tag comparisons should treat casing as significant.",
+      "default": false
     },
     {
-      name: 'tagMinLength',
-      type: 'number',
-      required: false,
-      description: 'Minimum character length for a tag value.',
-      default: 2,
-      validation: {
-        minimum: 1,
-        maximum: 32,
-      },
+      "name": "tagMinLength",
+      "type": "number",
+      "required": false,
+      "description": "Minimum character length for a tag value. Prevents single-character or empty tags\nthat add noise to the taxonomy. Applied to both custom and allow-list tags.\nGenerated tag inputs do not use this parameter: they set no minimum length.\n",
+      "default": 2,
+      "validation": {
+        "minimum": 1,
+        "maximum": 32
+      }
     },
     {
-      name: 'tagMaxLength',
-      type: 'number',
-      required: false,
-      description: 'Maximum character length for a tag value.',
-      default: 64,
-      validation: {
-        minimum: 1,
-        maximum: 256,
-      },
+      "name": "tagMaxLength",
+      "type": "number",
+      "required": false,
+      "description": "Maximum character length for a tag value. Prevents excessively long tags that\nbreak UI layouts and reduce readability.\nGenerated tag inputs do not use this parameter: they set no maximum length.\n",
+      "default": 64,
+      "validation": {
+        "minimum": 1,
+        "maximum": 256
+      }
     },
     {
-      name: 'allowTagModeration',
-      type: 'boolean',
-      required: false,
-      description:
-        'When true, custom tags enter "pending" state and require moderator approval.',
-      default: false,
+      "name": "allowTagModeration",
+      "type": "boolean",
+      "required": false,
+      "description": "When true, newly created custom tags enter a \"pending\" state and require approval\nfrom a moderator before becoming visible to other users. Tags from the allowedTags\nlist are pre-approved and skip moderation. Useful for public-facing taxonomies where\ntag quality matters. Generated screens do not use this parameter: they have no\npending state and no approval step.\n",
+      "default": false
     },
     {
-      name: 'synonymResolution',
-      type: 'string',
-      required: false,
-      description:
-        'Synonym handling mode: "none", "suggest" (suggest canonical form), or "auto" (auto-replace).',
-      default: 'none',
-      validation: {
-        enum: ['none', 'suggest', 'auto'],
-      },
-    },
-  ] as const,
+      "name": "synonymResolution",
+      "type": "string",
+      "required": false,
+      "description": "Controls how synonym/alias tags are handled:\n- none: No synonym resolution. Tags are stored as-is.\n- suggest: When a tag matches a known synonym, the UI suggests the canonical form\n  but allows the original.\n- auto: Tags matching known synonyms are automatically replaced with the canonical\n  form on save. Requires a synonym map in tag_metadata.\nGenerated screens do not use this parameter: they neither suggest nor replace synonyms.\n",
+      "default": "none",
+      "validation": {
+        "enum": [
+          "none",
+          "suggest",
+          "auto"
+        ]
+      }
+    }
+  ],
 
   schema: {
     tags: {

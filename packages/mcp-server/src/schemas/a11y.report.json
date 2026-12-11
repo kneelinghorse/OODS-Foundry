@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://oods-foundry.com/schemas/a11y.report.json",
-  "title": "a11y scan report",
+  "title": "a11y_scan report",
   "description": "Declared component CSS token-pair grades for every built brand/theme, plus optional static shared-renderer HTML checks. No browser-computed colour or complete WCAG conformance claim.",
   "type": "object",
   "required": [

@@ -32,6 +32,8 @@ export function pluralLabel(label: string): string {
   if (/s$/i.test(label) && !/(?:ss|us)$/i.test(label)) return label;
   if (/(?:s|x|z|ch|sh)$/i.test(label)) return `${label}es`;
   if (/[^aeiou]y$/i.test(label)) return `${label.slice(0, -1)}ies`;
+  // English turns a final f or fe into ves only in some words (shelves, leaves, knives); roofs, chiefs and proofs keep it.
+  if (/(?:shel|sel|lea|shea|hal|cal|wol|loa|thie)f$|(?:kni|wi|\bli)fe$/i.test(label)) return label.replace(/fe?$/i, 'ves');
   return `${label}s`;
 }
 

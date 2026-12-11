@@ -1,5 +1,5 @@
 {
-  "source": "0.25.0",
+  "source": "0.26.0",
   "definitions": {
     "domains/saas-billing/objects/Invoice.object.yaml": {
       "name": "Invoice",
@@ -133,33 +133,33 @@
     },
     "traits/behavioral/Filterable.trait.yaml": {
       "name": "Filterable",
-      "version": "1.0.1",
-      "digest": "3af8848b83f5f72ab7b00afaa6f63c261bc5fcda5feabf0626d966dca621eee0"
+      "version": "1.0.2",
+      "digest": "14521f2dd64c45fd0cd9bccb759cbc25a2234cc644eb724c9201c8cd3a5fc9fe"
     },
     "traits/behavioral/Pageable.trait.yaml": {
       "name": "Pageable",
-      "version": "1.0.1",
-      "digest": "e942608826fa3154c06fe675b767faf2cc6f639031319dff5ee815d30f961a59"
+      "version": "1.0.2",
+      "digest": "1741a67f3bc8d5b39ab111acfa722bf20cc4b1bad1b67fd9a18c305d1533bfef"
     },
     "traits/behavioral/Searchable.trait.yaml": {
       "name": "Searchable",
-      "version": "1.0.0",
-      "digest": "98822c5e67f6698c7910c8e7d8a845ffdeab4a6bfd1eb35d1c35a2320df516b9"
+      "version": "1.0.1",
+      "digest": "3831cb03796a1d53b993b01a4a0d14b20e77d0cd02ad9f58d97bd5f83cffbd8e"
     },
     "traits/behavioral/Sortable.trait.yaml": {
       "name": "Sortable",
-      "version": "1.0.1",
-      "digest": "987b42bce4f1c2da0a9b28eed4928244542d44f7402050bf21cb0ff2659e9132"
+      "version": "1.0.2",
+      "digest": "7dc652400ae88b82a9e41776c00561793bddeb1e33559de2cfefbf71d5cb0ce6"
     },
     "traits/behavioral/Taggable.trait.yaml": {
       "name": "Taggable",
-      "version": "2.0.1",
-      "digest": "8a6f0960e2493c898b891a14fe302ef39e7e628fd0024c6f05e7bbc96f6d3280"
+      "version": "2.0.2",
+      "digest": "3577416c36dd55d7077fc92b2a6d04705ef572579eb285a2639e41fd02a02456"
     },
     "traits/content/Labelled.trait.yaml": {
       "name": "Labelled",
-      "version": "2.0.1",
-      "digest": "e5f2c8144727ab8b57c6c56d2cdf96e1d52cd044bce4a838023c3dee3c0f8810"
+      "version": "2.0.2",
+      "digest": "976cf3a7c18d73b5e583626cf2dcf42c693dd5e9f97597691b0e0774c50eeaa1"
     },
     "traits/core/Actor.trait.yaml": {
       "name": "Actor",
@@ -178,8 +178,8 @@
     },
     "traits/core/Assessable.trait.yaml": {
       "name": "Assessable",
-      "version": "1.1.0",
-      "digest": "a4e1d19474ec57dbc0a2b59af3f2327bad46258e50f1301b3152a4146775b242"
+      "version": "1.1.1",
+      "digest": "03d64caf5c9ee0972b018909f2731c431205bff33ecfefcdbd8afbaca152e903"
     },
     "traits/core/Assignment.trait.yaml": {
       "name": "Assignment",
@@ -193,8 +193,8 @@
     },
     "traits/core/Classifiable.trait.yaml": {
       "name": "Classifiable",
-      "version": "1.0.1",
-      "digest": "ab47081bb0a6f2d550c8f6bfb229f276052497859925e8bbcb464fa5e4b43d9e"
+      "version": "1.0.2",
+      "digest": "4cf725da366c3c7ac4820757e8873bb07da652b0584ba47d90214b87596b93a1"
     },
     "traits/core/Closeout.trait.yaml": {
       "name": "Closeout",
@@ -238,8 +238,8 @@
     },
     "traits/financial/Priceable.trait.yaml": {
       "name": "Priceable",
-      "version": "1.0.1",
-      "digest": "e3c1038c63b830015613decd72fc4faa5ceecf8a7605ced588b28d594497669c"
+      "version": "1.0.2",
+      "digest": "99a380f41d636da1881f0efbd91f80d7421829d0d4f90aeda1afbd0ebd87f0fc"
     },
     "traits/lifecycle/Archivable.trait.yaml": {
       "name": "Archivable",
@@ -288,8 +288,8 @@
     },
     "traits/viz/encoding-color.trait.yaml": {
       "name": "EncodingColor",
-      "version": "0.2.1",
-      "digest": "e2129dbc7c3b89d20a4b87137f4dd20014c440dfc8c4720986e7022894bdc173"
+      "version": "0.2.2",
+      "digest": "5076b530975a93e5560a32c808b068769f8b6dd76d6dbd305a88fd81258523ca"
     },
     "traits/viz/encoding-opacity.trait.yaml": {
       "name": "EncodingOpacity",
@@ -343,33 +343,33 @@
     },
     "traits/viz/mark-area.trait.yaml": {
       "name": "MarkArea",
-      "version": "0.2.2",
-      "digest": "56d78d4c1ab46fa6987ded638f636ffd0da7d847f64c9333445760274b05dfdd"
+      "version": "0.2.3",
+      "digest": "184ed410a2304c3ff0972064ca8eaa950375bfd10925b79131af68a6305ddb7e"
     },
     "traits/viz/mark-bar.trait.yaml": {
       "name": "MarkBar",
-      "version": "0.2.2",
-      "digest": "de0a53223d78bd1c4fedcf1a2642302c96fb83033e9f84a91ef6d1614919cc96"
+      "version": "0.2.3",
+      "digest": "0b88ff737f29abb12c3f483c314d07c263052e98b82787c78a715aaafa124650"
     },
     "traits/viz/mark-graph.trait.yaml": {
       "name": "MarkGraph",
-      "version": "0.1.2",
-      "digest": "1e5f9d692c5c651cb67de91595777f17d42c713b30ebf136e36b5aad3b15d70b"
+      "version": "0.1.4",
+      "digest": "3273cac43a78624377b1897a5b24488e9a0b41bc2a8e4d7c396d23ed35e41068"
     },
     "traits/viz/mark-line.trait.yaml": {
       "name": "MarkLine",
-      "version": "0.2.2",
-      "digest": "5df8c398a47d975b81b614e13ed661c929c5a9cc67e57468eada1a5415e52d59"
+      "version": "0.2.3",
+      "digest": "35d91a01b2e1359312073426ae4edbbbab2c8b45a43706cf2866f0f6d9bc8007"
     },
     "traits/viz/mark-point.trait.yaml": {
       "name": "MarkPoint",
-      "version": "0.2.2",
-      "digest": "b60a3a10585ac408a0d67cf42e395249c23b53b334e94d1f774a38a6504f7cbd"
+      "version": "0.2.3",
+      "digest": "71a76e572e255d3ba31506bd1645bb6f472537edccadb2a6956fe0942f61b963"
     },
     "traits/viz/mark-rect.trait.yaml": {
       "name": "MarkRect",
-      "version": "0.1.2",
-      "digest": "2c4e53715c3fe0bfdb047b97775700b13c8caefe155429d4b15fd42e823449c5"
+      "version": "0.1.3",
+      "digest": "04b752ff21b49bb3d9f4acfca0da6a36d0d00aa6876da8453cb3a1159f92cc42"
     },
     "traits/viz/scale-linear.trait.yaml": {
       "name": "ScaleLinear",

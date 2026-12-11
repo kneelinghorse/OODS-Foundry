@@ -1,6 +1,6 @@
 import type { TraitDefinition } from '../../src/core/trait-definition.ts';
 
-export const AUTHABLE_TRAIT_VERSION = '1.1.0';
+export const AUTHABLE_TRAIT_VERSION = '1.1.1';
 
 const AuthableTrait = {
   trait: {
@@ -14,27 +14,26 @@ const AuthableTrait = {
 
   parameters: [
     {
-      name: 'defaultRoleId',
-      type: 'string',
-      required: false,
-      description:
-        'Role identifier applied when provisioning new tenants without explicit role assignments (R21.2 Part 2.3).',
-      validation: {
-        pattern: '^[0-9a-fA-F-]{32,36}$',
-      },
+      "name": "defaultRoleId",
+      "type": "string",
+      "required": false,
+      "description": "The role your product gives a new member when none is chosen. OODS Foundry keeps the setting.",
+      "validation": {
+        "pattern": "^[0-9a-fA-F-]{32,36}$"
+      }
     },
     {
-      name: 'hierarchyDepthLimit',
-      type: 'number',
-      required: false,
-      description: 'Maximum recursive depth when traversing role hierarchies for permission rollups.',
-      default: 5,
-      validation: {
-        minimum: 1,
-        maximum: 10,
-      },
-    },
-  ] as const,
+      "name": "hierarchyDepthLimit",
+      "type": "number",
+      "required": false,
+      "description": "How deep your product follows role hierarchies when it works out permissions. OODS Foundry keeps the setting.",
+      "default": 5,
+      "validation": {
+        "minimum": 1,
+        "maximum": 10
+      }
+    }
+  ],
 
   schema: {
     role_catalog: {

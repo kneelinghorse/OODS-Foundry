@@ -514,8 +514,8 @@ const registry: ReadonlyMap<string, ErrorDefinition> = new Map<string, ErrorDefi
     cause: 'This historical map-validation code has no emitter in this runtime.',
     fix: 'Use component_map\'s current validation response rather than this reserved code.' }],
   ['OODS-V201', { code: 'OODS-V201', category: 'validation', message: 'component_map (action: apply) input invalid', retryable: true, severity: 'error',
-    cause: 'component_map (action: apply) received neither or both of report and reportPath.',
-    fix: 'Provide exactly one of report or reportPath.' }],
+    cause: 'component_map (action: apply) received no draftId and neither or both of report and reportPath.',
+    fix: 'Pass a draftId from component_map (action: draft) and the accepted proposal IDs in accept, or pass exactly one of report or reportPath.' }],
   ['OODS-V204', { code: 'OODS-V204', category: 'validation', message: 'Composition edit not applicable to this version', retryable: false, severity: 'error',
     cause: 'An edit or ordering preference cannot apply to the stored composition version.',
     fix: 'Read that version\'s recorded choices and submit an edit valid for its regions, fields and components.' }],
@@ -619,7 +619,7 @@ const registry: ReadonlyMap<string, ErrorDefinition> = new Map<string, ErrorDefi
     cause: 'The HTML renderer is unavailable and the requested confidence forbids fallback output.',
     fix: 'Restore the HTML renderer or choose an available target before requesting build or release confidence.' }],
   ['OODS-N014', { code: 'OODS-N014', category: 'not_found', message: 'Registry snapshot payload missing', retryable: false, severity: 'error',
-    cause: 'The structured-data fetch returned no components payload for a registry snapshot.',
+    cause: 'structured_data_fetch returned no components payload for registry_snapshot.',
     fix: 'Restore the components structured-data payload and retry the snapshot.' }],
   ['OODS-N015', { code: 'OODS-N015', category: 'not_found', message: 'Component target unavailable', retryable: false, severity: 'error-or-warning',
     cause: 'A component is unavailable for the requested target or its release attestation is invalid.',
@@ -839,7 +839,7 @@ export const RESERVED_CODES: Readonly<Record<string, string>> = {
   'OODS-N019': 'Retired design-loop-server refusal; retained only in historical tool-ledger evidence, replaced by the preview host route.',
   'OODS-C002': 'Reserved for the retired duplicate-tag check; no current emitter.',
   'OODS-S004': 'Reserved object-load failure; current object loading returns its specific diagnostics.',
-  'OODS-S008': 'Reserved fixture-load failure; fidelity preview uses its FP codes.',
+  'OODS-S008': 'Reserved fixture-load failure; fidelity_preview uses its FP codes.',
   'OODS-S018': 'Reserved for the retired fixture-provider mismatch; no current emitter.',
 };
 

@@ -201,7 +201,7 @@ export async function handle(input: MapApplyInput): Promise<MapApplyOutput> {
 
 function loadReport(input: MapApplyInput): Stage1ReconciliationReport {
   if ((input.report ? 1 : 0) + (input.reportPath ? 1 : 0) !== 1) {
-    throw new ToolError('OODS-V201', 'component_map (action: apply) requires exactly one of report or reportPath.', {
+    throw new ToolError('OODS-V201', 'component_map (action: apply) takes a draftId from component_map (action: draft) and the accepted proposal IDs in accept, or exactly one of report or reportPath.', {
       reportProvided: Boolean(input.report),
       reportPathProvided: Boolean(input.reportPath),
     });

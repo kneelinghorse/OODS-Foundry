@@ -3,7 +3,7 @@ import type { TraitDefinition } from '../../src/core/trait-definition.ts';
 const InteractionHighlightTrait: TraitDefinition = {
   trait: {
     name: 'InteractionHighlight',
-    version: '0.1.0',
+    version: '0.2.0',
     description: 'Emphasizes hovered or selected points by adjusting a visual property.',
     category: 'viz.interaction',
     tags: ['viz', 'interaction', 'highlight'],

@@ -144,6 +144,39 @@ describe('BubbleMap', () => {
     expect(circles[1].getAttribute('fill')).toBe('#222222');
   });
 
+  it('gives a point with no category the fallback colour, as a continuous scale does for no value', () => {
+    // A null or missing category is not a category: it must still be painted, never left
+    // without a fill (an SVG circle with no fill draws black).
+    const Wrapper = createWrapper();
+    const data: DataRecord[] = [
+      { city: 'A', lon: -80, lat: 35, category: 'alpha' },
+      { city: 'B', lon: -81, lat: 36, category: 'beta' },
+      { city: 'NullCategory', lon: -82, lat: 37, category: null },
+      { city: 'MissingCategory', lon: -83, lat: 38 },
+    ];
+
+    render(
+      <BubbleMap
+        spec={mockSpec}
+        data={data}
+        longitudeField="lon"
+        latitudeField="lat"
+        colorField="category"
+        colorType="categorical"
+        colorRange={['#111111', '#222222']}
+        a11y={{ description: 'Colored points with gaps' }}
+      />,
+      { wrapper: Wrapper }
+    );
+
+    const circles = screen.getAllByTestId('bubble-point');
+    expect(circles).toHaveLength(4);
+    expect(circles[0].getAttribute('fill')).toBe('#111111');
+    expect(circles[1].getAttribute('fill')).toBe('#222222');
+    expect(circles[2].getAttribute('fill')).toBe('#111111');
+    expect(circles[3].getAttribute('fill')).toBe('#111111');
+  });
+
   it('fires hover and click handlers', () => {
     const Wrapper = createWrapper();
     const handleHover = vi.fn();

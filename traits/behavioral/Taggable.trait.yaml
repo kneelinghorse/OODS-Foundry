@@ -1,6 +1,6 @@
 trait:
   name: Taggable
-  version: 2.0.1
+  version: 2.0.2
   description: |
     Adds configurable tag management with guardrails for custom authoring, taxonomy alignment,
     and tag governance. Taggable supports both open tagging (user-defined) and controlled
@@ -10,6 +10,9 @@ trait:
     relationships. The trait provides per-tag governance metadata (creator, creation date,
     usage count) for taxonomy health monitoring, and optional synonym resolution to prevent
     tag fragmentation (e.g., "javascript" and "js" resolve to the same canonical tag).
+
+    Generated tag inputs are plain text inputs: they apply no allow list, tag limits,
+    moderation or synonym resolution.
   category: behavioral
   tags:
     - tagging
@@ -23,7 +26,9 @@ parameters:
   - name: maxTags
     type: number
     required: false
-    description: Maximum number of tags that can be attached to an entity.
+    description: |
+      Maximum number of tags that can be attached to an entity.
+      Generated tag inputs do not use this parameter: they set no limit on the number of tags.
     default: 10
     validation:
       minimum: 1
@@ -36,6 +41,7 @@ parameters:
       Whether editors may author tags outside of the approved allow list. When false,
       only tags from allowedTags are permitted. When true with allowedTags present,
       the allow list serves as suggestions rather than a constraint.
+      Generated tag inputs do not use this parameter: they accept any tag.
     default: true
 
   - name: allowedTags
@@ -65,6 +71,7 @@ parameters:
     description: |
       Minimum character length for a tag value. Prevents single-character or empty tags
       that add noise to the taxonomy. Applied to both custom and allow-list tags.
+      Generated tag inputs do not use this parameter: they set no minimum length.
     default: 2
     validation:
       minimum: 1
@@ -76,6 +83,7 @@ parameters:
     description: |
       Maximum character length for a tag value. Prevents excessively long tags that
       break UI layouts and reduce readability.
+      Generated tag inputs do not use this parameter: they set no maximum length.
     default: 64
     validation:
       minimum: 1
@@ -102,6 +110,7 @@ parameters:
         but allows the original.
       - auto: Tags matching known synonyms are automatically replaced with the canonical
         form on save. Requires a synonym map in tag_metadata.
+      Generated screens do not use this parameter: they neither suggest nor replace synonyms.
     default: none
     validation:
       enum:

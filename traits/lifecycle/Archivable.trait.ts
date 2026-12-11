@@ -5,7 +5,7 @@ export type ArchiveMethod = 'manual' | 'automated' | 'policy';
 const ArchivableTrait = {
   trait: {
     name: 'Archivable',
-    version: '2.0.0',
+    version: '2.0.2',
     description:
       'Provides archival lifecycle management with configurable retention, restoration, ' +
       'audit tracking, and compliance metadata. Manages archive-restore-purge lifecycle.',
@@ -15,55 +15,52 @@ const ArchivableTrait = {
 
   parameters: [
     {
-      name: 'gracePeriodDays',
-      type: 'number',
-      required: false,
-      description: 'Number of days after archival before permanent deletion occurs.',
-      default: 30,
-      validation: {
-        minimum: 0,
-        maximum: 365,
-      },
+      "name": "gracePeriodDays",
+      "type": "number",
+      "required": false,
+      "description": "Days your product waits after archival before permanent deletion. OODS Foundry keeps the setting. It purges nothing.",
+      "default": 30,
+      "validation": {
+        "minimum": 0,
+        "maximum": 365
+      }
     },
     {
-      name: 'retainHistory',
-      type: 'boolean',
-      required: false,
-      description: 'Whether archival retains a readable change history that can be restored.',
-      default: true,
+      "name": "retainHistory",
+      "type": "boolean",
+      "required": false,
+      "description": "Whether your product retains a readable archive history. OODS Foundry keeps the setting.",
+      "default": true
     },
     {
-      name: 'restoreWindowDays',
-      type: 'number',
-      required: false,
-      description:
-        'Maximum days archived entities can be restored when history is retained.',
-      validation: {
-        minimum: 0,
-        maximum: 365,
-      },
+      "name": "restoreWindowDays",
+      "type": "number",
+      "required": false,
+      "description": "Days your product allows an archived record to be restored. OODS Foundry keeps the setting. A generated app can restore at any time.",
+      "validation": {
+        "minimum": 0,
+        "maximum": 365
+      }
     },
     {
-      name: 'softDeleteDuration',
-      type: 'number',
-      required: false,
-      description:
-        'Days in soft-deleted state before automatic hard deletion. Total retention period.',
-      default: 90,
-      validation: {
-        minimum: 0,
-        maximum: 3650,
-      },
+      "name": "softDeleteDuration",
+      "type": "number",
+      "required": false,
+      "description": "Days your product keeps a soft-deleted record before permanently deleting it. OODS Foundry keeps the setting. It purges nothing.",
+      "default": 90,
+      "validation": {
+        "minimum": 0,
+        "maximum": 3650
+      }
     },
     {
-      name: 'allowPartialRestore',
-      type: 'boolean',
-      required: false,
-      description:
-        'When true, archived entities can be partially restored — selecting which fields to recover.',
-      default: false,
-    },
-  ] as const,
+      "name": "allowPartialRestore",
+      "type": "boolean",
+      "required": false,
+      "description": "Whether your product allows partial restoration. OODS Foundry keeps the setting.",
+      "default": false
+    }
+  ],
 
   schema: {
     is_archived: {

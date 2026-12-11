@@ -137,7 +137,7 @@ export async function handle(input: DesignPreviewInputSchema.DesignPreviewInput,
   let record: CompositionVersion;
   let edit: RenderOutput['edit'] = undefined;
   if (input.action === 'edit') {
-    if (!input.compositionId || !input.edit) throw new ToolError('OODS-V204', 'design_preview (action: edit) needs compositionId (with version) and edit.operation', { input: Object.keys(input) });
+    if (!input.compositionId || !input.edit) throw new ToolError('OODS-V204', 'design_preview (action: edit) needs compositionId (with an optional version) and edit.operation', { input: Object.keys(input) });
     const parentVersion = input.version ?? await latestVersion(compositionsDir, input.compositionId);
     const parent = await readVersion(compositionsDir, input.compositionId, parentVersion);
     if (parent.comparisonView) throw new ToolError('OODS-V214', 'Comparison views are read-only. Nothing was written.');
@@ -463,7 +463,7 @@ export function summarizeMeasurements(record: CompositionVersion): RenderOutput[
 
 /** The same what-changed the compare page shows, from the host that computes it over the two version records. */
 async function compare(input: DesignPreviewInputSchema.DesignPreviewInput, hostUrl: string, compositionsDir: string, started: number): Promise<CompareOutput> {
-  if (!input.compositionId || !input.against) throw new ToolError('OODS-V203', 'design_preview (action: compare) needs compositionId (with version) on the left and against.version on the right', { input: Object.keys(input) });
+  if (!input.compositionId || !input.against) throw new ToolError('OODS-V203', 'design_preview (action: compare) needs compositionId (with an optional version) on the left and against.version on the right', { input: Object.keys(input) });
   const leftVersion = input.version ?? await latestVersion(compositionsDir, input.compositionId);
   const rightId = input.against.compositionId ?? input.compositionId;
   let left = await readVersion(compositionsDir, input.compositionId, leftVersion);

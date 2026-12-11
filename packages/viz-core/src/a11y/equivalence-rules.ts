@@ -123,7 +123,7 @@ const RULES: readonly RuleDefinition[] = [
     id: 'A11Y-R-01',
     cause: 'A color field has neither a redundant shape or detail channel nor a ready table column.',
     fix: 'Add a redundant channel or a ready table fallback containing the color field.',
-    summary: 'Color encodings must have redundant channels per RDV.4 Section 4.1.',
+    summary: 'A color field requires a shape or detail encoding, or a ready table containing that field.',
     severity: 'error',
     returnedSeverity: 'error-or-warning',
     check: (context) => {
@@ -144,7 +144,7 @@ const RULES: readonly RuleDefinition[] = [
     id: 'A11Y-R-02',
     cause: 'A size channel lacks enough numeric values or a perceptible positive magnitude range.',
     fix: 'Use a different encoding when the data cannot support a positive size range of at least 1.5 times.',
-    summary: 'Size channels must remain perceptible (Δarea ≥ 1.5×) to satisfy RDV.4 glyph guidance.',
+    summary: 'A size encoding requires at least two numeric values and a maximum at least 1.5 times the smallest positive value.',
     severity: 'error',
     returnedSeverity: 'error-or-warning',
     check: (context) => {
@@ -220,7 +220,7 @@ const RULES: readonly RuleDefinition[] = [
       if (xLabeled && yLabeled) {
         return pass();
       }
-      return fail('Axis titles are required for encoding channels x/y per RDV.4 mapping table.');
+      return fail('Axis titles are required for encoding channels x/y.');
     },
   },
   {

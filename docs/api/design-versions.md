@@ -29,7 +29,7 @@ Read a composition's versions and accepted version. Use it when inspecting saved
 
 ## Error Codes
 
-Codes this tool can return, derived from the shipped module graph in `@oods/foundry/errors.json`; that file also gives each cause and fix.
+Codes found in the code this tool loads, as `@oods/foundry/errors.json` lists them; that file also gives each cause and fix. The list is wider than what the tool returns: code it shares with other tools brings their codes too.
 
 | Code | Severity | Description |
 |------|----------|-------------|

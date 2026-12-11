@@ -316,7 +316,7 @@ describe('dashboard.render — on-brand + accessible export (sprint-115 m04)', (
 
   it('does NOT inline tokens into the compact JSON path (export-only; tokenCssRef stays deferred)', async () => {
     const out = await handle(metricOverview()); // no output.html
-    expect(out.tokenCssRef).toBe('tokens.build'); // compact JSON keeps the deferred ref
+    expect(out.tokenCssRef).toBe('tokens_build'); // compact JSON keeps the deferred ref, by the name a client calls (s262, 1948)
     expect(out.html).toBeUndefined();
   });
 

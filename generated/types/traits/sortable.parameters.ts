@@ -6,10 +6,12 @@
 export interface SortableTraitParameters {
   /**
    * The field name to sort by on initial load. Empty means no default sort.
+   * A generated sort control starts with no sort applied, whatever this says.
+   *
    */
   defaultSortField?: string;
   /**
-   * Default sort direction on initial load.
+   * Default sort direction on initial load. A generated sort control starts with no sort applied, whatever this says.
    */
   defaultSortDirection?: 'asc' | 'desc';
   /**

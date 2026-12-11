@@ -363,7 +363,7 @@
         "metadata": { "$ref": "#/$defs/MappingMetadata" },
         "projection_variants": {
           "type": "array",
-          "description": "Draft v1.4.0-gated cross-surface identity relation. map create and apply write it when supplied, update sets or removes it, and resolution returns it unchanged; nothing else reads it.",
+          "description": "Draft v1.4.0-gated cross-surface identity relation. component_map's create and apply actions write it when supplied, its update action sets or removes it, and resolution returns it unchanged; nothing else reads it.",
           "items": { "$ref": "#/$defs/ProjectionVariant" }
         }
       },

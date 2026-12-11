@@ -45,7 +45,7 @@
     },
     "minContrast": {
       "type": "number",
-      "description": "Minimum contrast ratio enforced between adjacent categories.",
+      "description": "Target contrast ratio between adjacent categories, recorded in the encoding definition.",
       "minimum": 3,
       "maximum": 7,
       "default": 4.5

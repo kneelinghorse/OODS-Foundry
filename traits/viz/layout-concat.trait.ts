@@ -3,7 +3,7 @@ import type { TraitDefinition } from '../../src/core/trait-definition.ts';
 const LayoutConcatTrait: TraitDefinition = {
   trait: {
     name: 'LayoutConcat',
-    version: '0.1.0',
+    version: '0.2.0',
     description: 'Defines dashboard-style concatenation of coordinated views.',
     category: 'viz.layout',
     tags: ['viz', 'layout', 'concat', 'dashboard'],
@@ -11,55 +11,65 @@ const LayoutConcatTrait: TraitDefinition = {
 
   parameters: [
     {
-      name: 'direction',
-      type: 'string',
-      required: false,
-      description: 'Primary axis used to arrange concatenated sections.',
-      default: 'horizontal',
-      validation: {
-        enum: ['horizontal', 'vertical', 'grid'],
-      },
+      "name": "direction",
+      "type": "string",
+      "required": false,
+      "description": "Primary axis used to arrange concatenated sections.",
+      "default": "horizontal",
+      "validation": {
+        "enum": [
+          "horizontal",
+          "vertical",
+          "grid"
+        ]
+      }
     },
     {
-      name: 'gap',
-      type: 'number',
-      required: false,
-      description: 'Gap (px) between concatenated sections.',
-      default: 24,
-      validation: {
-        minimum: 0,
-        maximum: 96,
-      },
+      "name": "gap",
+      "type": "number",
+      "required": false,
+      "description": "Gap (px) between concatenated sections.",
+      "default": 24,
+      "validation": {
+        "minimum": 0,
+        "maximum": 96
+      }
     },
     {
-      name: 'sharedChannels',
-      type: 'string[]',
-      required: false,
-      description: 'Encoding channels propagated across concatenated children.',
-      default: ['color'],
+      "name": "sharedChannels",
+      "type": "string[]",
+      "required": false,
+      "description": "Channels propagated across concatenated children.",
+      "default": [
+        "color"
+      ]
     },
     {
-      name: 'maxSections',
-      type: 'number',
-      required: false,
-      description: 'Maximum number of child sections governed by this layout.',
-      default: 4,
-      validation: {
-        minimum: 2,
-        maximum: 12,
-      },
+      "name": "maxSections",
+      "type": "number",
+      "required": false,
+      "description": "Maximum number of child sections governed by this layout.",
+      "default": 4,
+      "validation": {
+        "minimum": 2,
+        "maximum": 12
+      }
     },
     {
-      name: 'projection',
-      type: 'string',
-      required: false,
-      description: 'Projection hint consumed by adapters.',
-      default: 'cartesian',
-      validation: {
-        enum: ['cartesian', 'polar', 'radial'],
-      },
-    },
-  ] as const,
+      "name": "projection",
+      "type": "string",
+      "required": false,
+      "description": "Projection hint consumed by adapters.",
+      "default": "cartesian",
+      "validation": {
+        "enum": [
+          "cartesian",
+          "polar",
+          "radial"
+        ]
+      }
+    }
+  ],
 
   schema: {
     viz_layout_type: {

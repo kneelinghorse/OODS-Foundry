@@ -3,7 +3,7 @@ import type { TraitDefinition } from '../../src/core/trait-definition.ts';
 const LayoutFacetTrait: TraitDefinition = {
   trait: {
     name: 'LayoutFacet',
-    version: '0.1.0',
+    version: '0.2.0',
     description:
       'Repeats the normalized visualization spec across a facet grid driven by row and column fields.',
     category: 'viz.layout',
@@ -12,56 +12,68 @@ const LayoutFacetTrait: TraitDefinition = {
 
   parameters: [
     {
-      name: 'rowField',
-      type: 'string',
-      required: false,
-      description: 'Field used to create facet rows.',
+      "name": "rowField",
+      "type": "string",
+      "required": false,
+      "description": "Field used to create facet rows."
     },
     {
-      name: 'columnField',
-      type: 'string',
-      required: false,
-      description: 'Field used to create facet columns.',
+      "name": "columnField",
+      "type": "string",
+      "required": false,
+      "description": "Field used to create facet columns."
     },
     {
-      name: 'wrapDirection',
-      type: 'string',
-      required: false,
-      description: 'Direction to wrap when panels exceed the column/row budget.',
-      default: 'row',
-      validation: {
-        enum: ['row', 'column', 'auto'],
-      },
+      "name": "wrapDirection",
+      "type": "string",
+      "required": false,
+      "description": "Direction to wrap when panels exceed the budget.",
+      "default": "row",
+      "validation": {
+        "enum": [
+          "row",
+          "column",
+          "auto"
+        ]
+      }
     },
     {
-      name: 'maxPanels',
-      type: 'number',
-      required: false,
-      description: 'Maximum panel count before wrap is applied.',
-      default: 6,
-      validation: {
-        minimum: 1,
-        maximum: 48,
-      },
+      "name": "maxPanels",
+      "type": "number",
+      "required": false,
+      "description": "Maximum panel count rendered simultaneously.",
+      "default": 6,
+      "validation": {
+        "minimum": 1,
+        "maximum": 48
+      }
     },
     {
-      name: 'sharedChannels',
-      type: 'string[]',
-      required: false,
-      description: 'Encoding channels that remain synchronized across panels.',
-      default: ['x', 'y', 'color'],
+      "name": "sharedChannels",
+      "type": "string[]",
+      "required": false,
+      "description": "Encoding channels that remain synchronized across panels.",
+      "default": [
+        "x",
+        "y",
+        "color"
+      ]
     },
     {
-      name: 'projection',
-      type: 'string',
-      required: false,
-      description: 'Projection hint consumed by downstream adapters.',
-      default: 'cartesian',
-      validation: {
-        enum: ['cartesian', 'polar', 'radial'],
-      },
-    },
-  ] as const,
+      "name": "projection",
+      "type": "string",
+      "required": false,
+      "description": "Projection hint consumed by downstream adapters.",
+      "default": "cartesian",
+      "validation": {
+        "enum": [
+          "cartesian",
+          "polar",
+          "radial"
+        ]
+      }
+    }
+  ],
 
   schema: {
     viz_layout_type: {

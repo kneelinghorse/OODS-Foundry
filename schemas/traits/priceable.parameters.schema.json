@@ -18,7 +18,7 @@
     },
     "defaultCurrency": {
       "type": "string",
-      "description": "Currency preselected when authoring pricing information.",
+      "description": "Currency preselected when authoring pricing information.\nGenerated forms do not use this parameter: they show each record's own currency.\n",
       "pattern": "^[A-Z]{3}$",
       "enum": {
         "$data": "1/supportedCurrencies"

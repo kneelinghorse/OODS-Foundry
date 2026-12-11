@@ -61,10 +61,10 @@
   "$defs": {
     "chartDeclaration": {
       "title": "ChartDeclaration",
-      "description": "Read-only chart rendered by public viz_render during code generation. Payment events retain the Subscription projection. Record-array charts bind a declared object array and use authored sampleRows to seed generated sample records, with no separate generated chart series. Edge-array charts bind a declared neighborhood array: sorted distinct node ids, row-ordered directed links, optional bidirectional reverse links deduplicated by ordered pair, without numeric values or groups. Static SVG assets are keyed by seed record identity; consumers can replace the typed svg prop. One distinct chart declaration is supported per generated object; repeated identical projections share the same asset.",
+      "description": "A read-only chart that code generation draws with viz_render. With source payment-events, it draws each entry of the record's payment_history by its at and amount, whatever dateFields and amountField name, and its description calls them the subscription's payments. With source record-array, it draws the rows of a declared object array (dataField), and generated sample records take those rows from sampleRows. With source edge-array, it draws a network from a declared array of links (dataField): distinct node IDs in sorted order and one directed link per ordered pair. It includes the reverse pair for bidirectional rows. Links carry no values or groups. Each seed record gets its own static SVG, which an app can replace through the typed svg prop. A generated object takes one distinct chart declaration; identical declarations share one SVG.",
       "oneOf": [
         {
-          "description": "Read-only payment chart rendered by public viz_render during code generation. A bar chart draws one bar per recorded payment on an axis of payment dates; an area chart draws the payments as one series over time. Workflow SVGs are static per seed record; consumers may replace the typed svg prop.",
+          "description": "With source payment-events, it draws each entry of the record's payment_history by its at and amount, whatever dateFields and amountField name, and its description calls them the subscription's payments.",
           "type": "object",
           "additionalProperties": false,
           "required": [
@@ -115,6 +115,7 @@
           }
         },
         {
+          "description": "With source record-array, it draws the rows of a declared object array (dataField), and generated sample records take those rows from sampleRows.",
           "type": "object",
           "additionalProperties": false,
           "required": [
@@ -200,6 +201,7 @@
           }
         },
         {
+          "description": "With source edge-array, it draws a network from a declared array of links (dataField): distinct node IDs in sorted order and one directed link per ordered pair. It includes the reverse pair for bidirectional rows. Links carry no values or groups.",
           "type": "object",
           "additionalProperties": false,
           "required": [

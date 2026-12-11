@@ -37,7 +37,7 @@ describe('repl.render compact mode', () => {
       expect(result.html).toContain('compact mode');
       expect(result.html).not.toContain('data-source="tokens"');
       expect(result.html).toContain('data-source="components"');
-      expect(result.tokenCssRef).toBe('tokens.build');
+      expect(result.tokenCssRef).toBe('tokens_build');
       expect(result.output).toEqual({ format: 'document', strict: false, compact: true });
     });
 
@@ -91,7 +91,7 @@ describe('repl.render compact mode', () => {
       expect(result.status).toBe('ok');
       expect(result.css?.['css.tokens']).toBeUndefined();
       expect(result.css?.['css.base']).toBeDefined();
-      expect(result.tokenCssRef).toBe('tokens.build');
+      expect(result.tokenCssRef).toBe('tokens_build');
       expect(result.fragments?.['compact-button']?.cssRefs).not.toContain('css.tokens');
       expect(result.output).toEqual({ format: 'fragments', strict: false, compact: true });
     });

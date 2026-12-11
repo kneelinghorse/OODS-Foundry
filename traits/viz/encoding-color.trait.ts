@@ -3,64 +3,84 @@ import type { TraitDefinition } from '../../src/core/trait-definition.ts';
 const EncodingColorTrait = {
   trait: {
     name: 'EncodingColor',
-    version: '0.2.1',
-    description: 'Maps a data field to governed chromatic encodings.',
+    version: '0.2.2',
+    description: 'Maps a data field to color using a governed palette and records a redundant encoding.',
     category: 'viz.encoding',
     tags: ['viz', 'encoding', 'color'],
   },
 
   parameters: [
-    {"name": "renderIntent", "type": "string", "required": false, "default": "{}", "description": "JSON-encoded Cartesian viz_render input fragment for the governed authoring recipes. Data rows remain a consumer operand."},
-
     {
-      name: 'supportedSchemes',
-      type: 'string[]',
-      required: true,
-      description: 'Palette categories that this encoding may leverage.',
-      default: ['categorical', 'sequential', 'diverging'],
+      "name": "renderIntent",
+      "type": "string",
+      "required": false,
+      "default": "{}",
+      "description": "JSON-encoded Cartesian viz_render input fragment for the governed authoring recipes. Data rows remain a consumer operand."
     },
     {
-      name: 'defaultScheme',
-      type: 'string',
-      required: true,
-      description: 'Palette category used when author does not specify.',
-      default: 'categorical',
-      validation: {
-        enum: ['categorical', 'sequential', 'diverging'],
-      },
+      "name": "supportedSchemes",
+      "type": "string[]",
+      "required": true,
+      "description": "Palette categories that this encoding may leverage.",
+      "default": [
+        "categorical",
+        "sequential",
+        "diverging"
+      ]
     },
     {
-      name: 'redundancyMechanism',
-      type: 'string',
-      required: true,
-      description: 'Non-color fallback used to satisfy equivalence rules.',
-      default: 'texture',
-      validation: {
-        enum: ['texture', 'shape', 'label'],
-      },
+      "name": "defaultScheme",
+      "type": "string",
+      "required": true,
+      "description": "Palette category used when author does not specify.",
+      "default": "categorical",
+      "validation": {
+        "enum": [
+          "categorical",
+          "sequential",
+          "diverging"
+        ]
+      }
     },
     {
-      name: 'minContrast',
-      type: 'number',
-      required: false,
-      description: 'Minimum contrast ratio enforced between adjacent categories.',
-      default: 4.5,
-      validation: {
-        minimum: 3,
-        maximum: 7,
-      },
+      "name": "redundancyMechanism",
+      "type": "string",
+      "required": true,
+      "description": "Non-color fallback used to satisfy equivalence rules.",
+      "default": "texture",
+      "validation": {
+        "enum": [
+          "texture",
+          "shape",
+          "label"
+        ]
+      }
     },
     {
-      name: 'channel',
-      type: 'string',
-      required: false,
-      description: 'Which graphical channel color touches (fill vs stroke).',
-      default: 'fill',
-      validation: {
-        enum: ['fill', 'stroke'],
-      },
+      "name": "minContrast",
+      "type": "number",
+      "required": false,
+      "description": "Target contrast ratio between adjacent categories, recorded in the encoding definition.",
+      "default": 4.5,
+      "validation": {
+        "minimum": 3,
+        "maximum": 7
+      }
     },
-  ] as const,
+    {
+      "name": "channel",
+      "type": "string",
+      "required": false,
+      "description": "Which graphical channel color touches (fill vs stroke).",
+      "default": "fill",
+      "validation": {
+        "enum": [
+          "fill",
+          "stroke"
+        ]
+      }
+    }
+  ],
 
   schema: {
     viz_encoding_color_field: {
@@ -98,7 +118,7 @@ const EncodingColorTrait = {
     viz_encoding_color_min_contrast: {
       type: 'number',
       required: false,
-      description: 'Minimum enforced contrast ratio between adjacent categories.',
+      description: 'Target contrast ratio between adjacent categories, recorded in the encoding definition.',
       default: 4.5,
       validation: {
         minimum: 3,
@@ -109,7 +129,7 @@ const EncodingColorTrait = {
       type: 'string',
       required: false,
       description: 'Natural language summary for fallback narratives.',
-      default: 'Uses governed palette with redundant encodings per RDV.4.',
+      default: 'Uses a governed palette with a redundant encoding.',
     },
   },
 
@@ -185,11 +205,11 @@ const EncodingColorTrait = {
     maturity: 'alpha',
     accessibility: {
       rule_reference: 'A11Y-R-01',
-      notes: 'Requires redundant encoding + 4.5:1 contrast for adjacent hues.',
+      notes: 'For a color field, A11Y-R-01 checks for shape or detail encoding, or a ready table with a column for the field.',
     },
     regionsUsed: ['detail', 'form', 'list'],
     references: [
-      'RDV.4 Validation of Accessibility Equivalence in Trait-Driven Visualization Systems',
+      'OODS Foundry accessibility equivalence rule A11Y-R-01',
       'RDS.7 Trait-Driven Visualization System Specification (v0.1)',
     ],
   },

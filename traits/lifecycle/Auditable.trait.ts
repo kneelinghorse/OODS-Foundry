@@ -3,7 +3,7 @@ import type { TraitDefinition } from '../../src/core/trait-definition.ts';
 const AuditableTrait = {
   trait: {
     name: 'Auditable',
-    version: '1.4.0',
+    version: '1.4.1',
     description:
       'Compliance-grade audit trail trait that captures state transitions with actor, ' +
       'reason, and timestamp metadata. Auditable observes Stateful transitions and ' +
@@ -14,30 +14,30 @@ const AuditableTrait = {
 
   parameters: [
     {
-      name: 'retentionDays',
-      type: 'number',
-      required: false,
-      description:
-        'Number of days to retain audit log entries before archival eligibility. ' +
-        '0 means indefinite retention.',
-      default: 0,
-      validation: { minimum: 0 },
+      "name": "retentionDays",
+      "type": "number",
+      "required": false,
+      "description": "Number of days to retain audit log entries before archival eligibility.\nValue of 0 means indefinite retention. Does not auto-delete — serves as\na policy signal for downstream archival processes.\n",
+      "default": 0,
+      "validation": {
+        "minimum": 0
+      }
     },
     {
-      name: 'requireTransitionReason',
-      type: 'boolean',
-      required: false,
-      description: 'When true, every state transition must include a reason string.',
-      default: false,
+      "name": "requireTransitionReason",
+      "type": "boolean",
+      "required": false,
+      "description": "When true, your product requires a reason on every entry. OODS Foundry keeps the setting. Your product checks the reason.",
+      "default": false
     },
     {
-      name: 'trackActorId',
-      type: 'boolean',
-      required: false,
-      description: 'When true, actor_id is captured on each transition.',
-      default: true,
-    },
-  ] as const,
+      "name": "trackActorId",
+      "type": "boolean",
+      "required": false,
+      "description": "When true, your product records who made each change. OODS Foundry keeps the setting. The audit display can show actor_id when the entry has no actor name.",
+      "default": true
+    }
+  ],
 
   schema: {
     audit_log: {

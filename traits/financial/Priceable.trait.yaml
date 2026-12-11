@@ -1,6 +1,6 @@
 trait:
   name: Priceable
-  version: 1.0.1
+  version: 1.0.2
   description: |
     Introduces monetization metadata with currency handling, pricing models, and billing cadence semantics.
   category: financial
@@ -22,7 +22,9 @@ parameters:
   - name: defaultCurrency
     type: string
     required: false
-    description: Currency preselected when authoring pricing information.
+    description: |
+      Currency preselected when authoring pricing information.
+      Generated forms do not use this parameter: they show each record's own currency.
     default: USD
     validation:
       enumFromParameter: supportedCurrencies

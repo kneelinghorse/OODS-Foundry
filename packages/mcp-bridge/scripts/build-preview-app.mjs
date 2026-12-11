@@ -51,9 +51,11 @@ async function buildRuntime(includeAxe) {
       `globalThis.__oodsRuntime = { ${specifiers.map((specifier, index) => `${JSON.stringify(specifier)}: esm(m${index})`).join(', ')} };`,
       '',
     ].join('\n'));
+    // s262 (1942): no tsconfig, so the root's `@oods/*` source paths, which this package inherits, do not apply: every
+    // @oods package resolves to the build a generated app installs, and the component contracts are bundled once.
     const result = await esbuild.build({
       absWorkingDir: PACKAGE_ROOT, entryPoints: [entry], bundle: true, write: false, format: 'iife', platform: 'browser', target: 'es2022',
-      minify: true, sourcemap: false, legalComments: 'none', logLevel: 'warning',
+      minify: true, sourcemap: false, legalComments: 'none', logLevel: 'warning', tsconfigRaw: '{}',
       define: { 'process.env.NODE_ENV': '"production"', __VUE_OPTIONS_API__: 'true', __VUE_PROD_DEVTOOLS__: 'false', __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false' },
     });
     return { specifiers, script: result.outputFiles[0].text };

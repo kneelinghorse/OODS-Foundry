@@ -14,14 +14,21 @@ export interface FilterableTraitParameters {
   filterMode?: 'immediate' | 'batch';
   /**
    * Maximum number of simultaneous active filters. 0 means unlimited.
+   * Generated screens do not use this parameter: a generated list filters by at most one field.
+   *
    */
   maxActiveFilters?: number;
   /**
    * Whether to display a badge showing the number of active filters.
+   * Generated screens do not use this parameter: a generated filter panel shows the number of
+   * active filters whenever any are active.
+   *
    */
   showFilterCount?: boolean;
   /**
    * Whether filter panel sections can be collapsed individually.
+   * Generated screens do not use this parameter: their filter sections cannot be collapsed.
+   *
    */
   collapsible?: boolean;
 }

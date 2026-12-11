@@ -151,7 +151,8 @@ export function renderSchema(schema: Schema, file: string, sources: ToolSpecSour
     return `Reference: ${link(targetFile)} (${json(pointer)}).\n\n${renderSchema(target as Schema, targetFile, sources, label, inheritedRequired, [...stack, identity])}`;
   }
   if (schema.description) lines.push(schema.description, '');
-  const required = new Set([...inheritedRequired, ...(schema.required ?? [])]);
+  const soleBranchRequired = schema.oneOf?.length === 1 ? schema.oneOf[0].required ?? [] : [];
+  const required = new Set([...inheritedRequired, ...(schema.required ?? []), ...soleBranchRequired]);
   if (Object.keys(schema.properties ?? {}).length) {
     lines.push('| Parameter / field | Type | Required in this branch | Default | Description / constraints |', '|---|---|---|---|---|');
     for (const [name, property] of Object.entries(schema.properties!)) {

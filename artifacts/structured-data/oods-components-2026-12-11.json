@@ -8,7 +8,7 @@
     "approvedRuntimeCensus": null,
     "classificationStatus": "proposed-awaiting-approval"
   },
-  "generatedAt": "2026-12-10T10:13:58Z",
+  "generatedAt": "2026-12-11T18:48:46Z",
   "stats": {
     "componentCount": 114,
     "traitCount": 56,
@@ -19449,7 +19449,7 @@
     },
     {
       "name": "Assessable",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "description": "Records what an assessment concluded about a record — its result state — as something other than a\nverdict colour.\n\nA result is not binary. An accessibility engine returns four kinds of answer for every rule on every\npage: it found a violation, it found nothing wrong, it could not decide and a person must look, or the\nrule does not apply there. A fifth is the one engines drop: the check never ran. Lighthouse carries the\nsame shape as score display modes (binary, manual, notApplicable, error). A real capture run records\nall four axe answers — violations as items, and needs-review, passing and not-applicable as page-level\ncounts (28, 2,029 and 1,531) — and Deque warns that implementations drop the incomplete ones. That is\nwhy this is its own trait rather than a Stateful state set: it is not a lifecycle a record moves\nthrough, it is what one reading concluded, and the non-verdicts are the part most often lost.\n\nThe rule that matters is visual. A result state renders as its OWN visual family, never the severity\nfamily: never red, never green, never scored. The moment \"needs review\" looks like a failure, someone\nreports it as one; the moment \"passed\" looks like a success badge, a count of 2,029 passes reads as a\ngrade. The composer enforces it (`enforceResultStateFamily`): every StatusBadge or Badge bound to\n`result_state` carries the result tone from @oods/component-contracts, and a component that cannot\ncarry a tone is refused (OODS-V211). A spec fails if any theme scope resolves that tone to a severity\ncolour.\n\nThe field is `result_state`, not `status`, so an object can carry a lifecycle through Stateful and a\nresult through this trait without the two colliding (the Supersedable precedent). Severity is a\nseparate fact about a violation (Finding.impact) and is never folded into the result state.\n\nArtifact assessments also record measured (the measurement ran), measured_zero (it ran and found\nnone) and unknown (the historical record contains no result). A zero is evidence of measurement,\nnever a missing check. These states use the same neutral family and carry no inferred grade.\n\nNot adopted, with the reason: low-confidence (no capture artifact carries a confidence for a result; the\nConfidence-bearing trait is not authored until a screen needs it); Lighthouse's informative (it states\nno verdict and no capture record carries one); any numeric score (a score is a verdict colour in another\nform).",
       "category": "core",
       "tags": [
@@ -19507,7 +19507,7 @@
           "name": "recordedStates",
           "type": "string[]",
           "required": true,
-          "description": "The result states the source of truth writes as items. Current capture evidence writes violations\nand needs-review items; historical counts alone never become invented findings. Artifact indices\ndeclare measured results separately from their absence.\n",
+          "description": "The result states this object's records carry: violation, passed, needs_review, not_applicable,\nnot_measured, measured, measured_zero or unknown. A Finding, for example, records only violation and\nneeds_review. OODS Foundry keeps the list as declared and does not check records against it.\n",
           "default": [
             "violation",
             "passed",
@@ -21484,7 +21484,7 @@
     },
     {
       "name": "Classifiable",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "description": "A record's categories and tags, in taxonomy, tag or hybrid mode, as the product keeps them. A list row shows the primary category. The detail page has a Classification section. The form has a category input, a tags input and a mode select and saves nothing. Your product curates, moderates and limits tags and stores the taxonomy. OODS Foundry keeps those settings without applying them.",
       "category": "core",
       "tags": [
@@ -21546,7 +21546,7 @@
             "hybrid"
           ],
           "default": "hybrid",
-          "description": "taxonomy = hierarchical only, tag = folksonomy only, hybrid = WordPress three-table pattern.\n"
+          "description": "How your product classifies records: taxonomy (categories in a hierarchy), tag (freeform tags) or hybrid (both). A generated form's Mode select starts at this mode, and the form shows a category input and a tags input in every mode.\n"
         },
         {
           "name": "hierarchy_storage_model",
@@ -23625,8 +23625,8 @@
     },
     {
       "name": "EncodingColor",
-      "version": "0.2.1",
-      "description": "Maps a data field to chromatic encodings using governed palettes and\nredundant channels to fulfill RDV.4 accessibility equivalence rules.",
+      "version": "0.2.2",
+      "description": "Maps a data field to color using a governed palette and records a\nredundant encoding.",
       "category": "viz.encoding",
       "tags": [
         "viz",
@@ -23735,7 +23735,7 @@
           "name": "minContrast",
           "type": "number",
           "required": false,
-          "description": "Minimum contrast ratio enforced between adjacent categories.",
+          "description": "Target contrast ratio between adjacent categories, recorded in the encoding definition.",
           "default": 4.5,
           "validation": {
             "minimum": 3,
@@ -23799,7 +23799,7 @@
         "viz_encoding_color_min_contrast": {
           "type": "number",
           "required": false,
-          "description": "Minimum enforced contrast ratio between adjacent categories.",
+          "description": "Target contrast ratio between adjacent categories, recorded in the encoding definition.",
           "defaultFromParameter": "minContrast",
           "validation": {
             "minimum": 3,
@@ -23810,7 +23810,7 @@
           "type": "string",
           "required": false,
           "description": "Natural language summary for fallback narratives.",
-          "default": "Uses governed palette with redundant encodings per RDV.4."
+          "default": "Uses a governed palette with a redundant encoding."
         }
       },
       "semantics": {
@@ -23872,7 +23872,7 @@
         "maturity": "alpha",
         "accessibility": {
           "rule_reference": "A11Y-R-01",
-          "notes": "Requires redundant encoding + 4.5:1 contrast for adjacent hues."
+          "notes": "For a color field, A11Y-R-01 checks for shape or detail encoding, or a ready table with a column for the field."
         },
         "regionsUsed": [
           "detail",
@@ -23880,7 +23880,7 @@
           "list"
         ],
         "references": [
-          "RDV.4 Validation of Accessibility Equivalence in Trait-Driven Visualization Systems",
+          "OODS Foundry accessibility equivalence rule A11Y-R-01",
           "RDS.7 Trait-Driven Visualization System Specification (v0.1)"
         ]
       },
@@ -24741,8 +24741,8 @@
     },
     {
       "name": "Filterable",
-      "version": "1.0.1",
-      "description": "Adds multi-facet filtering to list and collection views. Filterable injects a filter panel\ninto the sidebar or header region, wires filter state to the data layer, and provides\nsemantic token mappings for consistent filter UI styling across brands.\n\nFilters are defined as an array of filter descriptors, each specifying a field, operator,\nand available values. Active filters are tracked separately for apply/clear lifecycle.\nThe trait supports both immediate-apply and batch-apply modes for UX flexibility.",
+      "version": "1.0.2",
+      "description": "Adds multi-facet filtering to list and collection views. Filterable injects a filter panel\ninto the sidebar or header region, wires filter state to the data layer, and provides\nsemantic token mappings for consistent filter UI styling across brands.\n\nFilters are defined as an array of filter descriptors, each specifying a field, operator,\nand available values. Active filters are tracked separately for apply/clear lifecycle.\nThe trait supports both immediate-apply and batch-apply modes for UX flexibility.\nA generated list screen filters by at most one field, with one select, applied at once.",
       "category": "behavioral",
       "tags": [
         "filtering",
@@ -24799,7 +24799,7 @@
           "name": "maxActiveFilters",
           "type": "number",
           "required": false,
-          "description": "Maximum number of simultaneous active filters. 0 means unlimited.",
+          "description": "Maximum number of simultaneous active filters. 0 means unlimited.\nGenerated screens do not use this parameter: a generated list filters by at most one field.\n",
           "default": 0,
           "validation": {
             "minimum": 0,
@@ -24810,14 +24810,14 @@
           "name": "showFilterCount",
           "type": "boolean",
           "required": false,
-          "description": "Whether to display a badge showing the number of active filters.",
+          "description": "Whether to display a badge showing the number of active filters.\nGenerated screens do not use this parameter: a generated filter panel shows the number of\nactive filters whenever any are active.\n",
           "default": true
         },
         {
           "name": "collapsible",
           "type": "boolean",
           "required": false,
-          "description": "Whether filter panel sections can be collapsed individually.",
+          "description": "Whether filter panel sections can be collapsed individually.\nGenerated screens do not use this parameter: their filter sections cannot be collapsed.\n",
           "default": true
         }
       ],
@@ -24893,7 +24893,7 @@
         ],
         "maturity": "stable",
         "accessibility": {
-          "keyboard": "FilterPanel supports full keyboard navigation:\n- Tab to move between filter controls\n- Enter/Space to toggle selections\n- Escape to collapse an open dropdown\n- In batch mode, Tab to Apply button, Enter to submit\n",
+          "keyboard": "FilterPanel supports full keyboard navigation:\n- Tab to move between filter controls\n- Enter/Space to toggle selections\n- Escape to collapse an open dropdown\n- On a generated list, choosing a filter value applies it immediately\n",
           "screenreader": "Filter panel is announced with role=\"region\" and aria-label=\"Filters\".\nActive filter changes are announced via aria-live when filters change.\nClear-all button is announced as \"Clear all filters\".\n"
         },
         "regionsUsed": [
@@ -25487,8 +25487,8 @@
     },
     {
       "name": "Labelled",
-      "version": "2.0.1",
-      "description": "Canonical label, description, and placeholder copy for authored objects.\nLabelled is a foundational content trait used by Organization, Product,\nRelationship, and other core objects to provide consistent text display\nacross all view contexts.\n\nSupports configurable length constraints, required/optional description,\nand copy variants (e.g., primary, short, formal) for context-sensitive\ntext rendering.",
+      "version": "2.0.2",
+      "description": "Canonical label, description, and placeholder copy for authored objects.\nLabelled is a foundational content trait used by Organization, Product,\nRelationship, and other core objects to provide consistent text display\nacross all view contexts.\n\nSupports configurable length constraints, required/optional description,\nand copy variants (e.g., primary, short, formal) for context-sensitive\ntext rendering. Generated screens apply the length limits and the required\ndescription, and do not use copy variants.",
       "category": "content",
       "tags": [
         "label",
@@ -25608,7 +25608,7 @@
           "name": "copyVariants",
           "type": "string[]",
           "required": false,
-          "description": "Named copy variants available for context-sensitive rendering.\n\"primary\" is the default label. Additional variants (e.g., \"short\", \"formal\")\ncan be used for list truncation, exports, or formal documents.\n",
+          "description": "Named copy variants available for context-sensitive rendering.\n\"primary\" is the default label. Additional variants (e.g., \"short\", \"formal\")\ncan be used for list truncation, exports, or formal documents.\nGenerated screens do not use this parameter and show no copy variant.\n",
           "default": [
             "primary"
           ]
@@ -27954,7 +27954,7 @@
     },
     {
       "name": "MarkArea",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "description": "Canonical area mark for cumulative totals and ranges. Fills the region\nbetween the series baseline and value curve with configurable opacity and\ninterpolation.",
       "category": "viz.mark",
       "tags": [
@@ -28010,7 +28010,7 @@
           "name": "chart",
           "type": "object",
           "required": false,
-          "description": "Read-only chart rendered by public viz_render during code generation. Payment events retain the Subscription projection. Record-array charts bind a declared object array and use authored sampleRows to seed generated sample records, with no separate generated chart series. Edge-array charts bind a declared neighborhood array: sorted distinct node ids, row-ordered directed links, optional bidirectional reverse links deduplicated by ordered pair, without numeric values or groups. Static SVG assets are keyed by seed record identity; consumers can replace the typed svg prop. One distinct chart declaration is supported per generated object; repeated identical projections share the same asset."
+          "description": "A read-only chart that code generation draws with viz_render. With source payment-events, it draws each entry of the record's payment_history by its at and amount, whatever dateFields and amountField name, and its description calls them the subscription's payments. With source record-array, it draws the rows of a declared object array (dataField), and generated sample records take those rows from sampleRows. Each seed record gets its own static SVG, which an app can replace through the typed svg prop. A generated object takes one distinct chart declaration; identical declarations share one SVG."
         },
         {
           "name": "title",
@@ -28081,7 +28081,7 @@
           "name": "tension",
           "type": "number",
           "required": false,
-          "description": "Curve tension applied when using monotone interpolation.",
+          "description": "Default for each record's viz_area_tension field, from 0 to 1. Charts OODS Foundry draws do not use it: tension shapes only cardinal and bundle curves, and this trait's curves are linear, monotone and step.",
           "default": 0.3,
           "validation": {
             "minimum": 0,
@@ -28139,7 +28139,7 @@
         "viz_area_tension": {
           "type": "number",
           "required": false,
-          "description": "Curve tension applied when smoothing.",
+          "description": "Recorded curve tension from 0 to 1. Tension applies to cardinal and bundle curves. This trait supports linear, monotone and step curves.",
           "defaultFromParameter": "tension",
           "validation": {
             "minimum": 0,
@@ -28241,7 +28241,7 @@
     },
     {
       "name": "MarkBar",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "description": "Canonical rectangular mark for magnitude comparisons. Supports stacked\nor grouped categories and enforces RDS.7 accessibility requirements for\nredundant encodings.",
       "category": "viz.mark",
       "tags": [
@@ -28310,7 +28310,7 @@
           "name": "chart",
           "type": "object",
           "required": false,
-          "description": "Read-only chart rendered by public viz_render during code generation. Payment events retain the Subscription projection. Record-array charts bind a declared object array and use authored sampleRows to seed generated sample records, with no separate generated chart series. Edge-array charts bind a declared neighborhood array: sorted distinct node ids, row-ordered directed links, optional bidirectional reverse links deduplicated by ordered pair, without numeric values or groups. Static SVG assets are keyed by seed record identity; consumers can replace the typed svg prop. One distinct chart declaration is supported per generated object; repeated identical projections share the same asset."
+          "description": "A read-only chart that code generation draws with viz_render. With source payment-events, it draws each entry of the record's payment_history by its at and amount, whatever dateFields and amountField name, and its description calls them the subscription's payments. With source record-array, it draws the rows of a declared object array (dataField), and generated sample records take those rows from sampleRows. Each seed record gets its own static SVG, which an app can replace through the typed svg prop. A generated object takes one distinct chart declaration; identical declarations share one SVG."
         },
         {
           "name": "title",
@@ -28551,7 +28551,7 @@
     },
     {
       "name": "MarkGraph",
-      "version": "0.1.2",
+      "version": "0.1.4",
       "description": "Read-only force graph over a declared neighborhood edge array, rendered by public viz_render.",
       "category": "viz.mark",
       "tags": [
@@ -28579,7 +28579,7 @@
           "name": "chart",
           "type": "object",
           "required": false,
-          "description": "Read-only chart rendered by public viz_render during code generation. Payment events retain the Subscription projection. Record-array charts bind a declared object array and use authored sampleRows to seed generated sample records, with no separate generated chart series. Edge-array charts bind a declared neighborhood array: sorted distinct node ids, row-ordered directed links, optional bidirectional reverse links deduplicated by ordered pair, without numeric values or groups. Static SVG assets are keyed by seed record identity; consumers can replace the typed svg prop. One distinct chart declaration is supported per generated object; repeated identical projections share the same asset."
+          "description": "A read-only chart that code generation draws with viz_render. With source edge-array, it draws a network from a declared array of links (dataField): distinct node IDs in sorted order and one directed link per ordered pair. It includes the reverse pair for bidirectional rows. Links carry no values or groups. Each seed record gets its own static SVG, which an app can replace through the typed svg prop. A generated object takes one distinct chart declaration; identical declarations share one SVG."
         },
         {
           "name": "title",
@@ -28637,7 +28637,7 @@
     },
     {
       "name": "MarkLine",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "description": "Canonical line mark for trends, rates, and progressions. Encodes values as\nconnected segments with configurable curve smoothing and join policies.",
       "category": "viz.mark",
       "tags": [
@@ -28706,7 +28706,7 @@
           "name": "chart",
           "type": "object",
           "required": false,
-          "description": "Read-only chart rendered by public viz_render during code generation. Payment events retain the Subscription projection. Record-array charts bind a declared object array and use authored sampleRows to seed generated sample records, with no separate generated chart series. Edge-array charts bind a declared neighborhood array: sorted distinct node ids, row-ordered directed links, optional bidirectional reverse links deduplicated by ordered pair, without numeric values or groups. Static SVG assets are keyed by seed record identity; consumers can replace the typed svg prop. One distinct chart declaration is supported per generated object; repeated identical projections share the same asset."
+          "description": "A read-only chart that code generation draws with viz_render. With source record-array, it draws the rows of a declared object array (dataField), and generated sample records take those rows from sampleRows. Each seed record gets its own static SVG, which an app can replace through the typed svg prop. A generated object takes one distinct chart declaration; identical declarations share one SVG."
         },
         {
           "name": "title",
@@ -28939,7 +28939,7 @@
     },
     {
       "name": "MarkPoint",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "description": "Canonical point mark for scatterplots and overlays. Encodes each datum as a\ndiscrete glyph with configurable shape, size, and fill semantics.",
       "category": "viz.mark",
       "tags": [
@@ -28995,7 +28995,7 @@
           "name": "chart",
           "type": "object",
           "required": false,
-          "description": "Read-only chart rendered by public viz_render during code generation. Payment events retain the Subscription projection. Record-array charts bind a declared object array and use authored sampleRows to seed generated sample records, with no separate generated chart series. Edge-array charts bind a declared neighborhood array: sorted distinct node ids, row-ordered directed links, optional bidirectional reverse links deduplicated by ordered pair, without numeric values or groups. Static SVG assets are keyed by seed record identity; consumers can replace the typed svg prop. One distinct chart declaration is supported per generated object; repeated identical projections share the same asset."
+          "description": "A read-only chart that code generation draws with viz_render. With source record-array, it draws the rows of a declared object array (dataField), and generated sample records take those rows from sampleRows. Each seed record gets its own static SVG, which an app can replace through the typed svg prop. A generated object takes one distinct chart declaration; identical declarations share one SVG."
         },
         {
           "name": "title",
@@ -29235,7 +29235,7 @@
         ],
         "accessibility": {
           "rule_reference": "A11Y-R-01",
-          "notes": "Provide redundant encoding (color, shape, or texture) per RDV.4."
+          "notes": "For a color field, A11Y-R-01 checks for shape or detail encoding, or a ready table with a column for the field."
         },
         "regionsUsed": [
           "detail",
@@ -29255,7 +29255,7 @@
     },
     {
       "name": "MarkRect",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "description": "Heatmap authoring over the existing MarkRect renderer",
       "category": "viz.mark",
       "tags": [
@@ -29291,7 +29291,7 @@
           "name": "chart",
           "type": "object",
           "required": false,
-          "description": "Read-only chart rendered by public viz_render during code generation. Payment events retain the Subscription projection. Record-array charts bind a declared object array and use authored sampleRows to seed generated sample records, with no separate generated chart series. Edge-array charts bind a declared neighborhood array: sorted distinct node ids, row-ordered directed links, optional bidirectional reverse links deduplicated by ordered pair, without numeric values or groups. Static SVG assets are keyed by seed record identity; consumers can replace the typed svg prop. One distinct chart declaration is supported per generated object; repeated identical projections share the same asset."
+          "description": "A read-only chart that code generation draws with viz_render. With source record-array, it draws the rows of a declared object array (dataField), and generated sample records take those rows from sampleRows. Each seed record gets its own static SVG, which an app can replace through the typed svg prop. A generated object takes one distinct chart declaration; identical declarations share one SVG."
         },
         {
           "name": "title",
@@ -29518,8 +29518,8 @@
     },
     {
       "name": "Pageable",
-      "version": "1.0.1",
-      "description": "Adds pagination controls to list and collection views. Pageable injects a pagination bar\ninto the footer region, wires page state to the data layer, and provides semantic token\nmappings for consistent pagination UI styling across brands.\n\nThe trait supports configurable page sizes, total item counts for page calculation,\nand both simple (prev/next) and full (goto page) navigation modes. Page state is managed\nvia the page and pageSize props, which the consuming layout binds to data offset/limit\nparameters or API pagination cursors.",
+      "version": "1.0.2",
+      "description": "Adds pagination controls to list and collection views. Pageable injects a pagination bar\ninto the footer region, wires page state to the data layer, and provides semantic token\nmappings for consistent pagination UI styling across brands.\n\nThe trait supports configurable page sizes, total item counts for page calculation,\nand both simple (prev/next) and full (goto page) navigation modes. Page state is managed\nvia the page and pageSize props, which the consuming layout binds to data offset/limit\nparameters or API pagination cursors. Generated lists show 10 items per page by default\nand have no page size dropdown or go-to-page input.",
       "category": "behavioral",
       "tags": [
         "pagination",
@@ -29553,7 +29553,7 @@
           "name": "defaultPageSize",
           "type": "number",
           "required": false,
-          "description": "Default number of items per page.",
+          "description": "Default number of items per page.\nGenerated screens do not use this parameter: their lists show 10 items per page unless\nyour app passes another page size.\n",
           "default": 25,
           "validation": {
             "minimum": 1,
@@ -29587,14 +29587,14 @@
           "name": "showGotoPage",
           "type": "boolean",
           "required": false,
-          "description": "Whether to display a \"go to page\" input for direct page navigation.",
+          "description": "Whether to display a \"go to page\" input for direct page navigation. Generated screens do not use this parameter and show no go-to-page input.",
           "default": false
         },
         {
           "name": "showItemRange",
           "type": "boolean",
           "required": false,
-          "description": "Whether to display the item range indicator (e.g., \"Showing 26-50 of 312\").\n",
+          "description": "Whether to display the item range indicator (e.g., \"Showing 26-50 of 312\").\nGenerated screens do not use this parameter: setting it to false does not hide their item range.\n",
           "default": true
         }
       ],
@@ -29692,7 +29692,7 @@
         ],
         "maturity": "stable",
         "accessibility": {
-          "keyboard": "PaginationBar supports full keyboard navigation:\n- Tab to move between page buttons, page size selector, and goto input\n- Enter/Space to activate a page button\n- Arrow keys to increment/decrement page in goto input\n- Home/End to jump to first/last page\n",
+          "keyboard": "PaginationBar supports full keyboard navigation:\n- Tab to move between available page buttons\n- Enter/Space to activate a page button\n",
           "screenreader": "Pagination bar uses nav role with aria-label=\"Pagination\".\nCurrent page announced via aria-current=\"page\".\nPage buttons announce their page number.\nItem range indicator reads \"Showing X to Y of Z items\".\nDisabled prev/next buttons announce as disabled.\n"
         },
         "regionsUsed": [
@@ -29949,7 +29949,7 @@
     },
     {
       "name": "Priceable",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "description": "Introduces monetization metadata with currency handling, pricing models, and billing cadence semantics.",
       "category": "financial",
       "tags": [
@@ -30014,7 +30014,7 @@
           "name": "defaultCurrency",
           "type": "string",
           "required": false,
-          "description": "Currency preselected when authoring pricing information.",
+          "description": "Currency preselected when authoring pricing information.\nGenerated forms do not use this parameter: they show each record's own currency.\n",
           "default": "USD",
           "validation": {
             "enumFromParameter": "supportedCurrencies"
@@ -32762,8 +32762,8 @@
     },
     {
       "name": "Searchable",
-      "version": "1.0.0",
-      "description": "Adds full-text search capability to list and collection views. Searchable injects a search\ninput into the header region, wires query state to the data layer, and provides semantic\ntoken mappings for consistent search UI styling across brands.\n\nThe trait supports placeholder text customization, debounce control for performance,\nand clear-on-escape behavior. Search state is managed via the searchQuery prop, which\nthe consuming layout binds to a data filter or API parameter.",
+      "version": "1.0.1",
+      "description": "Adds full-text search capability to list and collection views. Searchable injects a search\ninput into the header region, wires query state to the data layer, and provides semantic\ntoken mappings for consistent search UI styling across brands.\n\nThe trait supports placeholder text customization, debounce control for performance,\nand clear-on-escape behavior. Search state is managed via the searchQuery prop, which\nthe consuming layout binds to a data filter or API parameter. Generated list screens show\nthe placeholder in their search box, which has no debounce delay or minimum query length.",
       "category": "behavioral",
       "tags": [
         "search",
@@ -32813,7 +32813,7 @@
           "name": "debounceMs",
           "type": "number",
           "required": false,
-          "description": "Debounce delay in milliseconds before the search query is emitted.\nPrevents excessive re-renders or API calls while the user is typing.\n",
+          "description": "Debounce delay in milliseconds before the search query is emitted.\nPrevents excessive re-renders or API calls while the user is typing.\nGenerated screens do not use this parameter: their search boxes have no debounce delay.\n",
           "default": 300,
           "validation": {
             "minimum": 0,
@@ -32824,7 +32824,7 @@
           "name": "minQueryLength",
           "type": "number",
           "required": false,
-          "description": "Minimum number of characters before the search triggers.\nPrevents overly broad queries on large datasets.\n",
+          "description": "Minimum number of characters before the search triggers.\nPrevents overly broad queries on large datasets.\nGenerated screens do not use this parameter: their search boxes have no minimum length.\n",
           "default": 1,
           "validation": {
             "minimum": 0,
@@ -32835,7 +32835,7 @@
           "name": "clearable",
           "type": "boolean",
           "required": false,
-          "description": "Whether the search input shows a clear button when non-empty.",
+          "description": "Whether the search input shows a clear button when non-empty.\nGenerated screens do not use this parameter: a generated React or Vue search box always\nshows a clear button when it holds text, and an HTML one draws none of its own.\n",
           "default": true
         }
       ],
@@ -32895,7 +32895,7 @@
         "maturity": "stable",
         "accessibility": {
           "keyboard": "SearchInput supports full keyboard navigation:\n- Type to enter search query\n- Escape to clear the search input\n- Tab to move focus out of the search input\n",
-          "screenreader": "Search input is labelled with role=\"search\" and an accessible name.\nCurrent query state is announced via aria-live region on debounce completion.\nClear button is announced as \"Clear search\".\n"
+          "screenreader": "The search input has an accessible name.\nWhen displayed, the clear button is announced as \"Clear search\".\n"
         },
         "regionsUsed": [
           "list",
@@ -32921,7 +32921,7 @@
     },
     {
       "name": "Sortable",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "description": "Adds column sorting controls to list and table views. Sortable injects sort indicators\ninto the header region near column headers, wires sort state to the data layer, and\nprovides semantic token mappings for consistent sort UI styling across brands.\n\nThe trait supports single-column sorting with ascending/descending/none cycle.\nSort state is managed via sortField and sortDirection props, which the consuming layout\nbinds to data ordering parameters or API sort queries.",
       "category": "behavioral",
       "tags": [
@@ -32954,14 +32954,14 @@
           "name": "defaultSortField",
           "type": "string",
           "required": false,
-          "description": "The field name to sort by on initial load. Empty means no default sort.",
+          "description": "The field name to sort by on initial load. Empty means no default sort.\nA generated sort control starts with no sort applied, whatever this says.\n",
           "default": ""
         },
         {
           "name": "defaultSortDirection",
           "type": "string",
           "required": false,
-          "description": "Default sort direction on initial load.",
+          "description": "Default sort direction on initial load. A generated sort control starts with no sort applied, whatever this says.",
           "default": "asc",
           "validation": {
             "enum": [
@@ -33873,8 +33873,8 @@
     },
     {
       "name": "Taggable",
-      "version": "2.0.1",
-      "description": "Adds configurable tag management with guardrails for custom authoring, taxonomy alignment,\nand tag governance. Taggable supports both open tagging (user-defined) and controlled\nvocabularies (allow-list), with optional moderation workflows for tag quality control.\n\nTags are first-class metadata in OODS — they drive discovery, filtering, and cross-object\nrelationships. The trait provides per-tag governance metadata (creator, creation date,\nusage count) for taxonomy health monitoring, and optional synonym resolution to prevent\ntag fragmentation (e.g., \"javascript\" and \"js\" resolve to the same canonical tag).",
+      "version": "2.0.2",
+      "description": "Adds configurable tag management with guardrails for custom authoring, taxonomy alignment,\nand tag governance. Taggable supports both open tagging (user-defined) and controlled\nvocabularies (allow-list), with optional moderation workflows for tag quality control.\n\nTags are first-class metadata in OODS — they drive discovery, filtering, and cross-object\nrelationships. The trait provides per-tag governance metadata (creator, creation date,\nusage count) for taxonomy health monitoring, and optional synonym resolution to prevent\ntag fragmentation (e.g., \"javascript\" and \"js\" resolve to the same canonical tag).\n\nGenerated tag inputs are plain text inputs: they apply no allow list, tag limits,\nmoderation or synonym resolution.",
       "category": "behavioral",
       "tags": [
         "tagging",
@@ -33944,7 +33944,7 @@
           "name": "maxTags",
           "type": "number",
           "required": false,
-          "description": "Maximum number of tags that can be attached to an entity.",
+          "description": "Maximum number of tags that can be attached to an entity.\nGenerated tag inputs do not use this parameter: they set no limit on the number of tags.\n",
           "default": 10,
           "validation": {
             "minimum": 1,
@@ -33955,7 +33955,7 @@
           "name": "allowCustomTags",
           "type": "boolean",
           "required": false,
-          "description": "Whether editors may author tags outside of the approved allow list. When false,\nonly tags from allowedTags are permitted. When true with allowedTags present,\nthe allow list serves as suggestions rather than a constraint.\n",
+          "description": "Whether editors may author tags outside of the approved allow list. When false,\nonly tags from allowedTags are permitted. When true with allowedTags present,\nthe allow list serves as suggestions rather than a constraint.\nGenerated tag inputs do not use this parameter: they accept any tag.\n",
           "default": true
         },
         {
@@ -33983,7 +33983,7 @@
           "name": "tagMinLength",
           "type": "number",
           "required": false,
-          "description": "Minimum character length for a tag value. Prevents single-character or empty tags\nthat add noise to the taxonomy. Applied to both custom and allow-list tags.\n",
+          "description": "Minimum character length for a tag value. Prevents single-character or empty tags\nthat add noise to the taxonomy. Applied to both custom and allow-list tags.\nGenerated tag inputs do not use this parameter: they set no minimum length.\n",
           "default": 2,
           "validation": {
             "minimum": 1,
@@ -33994,7 +33994,7 @@
           "name": "tagMaxLength",
           "type": "number",
           "required": false,
-          "description": "Maximum character length for a tag value. Prevents excessively long tags that\nbreak UI layouts and reduce readability.\n",
+          "description": "Maximum character length for a tag value. Prevents excessively long tags that\nbreak UI layouts and reduce readability.\nGenerated tag inputs do not use this parameter: they set no maximum length.\n",
           "default": 64,
           "validation": {
             "minimum": 1,
@@ -34012,7 +34012,7 @@
           "name": "synonymResolution",
           "type": "string",
           "required": false,
-          "description": "Controls how synonym/alias tags are handled:\n- none: No synonym resolution. Tags are stored as-is.\n- suggest: When a tag matches a known synonym, the UI suggests the canonical form\n  but allows the original.\n- auto: Tags matching known synonyms are automatically replaced with the canonical\n  form on save. Requires a synonym map in tag_metadata.\n",
+          "description": "Controls how synonym/alias tags are handled:\n- none: No synonym resolution. Tags are stored as-is.\n- suggest: When a tag matches a known synonym, the UI suggests the canonical form\n  but allows the original.\n- auto: Tags matching known synonyms are automatically replaced with the canonical\n  form on save. Requires a synonym map in tag_metadata.\nGenerated screens do not use this parameter: they neither suggest nor replace synonyms.\n",
           "default": "none",
           "validation": {
             "enum": [

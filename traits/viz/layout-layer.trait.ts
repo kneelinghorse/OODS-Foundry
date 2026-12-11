@@ -3,7 +3,7 @@ import type { TraitDefinition } from '../../src/core/trait-definition.ts';
 const LayoutLayerTrait: TraitDefinition = {
   trait: {
     name: 'LayoutLayer',
-    version: '0.1.0',
+    version: '0.2.0',
     description: 'Controls sequencing and blending of layered mark definitions.',
     category: 'viz.layout',
     tags: ['viz', 'layout', 'layer', 'composition'],

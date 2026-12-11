@@ -28,9 +28,12 @@ describe('canonical payment-chart trait projection', () => {
     const areaDeclaration = structuredClone(publicDeclaration);
     areaDeclaration.title = 'MarkAreaChartDeclaration';
     // The graph-only edge source must never become a valid area declaration.
+    const [edges] = areaDeclaration.oneOf.filter((branch: any) => branch.properties.source.const === 'edge-array');
     areaDeclaration.oneOf = areaDeclaration.oneOf.filter((branch: any) => branch.properties.source.const !== 'edge-array');
     expect(areaDeclaration.oneOf.map((branch: any) => branch.properties.source.const)).toEqual(['payment-events', 'record-array']);
     for (const branch of areaDeclaration.oneOf) branch.properties.chartType = { const: 'area' };
+    // s262 (next step 1946): a Mark trait's words name only the sources it accepts.
+    areaDeclaration.description = areaDeclaration.description.replace(` ${edges.description}`, '');
     expect(read('schemas/traits/mark-area.parameters.schema.json').properties.chart).toEqual(areaDeclaration);
     await expect(resolver().resolveReferences([{ name: 'viz/MarkArea', parameters: { chart: { ...chart, minorUnits: 0 } } }])).rejects.toThrow('TE-0203: must be > 0');
   });
@@ -47,9 +50,18 @@ describe('canonical payment-chart trait projection', () => {
     for (const [mark, admitted] of Object.entries(sources)) {
       const declaration = structuredClone(publicDeclaration);
       declaration.title = `Mark${mark[0]!.toUpperCase()}${mark.slice(1)}ChartDeclaration`;
+      // s262 (next step 1946): the public words name each source in its branch's own sentence; a Mark trait's words
+      // are the public words without the sentences of the sources its schema refuses, so they name only what it accepts.
+      for (const branch of declaration.oneOf) {
+        expect(declaration.description, branch.properties.source.const).toContain(` ${branch.description}`);
+        if (!admitted.includes(branch.properties.source.const)) declaration.description = declaration.description.replace(` ${branch.description}`, '');
+      }
       declaration.oneOf = declaration.oneOf.filter((branch: any) => admitted.includes(branch.properties.source.const));
       for (const branch of declaration.oneOf) branch.properties.chartType = { const: chartTypes[mark as keyof typeof chartTypes] };
       expect(read(`schemas/traits/mark-${mark}.parameters.schema.json`).properties.chart, mark).toEqual(declaration);
+      for (const refused of ['payment-events', 'record-array', 'edge-array'].filter(source => !admitted.includes(source))) {
+        expect(declaration.description, mark).not.toContain(refused);
+      }
     }
   });
 });

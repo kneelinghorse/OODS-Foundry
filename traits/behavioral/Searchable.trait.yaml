@@ -1,6 +1,6 @@
 trait:
   name: Searchable
-  version: 1.0.0
+  version: 1.0.1
   description: |
     Adds full-text search capability to list and collection views. Searchable injects a search
     input into the header region, wires query state to the data layer, and provides semantic
@@ -8,7 +8,8 @@ trait:
 
     The trait supports placeholder text customization, debounce control for performance,
     and clear-on-escape behavior. Search state is managed via the searchQuery prop, which
-    the consuming layout binds to a data filter or API parameter.
+    the consuming layout binds to a data filter or API parameter. Generated list screens show
+    the placeholder in their search box, which has no debounce delay or minimum query length.
   category: behavioral
   tags:
     - search
@@ -29,6 +30,7 @@ parameters:
     description: |
       Debounce delay in milliseconds before the search query is emitted.
       Prevents excessive re-renders or API calls while the user is typing.
+      Generated screens do not use this parameter: their search boxes have no debounce delay.
     default: 300
     validation:
       minimum: 0
@@ -40,6 +42,7 @@ parameters:
     description: |
       Minimum number of characters before the search triggers.
       Prevents overly broad queries on large datasets.
+      Generated screens do not use this parameter: their search boxes have no minimum length.
     default: 1
     validation:
       minimum: 0
@@ -48,7 +51,10 @@ parameters:
   - name: clearable
     type: boolean
     required: false
-    description: Whether the search input shows a clear button when non-empty.
+    description: |
+      Whether the search input shows a clear button when non-empty.
+      Generated screens do not use this parameter: a generated React or Vue search box always
+      shows a clear button when it holds text, and an HTML one draws none of its own.
     default: true
 
 schema:
@@ -126,9 +132,8 @@ metadata:
       - Escape to clear the search input
       - Tab to move focus out of the search input
     screenreader: |
-      Search input is labelled with role="search" and an accessible name.
-      Current query state is announced via aria-live region on debounce completion.
-      Clear button is announced as "Clear search".
+      The search input has an accessible name.
+      When displayed, the clear button is announced as "Clear search".
   regionsUsed:
     - list
     - detail

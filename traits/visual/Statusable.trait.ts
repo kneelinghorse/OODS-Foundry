@@ -14,7 +14,7 @@ export type StatusTone = (typeof STATUS_TONES)[number];
 const StatusableTrait = {
   trait: {
     name: 'Statusable',
-    version: '1.0.2',
+    version: '1.0.4',
     description:
       'Semantic status presentation layer that maps business statuses to visual tones, ' +
       'design tokens, and badge/banner rendering. Distinct from Stateful — Stateful governs ' +
@@ -25,32 +25,39 @@ const StatusableTrait = {
 
   parameters: [
     {
-      name: 'domains',
-      type: 'string[]',
-      required: true,
-      description:
-        'Domain identifiers whose statuses this object participates in ' +
-        '(e.g., "subscription", "invoice", "ticket").',
-      default: ['subscription'],
+      "name": "domains",
+      "type": "string[]",
+      "required": true,
+      "description": "The domains named in the status table. The shared component table has two domains, subscription and invoice.",
+      "default": [
+        "subscription"
+      ]
     },
     {
-      name: 'toneAliases',
-      type: 'object',
-      required: false,
-      description:
-        'Custom alias map for inferring tones from token path segments. ' +
-        'Merged with built-in aliases.',
-      default: {},
+      "name": "toneAliases",
+      "type": "Record<string, StatusTone>",
+      "required": false,
+      "description": "The tone aliases your product uses for status values. OODS Foundry keeps the setting.",
+      "default": {}
     },
     {
-      name: 'defaultTone',
-      type: 'string',
-      required: false,
-      description: 'Fallback tone when a status cannot be resolved in the registry.',
-      default: 'neutral' as StatusTone,
-      validation: { enum: STATUS_TONES },
-    },
-  ] as const,
+      "name": "defaultTone",
+      "type": "StatusTone",
+      "required": false,
+      "description": "The tone your product chooses for an unknown status. OODS Foundry keeps the setting. The shared component table uses neutral.",
+      "default": "neutral",
+      "validation": {
+        "enum": [
+          "neutral",
+          "info",
+          "accent",
+          "success",
+          "warning",
+          "critical"
+        ]
+      }
+    }
+  ],
 
   schema: {
     status: {

@@ -75,9 +75,11 @@ async function main() {
       } else entryPoints[name] = entry.specifier;
     }
     entryPoints[STYLES.file.replace(/\.css$/, '')] = STYLES.specifier;
+    // s262 (1942): no tsconfig, so the root's `@oods/*` source paths, which this package inherits, do not apply: every
+    // @oods package resolves to its dist, as above, and the component contracts are bundled once.
     const result = await esbuild.build({
       absWorkingDir: PACKAGE_ROOT, entryPoints, bundle: true, splitting: true, format: 'esm', platform: 'browser', target: 'es2022',
-      outdir: out, minify: true, sourcemap: false, metafile: true, logLevel: 'warning', legalComments: 'none', plugins: [liveTokens],
+      outdir: out, minify: true, sourcemap: false, metafile: true, logLevel: 'warning', legalComments: 'none', plugins: [liveTokens], tsconfigRaw: '{}',
       define: { 'process.env.NODE_ENV': '"production"', __VUE_OPTIONS_API__: 'true', __VUE_PROD_DEVTOOLS__: 'false', __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false' },
     });
     const files = {};

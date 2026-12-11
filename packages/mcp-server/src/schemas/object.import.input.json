@@ -89,7 +89,7 @@
         "importId": {
           "type": "string",
           "minLength": 1,
-          "description": "Content-addressed import id from draft. Required by show and apply."
+          "description": "Content-addressed import id from draft. Required by apply."
         },
         "objects": {
           "type": "array",
@@ -111,7 +111,7 @@
                   "type": "string",
                   "minLength": 1
                 },
-                "description": "Explicitly accepted proposal ids from show; omitted means no traits."
+                "description": "Explicitly accepted proposal ids from object_import_read (action: show); omitted means no traits."
               },
               "currencies": {
                 "type": "object",
@@ -232,7 +232,7 @@
     "importId": {
       "type": "string",
       "minLength": 1,
-      "description": "Content-addressed import id from draft. Required by show and apply."
+      "description": "Content-addressed import id from draft. Required by apply."
     },
     "objects": {
       "type": "array",
@@ -254,7 +254,7 @@
               "type": "string",
               "minLength": 1
             },
-            "description": "Explicitly accepted proposal ids from show; omitted means no traits."
+            "description": "Explicitly accepted proposal ids from object_import_read (action: show); omitted means no traits."
           },
           "currencies": {
             "type": "object",

@@ -1,7 +1,7 @@
 // Auto-generated from traits/mark-area.parameters.schema.json. Do not edit manually.
 
 /**
- * Read-only chart rendered by public viz_render during code generation. Payment events retain the Subscription projection. Record-array charts bind a declared object array and use authored sampleRows to seed generated sample records, with no separate generated chart series. Edge-array charts bind a declared neighborhood array: sorted distinct node ids, row-ordered directed links, optional bidirectional reverse links deduplicated by ordered pair, without numeric values or groups. Static SVG assets are keyed by seed record identity; consumers can replace the typed svg prop. One distinct chart declaration is supported per generated object; repeated identical projections share the same asset.
+ * A read-only chart that code generation draws with viz_render. With source payment-events, it draws each entry of the record's payment_history by its at and amount, whatever dateFields and amountField name, and its description calls them the subscription's payments. With source record-array, it draws the rows of a declared object array (dataField), and generated sample records take those rows from sampleRows. Each seed record gets its own static SVG, which an app can replace through the typed svg prop. A generated object takes one distinct chart declaration; identical declarations share one SVG.
  */
 export type MarkAreaChartDeclaration =
   | {
@@ -134,7 +134,7 @@ export interface MarkAreaTraitParameters {
    */
   baseline?: 'zero' | 'min';
   /**
-   * Curve tension applied when using monotone interpolation.
+   * Default for each record's viz_area_tension field, from 0 to 1. Charts OODS Foundry draws do not use it: tension shapes only cardinal and bundle curves, and this trait's curves are linear, monotone and step.
    */
   tension?: number;
   chart?: MarkAreaChartDeclaration;

@@ -1,6 +1,6 @@
 trait:
   name: Pageable
-  version: 1.0.1
+  version: 1.0.2
   description: |
     Adds pagination controls to list and collection views. Pageable injects a pagination bar
     into the footer region, wires page state to the data layer, and provides semantic token
@@ -9,7 +9,8 @@ trait:
     The trait supports configurable page sizes, total item counts for page calculation,
     and both simple (prev/next) and full (goto page) navigation modes. Page state is managed
     via the page and pageSize props, which the consuming layout binds to data offset/limit
-    parameters or API pagination cursors.
+    parameters or API pagination cursors. Generated lists show 10 items per page by default
+    and have no page size dropdown or go-to-page input.
   category: behavioral
   tags:
     - pagination
@@ -21,7 +22,10 @@ parameters:
   - name: defaultPageSize
     type: number
     required: false
-    description: Default number of items per page.
+    description: |
+      Default number of items per page.
+      Generated screens do not use this parameter: their lists show 10 items per page unless
+      your app passes another page size.
     default: 25
     validation:
       minimum: 1
@@ -47,7 +51,7 @@ parameters:
   - name: showGotoPage
     type: boolean
     required: false
-    description: Whether to display a "go to page" input for direct page navigation.
+    description: Whether to display a "go to page" input for direct page navigation. Generated screens do not use this parameter and show no go-to-page input.
     default: false
 
   - name: showItemRange
@@ -55,6 +59,7 @@ parameters:
     required: false
     description: |
       Whether to display the item range indicator (e.g., "Showing 26-50 of 312").
+      Generated screens do not use this parameter: setting it to false does not hide their item range.
     default: true
 
 schema:
@@ -155,10 +160,8 @@ metadata:
   accessibility:
     keyboard: |
       PaginationBar supports full keyboard navigation:
-      - Tab to move between page buttons, page size selector, and goto input
+      - Tab to move between available page buttons
       - Enter/Space to activate a page button
-      - Arrow keys to increment/decrement page in goto input
-      - Home/End to jump to first/last page
     screenreader: |
       Pagination bar uses nav role with aria-label="Pagination".
       Current page announced via aria-current="page".

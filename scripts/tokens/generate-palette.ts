@@ -150,8 +150,8 @@ function presetTree(id: string, preset: PaletteSeeds['presets'][string]): TokenT
     $schema: 'https://design-tokens.org/dtcg/schema.json',
     $description: `${preset.description} It sets all ${Object.keys(roles).length} colour slots and all ${count(viz)} chart slots from one brand recipe (${preset.mode} roles and charts) over brand A's `
       + `${Object.keys(preset.themes).map((theme) => (theme === 'base' ? 'light' : theme)).join(' and ')} theme${Object.keys(preset.themes).length > 1 ? 's' : ''}; `
-      + 'every other slot starts from brand A. Load it as a starting point with brand.intake (action "template", from { "preset": '
-      + `"${id}" }), then validate and create the brand. Brand-relative: no color.brand.<id> wrapper, so it serves any brand.`,
+      + 'every other slot starts from brand A. Load it as a starting point with brand_read (action: template, from { "preset": '
+      + `"${id}" }), then check it with brand_read (action: validate) and create it with brand_create. Brand-relative: no color.brand.<id> wrapper, so it serves any brand.`,
     $extensions: { ods: { preset: { themes: preset.themes } } },
   };
   for (const [role, value] of Object.entries(roles)) put(tree, role, { $type: 'color', $value: css(value), $description: `${role}; ${SOURCE}.` });

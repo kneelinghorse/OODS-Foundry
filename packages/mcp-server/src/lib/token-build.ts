@@ -85,5 +85,5 @@ export function tokenCssHash(): string {
   return createHash('sha256').update(fs.readFileSync(path.join(tokenPackageRoot(), 'dist/css/tokens.css'))).digest('hex');
 }
 export function tokenCssReference(): string {
-  return `tokens.build#sha256:${tokenCssHash()}`;
+  return `tokens_build#sha256:${tokenCssHash()}`;
 }

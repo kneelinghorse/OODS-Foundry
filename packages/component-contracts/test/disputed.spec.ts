@@ -19,4 +19,10 @@ describe('retained audit and sorting obligations', () => {
     expect(seen).toEqual(['none', 'ascending', 'descending', 'none']); expect(state.field).toBe('price');
     expect(ariaSort(nextSort({ field: 'price', active: true, direction: 'desc' }, false))).toBe('ascending');
   });
+  it('reads an empty field or direction as not given, so the control always names a field, as HTML does', () => {
+    // s262 (1943): Sortable's defaultSortField is "" when there is no default sort, and generated lists pass it through.
+    expect(initialSort({ defaultSortField: '', sortableFields: ['sku'] })).toEqual({ field: 'sku', direction: 'asc', active: false });
+    expect(initialSort({ sortField: '', defaultSortField: '' }).field).toBe('name');
+    expect(initialSort({ sortField: '', defaultSortField: 'price', sortDirection: '', defaultSortDirection: 'desc' })).toEqual({ field: 'price', direction: 'desc', active: false });
+  });
 });

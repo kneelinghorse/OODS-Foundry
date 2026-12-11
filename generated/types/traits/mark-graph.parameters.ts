@@ -1,7 +1,7 @@
 // Auto-generated from traits/mark-graph.parameters.schema.json. Do not edit manually.
 
 /**
- * Read-only chart rendered by public viz_render during code generation. Payment events retain the Subscription projection. Record-array charts bind a declared object array and use authored sampleRows to seed generated sample records, with no separate generated chart series. Edge-array charts bind a declared neighborhood array: sorted distinct node ids, row-ordered directed links, optional bidirectional reverse links deduplicated by ordered pair, without numeric values or groups. Static SVG assets are keyed by seed record identity; consumers can replace the typed svg prop. One distinct chart declaration is supported per generated object; repeated identical projections share the same asset.
+ * A read-only chart that code generation draws with viz_render. With source edge-array, it draws a network from a declared array of links (dataField): distinct node IDs in sorted order and one directed link per ordered pair. It includes the reverse pair for bidirectional rows. Links carry no values or groups. Each seed record gets its own static SVG, which an app can replace through the typed svg prop. A generated object takes one distinct chart declaration; identical declarations share one SVG.
  */
 export type MarkGraphChartDeclaration = {
   chartType: 'force_graph';

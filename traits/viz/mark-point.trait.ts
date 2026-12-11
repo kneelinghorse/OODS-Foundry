@@ -3,73 +3,106 @@ import type { TraitDefinition } from '../../src/core/trait-definition.ts';
 const MarkPointTrait = {
   trait: {
     name: 'MarkPoint',
-    version: '0.2.2',
+    version: '0.2.3',
     description: 'Canonical point mark for scatterplots and overlays.',
     category: 'viz.mark',
     tags: ['viz', 'mark', 'point', 'distribution'],
   },
 
   parameters: [
-    {"name": "chart", "type": "object", "required": false, "description": "Read-only chart rendered by public viz_render during code generation. Payment events retain the Subscription projection. Record-array charts bind a declared object array and use authored sampleRows to seed generated sample records, with no separate generated chart series. Edge-array charts bind a declared neighborhood array: sorted distinct node ids, row-ordered directed links, optional bidirectional reverse links deduplicated by ordered pair, without numeric values or groups. Static SVG assets are keyed by seed record identity; consumers can replace the typed svg prop. One distinct chart declaration is supported per generated object; repeated identical projections share the same asset."},
-    {"name": "title", "type": "string", "required": false, "description": "Title for the bound chart and its accessible figure."},
-    {"name": "description", "type": "string", "required": false, "description": "Description of the bound chart measurements and units."},
-    {"name": "renderIntent", "type": "string", "required": false, "default": "{}", "description": "JSON-encoded Cartesian viz_render input fragment for the governed authoring recipes. Data rows remain a consumer operand."},
-    {"name": "previewSvg", "type": "string", "required": false, "description": "Static SVG returned by viz_render for the authored sample; omitted until a chart is rendered."},
-
     {
-      name: 'shape',
-      type: 'string',
-      required: false,
-      description: 'Glyph shape rendered for each data point.',
-      default: 'circle',
-      validation: {
-        enum: ['circle', 'square', 'diamond', 'triangle'],
-      },
+      "name": "chart",
+      "type": "object",
+      "required": false,
+      "description": "A read-only chart that code generation draws with viz_render. With source record-array, it draws the rows of a declared object array (dataField), and generated sample records take those rows from sampleRows. Each seed record gets its own static SVG, which an app can replace through the typed svg prop. A generated object takes one distinct chart declaration; identical declarations share one SVG."
     },
     {
-      name: 'size',
-      type: 'number',
-      required: false,
-      description: 'Default glyph area in square pixels.',
-      default: 48,
-      validation: {
-        minimum: 4,
-        maximum: 196,
-      },
+      "name": "title",
+      "type": "string",
+      "required": false,
+      "description": "Title for the bound chart and its accessible figure."
     },
     {
-      name: 'fill',
-      type: 'string',
-      required: false,
-      description: 'Fill strategy for glyph interior.',
-      default: 'solid',
-      validation: {
-        enum: ['solid', 'hollow'],
-      },
+      "name": "description",
+      "type": "string",
+      "required": false,
+      "description": "Description of the bound chart measurements and units."
     },
     {
-      name: 'strokeWidth',
-      type: 'number',
-      required: false,
-      description: 'Outline stroke width for hollow glyphs.',
-      default: 1,
-      validation: {
-        minimum: 0,
-        maximum: 6,
-      },
+      "name": "renderIntent",
+      "type": "string",
+      "required": false,
+      "default": "{}",
+      "description": "JSON-encoded Cartesian viz_render input fragment for the governed authoring recipes. Data rows remain a consumer operand."
     },
     {
-      name: 'opacity',
-      type: 'number',
-      required: false,
-      description: 'Default opacity applied to each point for overplotting.',
-      default: 0.85,
-      validation: {
-        minimum: 0.1,
-        maximum: 1,
-      },
+      "name": "previewSvg",
+      "type": "string",
+      "required": false,
+      "description": "Static SVG returned by viz_render for the authored sample; omitted until a chart is rendered."
     },
-  ] as const,
+    {
+      "name": "shape",
+      "type": "string",
+      "required": false,
+      "description": "Glyph shape rendered for each data point.",
+      "default": "circle",
+      "validation": {
+        "enum": [
+          "circle",
+          "square",
+          "diamond",
+          "triangle"
+        ]
+      }
+    },
+    {
+      "name": "size",
+      "type": "number",
+      "required": false,
+      "description": "Default glyph area in square pixels.",
+      "default": 48,
+      "validation": {
+        "minimum": 4,
+        "maximum": 196
+      }
+    },
+    {
+      "name": "fill",
+      "type": "string",
+      "required": false,
+      "description": "Fill strategy for glyph interior.",
+      "default": "solid",
+      "validation": {
+        "enum": [
+          "solid",
+          "hollow"
+        ]
+      }
+    },
+    {
+      "name": "strokeWidth",
+      "type": "number",
+      "required": false,
+      "description": "Outline stroke width for hollow glyphs.",
+      "default": 1,
+      "validation": {
+        "minimum": 0,
+        "maximum": 6
+      }
+    },
+    {
+      "name": "opacity",
+      "type": "number",
+      "required": false,
+      "description": "Default opacity applied to each point for overplotting.",
+      "default": 0.85,
+      "validation": {
+        "minimum": 0.1,
+        "maximum": 1
+      }
+    }
+  ],
 
   schema: {
     viz_mark_type: {
@@ -243,7 +276,7 @@ const MarkPointTrait = {
     conflicts_with: ['MarkBar', 'MarkLine', 'MarkArea'],
     accessibility: {
       rule_reference: 'A11Y-R-01',
-      notes: 'Provide redundant encoding (color, shape, or texture) per RDV.4.',
+      notes: 'For a color field, A11Y-R-01 checks for shape or detail encoding, or a ready table with a column for the field.',
     },
     regionsUsed: ['detail', 'form', 'list'],
     examples: ['ProfitVsRevenue', 'SLAHeatScatter'],

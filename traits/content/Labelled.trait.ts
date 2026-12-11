@@ -3,11 +3,52 @@ import type { TraitDefinition } from '../../src/core/trait-definition.ts';
 const LabelledTrait = {
   trait: {
     name: 'Labelled',
-    version: '1.0.0',
+    version: '2.0.2',
     description: 'Provides canonical label, description, and placeholder copy for authored objects.',
     category: 'content',
     tags: ['label', 'description', 'copy', 'metadata'],
   },
+
+  parameters: [
+    {
+      "name": "maxLabelLength",
+      "type": "number",
+      "required": false,
+      "description": "Maximum label length in generated text inputs.",
+      "default": 80,
+      "validation": {
+        "minimum": 1,
+        "maximum": 255
+      }
+    },
+    {
+      "name": "maxDescriptionLength",
+      "type": "number",
+      "required": false,
+      "description": "Maximum description length in generated text controls.",
+      "default": 160,
+      "validation": {
+        "minimum": 1,
+        "maximum": 1000
+      }
+    },
+    {
+      "name": "requireDescription",
+      "type": "boolean",
+      "required": false,
+      "description": "When true, generated forms require a description.\n",
+      "default": false
+    },
+    {
+      "name": "copyVariants",
+      "type": "string[]",
+      "required": false,
+      "description": "Named copy variants available for context-sensitive rendering.\n\"primary\" is the default label. Additional variants (e.g., \"short\", \"formal\")\ncan be used for list truncation, exports, or formal documents.\nGenerated screens do not use this parameter and show no copy variant.\n",
+      "default": [
+        "primary"
+      ]
+    }
+  ],
 
   schema: {
     label: {

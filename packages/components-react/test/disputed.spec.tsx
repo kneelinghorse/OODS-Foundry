@@ -21,6 +21,11 @@ describe('the last three retained component obligations', () => {
     expect(changed.mock.calls.map(([value]) => value)).toEqual([{ field: 'name', direction: 'asc', active: true }, { field: 'name', direction: 'desc', active: true }, { field: 'name', direction: 'asc', active: false }]);
     rerender(<SortIndicator sortField="price" sortActive sortDirection="desc" triStateSort={false} />); await user.click(screen.getByRole('button')); expect(screen.getByRole('columnheader').getAttribute('aria-sort')).toBe('ascending');
   });
+  it('names the first sortable field when Sortable has no default sort, as a generated list passes it', () => {
+    // s262 (1943): a generated list passes defaultSortField="" from Sortable's default; the control read ": none".
+    render(<SortIndicator defaultSortDirection="asc" defaultSortField="" sortableFields={['sku']} triStateSort />);
+    expect(screen.getByRole('button').textContent).toBe('sku: none'); expect(screen.getByRole('button').getAttribute('aria-label')).toBe('Sort sku');
+  });
   it.each([undefined, 8, 0, 'invalid'] as const)('matches InlineLabel truncation for maxLength=%s', maxLength => {
     const label = 'A sufficiently long timeline label which needs compact truncation';
     const { container } = render(<><InlineLabel label={label} maxLength={maxLength ?? 40} /><TimelineEntryLabel label={label} maxLength={maxLength} /></>);

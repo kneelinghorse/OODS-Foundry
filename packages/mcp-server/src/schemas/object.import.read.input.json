@@ -43,7 +43,7 @@
     "importId": {
       "type": "string",
       "minLength": 1,
-      "description": "Content-addressed import id from draft. Required by show and apply."
+      "description": "Content-addressed import id from object_import (action: draft). Required by show."
     },
     "object": {
       "type": "string",

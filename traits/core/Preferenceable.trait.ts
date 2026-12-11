@@ -1,6 +1,6 @@
 import type { TraitDefinition } from '../../src/core/trait-definition.ts';
 
-export const PREFERENCEABLE_TRAIT_VERSION = '1.0.0';
+export const PREFERENCEABLE_TRAIT_VERSION = '1.0.1';
 
 const PreferenceableTrait = {
   trait: {
@@ -14,51 +14,54 @@ const PreferenceableTrait = {
 
   parameters: [
     {
-      name: 'namespaces',
-      type: 'string[]',
-      required: true,
-      description:
-        'Allowed top-level namespaces for preference keys (theme, notifications, display, etc.).',
-      default: ['theme', 'notifications', 'display'],
-      validation: {
-        minItems: 1,
-        maxItems: 12,
-        uniqueItems: true,
-        items: {
-          pattern: '^[a-z0-9._-]+$',
-          minLength: 2,
-          maxLength: 48,
-        },
-      },
+      "name": "namespaces",
+      "type": "string[]",
+      "required": true,
+      "description": "Allowed top-level namespaces for preference keys (theme, notifications, display, etc.).",
+      "default": [
+        "theme",
+        "notifications",
+        "display"
+      ],
+      "validation": {
+        "minItems": 1,
+        "maxItems": 12,
+        "uniqueItems": true,
+        "items": {
+          "pattern": "^[a-z0-9._-]+$",
+          "minLength": 2,
+          "maxLength": 48
+        }
+      }
     },
     {
-      name: 'schemaVersion',
-      type: 'string',
-      required: true,
-      description: 'Current JSON Schema version served by the registry for validation and UIs.',
-      default: '1.0.0',
-      validation: {
-        pattern: '^\\d+\\.\\d+\\.\\d+$',
-      },
+      "name": "schemaVersion",
+      "type": "string",
+      "required": true,
+      "description": "The version of your product's preference schema. A record's preference_version defaults to it.",
+      "default": "1.0.0",
+      "validation": {
+        "pattern": "^\\d+\\.\\d+\\.\\d+$"
+      }
     },
     {
-      name: 'allowUnknownNamespaces',
-      type: 'boolean',
-      required: false,
-      description: 'Escape hatch allowing writes outside the declared namespace allow list.',
-      default: false,
+      "name": "allowUnknownNamespaces",
+      "type": "boolean",
+      "required": false,
+      "description": "Whether your product accepts writes outside the declared namespaces. OODS Foundry keeps the setting. It fetches nothing.",
+      "default": false
     },
     {
-      name: 'registryNamespace',
-      type: 'string',
-      required: false,
-      description: 'Registry identifier used to fetch JSON Schema + UI schema bundles.',
-      default: 'user-preferences',
-      validation: {
-        pattern: '^[a-z0-9._-]+$',
-      },
-    },
-  ] as const,
+      "name": "registryNamespace",
+      "type": "string",
+      "required": false,
+      "description": "The registry namespace your product uses to find its preference schema and UI schema. OODS Foundry keeps the setting. It fetches nothing.",
+      "default": "user-preferences",
+      "validation": {
+        "pattern": "^[a-z0-9._-]+$"
+      }
+    }
+  ],
 
   schema: {
     preference_document: {

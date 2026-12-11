@@ -1,6 +1,6 @@
 trait:
   name: Filterable
-  version: 1.0.1
+  version: 1.0.2
   description: |
     Adds multi-facet filtering to list and collection views. Filterable injects a filter panel
     into the sidebar or header region, wires filter state to the data layer, and provides
@@ -9,6 +9,7 @@ trait:
     Filters are defined as an array of filter descriptors, each specifying a field, operator,
     and available values. Active filters are tracked separately for apply/clear lifecycle.
     The trait supports both immediate-apply and batch-apply modes for UX flexibility.
+    A generated list screen filters by at most one field, with one select, applied at once.
   category: behavioral
   tags:
     - filtering
@@ -34,7 +35,9 @@ parameters:
   - name: maxActiveFilters
     type: number
     required: false
-    description: Maximum number of simultaneous active filters. 0 means unlimited.
+    description: |
+      Maximum number of simultaneous active filters. 0 means unlimited.
+      Generated screens do not use this parameter: a generated list filters by at most one field.
     default: 0
     validation:
       minimum: 0
@@ -43,13 +46,18 @@ parameters:
   - name: showFilterCount
     type: boolean
     required: false
-    description: Whether to display a badge showing the number of active filters.
+    description: |
+      Whether to display a badge showing the number of active filters.
+      Generated screens do not use this parameter: a generated filter panel shows the number of
+      active filters whenever any are active.
     default: true
 
   - name: collapsible
     type: boolean
     required: false
-    description: Whether filter panel sections can be collapsed individually.
+    description: |
+      Whether filter panel sections can be collapsed individually.
+      Generated screens do not use this parameter: their filter sections cannot be collapsed.
     default: true
 
 schema:
@@ -151,7 +159,7 @@ metadata:
       - Tab to move between filter controls
       - Enter/Space to toggle selections
       - Escape to collapse an open dropdown
-      - In batch mode, Tab to Apply button, Enter to submit
+      - On a generated list, choosing a filter value applies it immediately
     screenreader: |
       Filter panel is announced with role="region" and aria-label="Filters".
       Active filter changes are announced via aria-live when filters change.

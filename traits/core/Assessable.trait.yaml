@@ -1,6 +1,6 @@
 trait:
   name: Assessable
-  version: 1.1.0
+  version: 1.1.1
   description: |
     Records what an assessment concluded about a record — its result state — as something other than a
     verdict colour.
@@ -47,9 +47,9 @@ parameters:
     type: string[]
     required: true
     description: |
-      The result states the source of truth writes as items. Current capture evidence writes violations
-      and needs-review items; historical counts alone never become invented findings. Artifact indices
-      declare measured results separately from their absence.
+      The result states this object's records carry: violation, passed, needs_review, not_applicable,
+      not_measured, measured, measured_zero or unknown. A Finding, for example, records only violation and
+      needs_review. OODS Foundry keeps the list as declared and does not check records against it.
     default:
       - violation
       - passed

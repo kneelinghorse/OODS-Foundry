@@ -5,7 +5,7 @@ export const DEFAULT_ADDRESS_ROLES = ['billing', 'shipping'] as const;
 const AddressableTrait = {
   trait: {
     name: 'Addressable',
-    version: '1.0.0',
+    version: '1.0.1',
     description:
       'Canonical multi-role address trait with validation metadata, geocoding support, and role-based accessors.',
     category: 'core',
@@ -14,39 +14,42 @@ const AddressableTrait = {
 
   parameters: [
     {
-      name: 'roles',
-      type: 'string[]',
-      required: true,
-      description: 'Ordered list of supported address roles (billing, shipping, warehouse, etc.).',
-      default: DEFAULT_ADDRESS_ROLES,
-      validation: {
-        minItems: 1,
-        maxItems: 16,
-        uniqueItems: true,
-        items: {
-          pattern: '^[a-z0-9._-]+$',
-          minLength: 2,
-          maxLength: 32,
-        },
-      },
+      "name": "roles",
+      "type": "string[]",
+      "required": true,
+      "description": "Ordered list of supported address roles (billing, shipping, warehouse, etc.).",
+      "default": [
+        "billing",
+        "shipping"
+      ],
+      "validation": {
+        "minItems": 1,
+        "maxItems": 16,
+        "uniqueItems": true,
+        "items": {
+          "pattern": "^[a-z0-9._-]+$",
+          "minLength": 2,
+          "maxLength": 32
+        }
+      }
     },
     {
-      name: 'defaultRole',
-      type: 'string',
-      required: false,
-      description: 'Preferred role returned when no explicit role is supplied.',
-      validation: {
-        enumFromParameter: 'roles',
-      },
+      "name": "defaultRole",
+      "type": "string",
+      "required": false,
+      "description": "The role your product shows first when a record names none. OODS Foundry checks that it is one of roles.",
+      "validation": {
+        "enumFromParameter": "roles"
+      }
     },
     {
-      name: 'allowDynamicRoles',
-      type: 'boolean',
-      required: false,
-      description: 'Allow runtime creation of roles not predeclared in the roles parameter.',
-      default: false,
-    },
-  ] as const,
+      "name": "allowDynamicRoles",
+      "type": "boolean",
+      "required": false,
+      "description": "Whether your product lets people add roles beyond those declared. OODS Foundry keeps the setting. Its form has no role control.",
+      "default": false
+    }
+  ],
 
   schema: {
     address_roles: {

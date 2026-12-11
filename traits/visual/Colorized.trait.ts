@@ -19,7 +19,7 @@ export type ColorMode = 'semantic' | 'custom';
 const ColorizedTrait = {
   trait: {
     name: 'Colorized',
-    version: '2.0.3',
+    version: '2.0.6',
     description:
       "A status's tone and its colour tokens, kept as fields of an object.",
     category: 'visual',
@@ -28,43 +28,74 @@ const ColorizedTrait = {
 
   parameters: [
     {
-      name: 'colorStates',
-      type: 'string[]',
-      required: true,
-      description:
-        'Semantic tone keys that define the palette of status colors available to this object.',
-      default: COLORIZED_TONES,
-      validation: {
-        items: { enum: COLORIZED_TONES },
-      },
+      "name": "colorStates",
+      "type": "string[]",
+      "required": true,
+      "description": "Semantic tone keys that define the palette of status colors available to this object. Each key maps to the --sys-status-{tone}-surface, -border, -text and -icon tokens. Must be a subset of the canonical tones defined in the status token layer.",
+      "default": [
+        "neutral",
+        "info",
+        "success",
+        "warning",
+        "critical"
+      ],
+      "validation": {
+        "items": {
+          "enum": [
+            "neutral",
+            "info",
+            "accent",
+            "success",
+            "warning",
+            "critical"
+          ]
+        }
+      }
     },
     {
-      name: 'contrastLevel',
-      type: 'string',
-      required: false,
-      description:
-        "The contrast target your product sets for this object's status colours, AA or AAA. OODS Foundry keeps the setting. Status colours are graded at AA. AAA is never graded.",
-      default: 'AA',
-      validation: { enum: ['AA', 'AAA'] },
+      "name": "contrastLevel",
+      "type": "string",
+      "required": false,
+      "description": "The contrast target your product sets for this object's status colours, AA or AAA. OODS Foundry keeps the setting. Status colours are graded at AA. AAA is never graded.",
+      "default": "AA",
+      "validation": {
+        "enum": [
+          "AA",
+          "AAA"
+        ]
+      }
     },
     {
-      name: 'colorMode',
-      type: 'string',
-      required: false,
-      description:
-        'Token resolution mode. "semantic" uses system status tokens; "custom" uses object-specific tokens.',
-      default: 'semantic',
-      validation: { enum: ['semantic', 'custom'] },
+      "name": "colorMode",
+      "type": "string",
+      "required": false,
+      "description": "The token resolution your product chooses for a tone. semantic uses system status tokens and custom uses object-specific component tokens. OODS Foundry keeps the setting.",
+      "default": "semantic",
+      "validation": {
+        "enum": [
+          "semantic",
+          "custom"
+        ]
+      }
     },
     {
-      name: 'fallbackTone',
-      type: 'string',
-      required: false,
-      description: 'Tone applied when a status value cannot be resolved to a known color state.',
-      default: 'neutral',
-      validation: { enum: COLORIZED_TONES },
-    },
-  ] as const,
+      "name": "fallbackTone",
+      "type": "string",
+      "required": false,
+      "description": "The tone your product chooses when a status cannot be resolved. OODS Foundry keeps the setting. A status badge placed by another trait falls back to neutral.",
+      "default": "neutral",
+      "validation": {
+        "enum": [
+          "neutral",
+          "info",
+          "accent",
+          "success",
+          "warning",
+          "critical"
+        ]
+      }
+    }
+  ],
 
   schema: {
     color_state: {

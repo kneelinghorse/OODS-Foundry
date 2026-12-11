@@ -204,10 +204,10 @@ const typeOf = (field: FieldDefinition) => field.type.replace(/\?$/, '');
  * no person beside it may be the outcome kept on the thing, which the importer does not read. A reference named for the
  * asker or the owner is not the one asked. What else the record has is bound where its name says what it is: the asker,
  * the one other record it points at (the thing), the dates, the comment and the version shown. Every other Decision field
- * stays unbound, so a fact the source lacks is not on the record; design_compose names it when the answer screen is
- * composed (OODS-V222). Strong stays for a declaration.
+ * can bind to a source field of its own name and type. A fact without a matching source field stays unbound;
+ * design_compose names it when the answer screen is composed (OODS-V222). Strong stays for a declaration.
  */
-export function approvalRecord(fields: Record<string, FieldDefinition>, relationships: Edge[], originOf: (field: string) => Origin, answerOrigin: (field: string) => Origin): { trait: TraitReference; evidence: Proposal['evidence']; answer: string } | undefined {
+export function approvalRecord(fields: Record<string, FieldDefinition>, relationships: Edge[], originOf: (field: string) => Origin, answerOrigin: (field: string) => Origin, traitTypes: Record<string, string>): { trait: TraitReference; evidence: Proposal['evidence']; answer: string } | undefined {
   const names = Object.keys(fields);
   const answer = names.find(field => Array.isArray(fields[field].validation?.enum) && answerValues(fields[field].validation!.enum as unknown[]));
   if (!answer) return undefined;
@@ -216,7 +216,7 @@ export function approvalRecord(fields: Record<string, FieldDefinition>, relation
   const people = single.filter(edge => principal(edge.target) && !ASKER.test(word(edge.via)));
   const asked = people.find(edge => PERSON.test(principalWord(edge.target)!.replace(TECHNICAL, ''))) ?? people[0];
   if (!asked) return undefined;
-  const bindings: Record<string, string> = { asked_of_id: asked.via };
+  const bindings: Record<string, string | null> = { asked_of_id: asked.via };
   const evidence: Evidence[] = [
     { ...originOf(asked.via), kind: 'structure', reason: `${asked.via} references ${asked.target}, a person or other principal: the one asked, whose answer the record keeps (asked_of_id).` },
     { ...answerOrigin(answer), kind: 'structure', reason: `${answer} holds an approve value (${approve}) and a ${/change/.test(word(refuse)) ? 'request-changes' : 'reject or decline'} value (${refuse}), and each of its values is an answer, the wait for one or how an ask ends: the record keeps one answer, and ${answer} is its lifecycle (Stateful).` },
@@ -239,6 +239,12 @@ export function approvalRecord(fields: Record<string, FieldDefinition>, relation
   if (comment) named(comment, 'comment', `${comment} is free text named as the answer's comment (comment).`);
   const shown = names.find(name => text(name) && SHOWN.test(word(name)));
   if (shown) named(shown, 'shown', `${shown} names the version the answer is about, which is what the person was shown (shown).`);
+  // Bindings are filled by name after this: a same-named field of another type, or one already bound to another of the
+  // trait's fields, is left unbound here, so the proposal composes.
+  for (const [field, type] of Object.entries(traitTypes)) {
+    if (Object.hasOwn(bindings, field) || !fields[field]) continue;
+    if (typeOf(fields[field]) !== type.replace(/\?$/, '') || Object.values(bindings).includes(field)) bindings[field] = null;
+  }
   return { trait: { name: 'Decision', parameters: {}, fieldBindings: bindings }, evidence, answer };
 }
 

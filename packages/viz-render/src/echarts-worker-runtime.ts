@@ -146,6 +146,11 @@ export async function renderEChartsInWorker(
 
         try {
           chart.setOption(renderOption as EChartsCoreOption);
+          if (usesForce && placeForceNames(chart, renderOption)) {
+            // Reuse the seed so the second pass draws the same graph geometry.
+            Math.random = createSeededRandom(prepared.canonicalProjectedBytes);
+            chart.setOption(renderOption as EChartsCoreOption, { notMerge: true });
+          }
         } catch (error) {
           throw new EChartsRenderError(
             "ECHARTS_UNSUPPORTED_OPTION",
@@ -306,6 +311,89 @@ function rewriteMapReference(value: unknown, mapAlias: string): void {
       component.map = mapAlias;
     }
   }
+}
+
+type Box = readonly [number, number, number, number];
+const NAME_SIDES = ["right", "left", "top", "bottom"] as const;
+
+/**
+ * s262 (1940): each name of a force graph sits on the side of its node where it covers the least: nothing past the
+ * canvas, no other name, no other node and no edge, in that order of weight (the side away from the graph's centre
+ * first on a tie). When every name finds a side clear of the others, none is hidden. The seeded layout is not touched:
+ * the first pass gives the node positions and the name widths, and the second draws the same layout with the names
+ * moved.
+ */
+function placeForceNames(chart: unknown, option: Record<string, unknown>): boolean {
+  // A graph node is a symbol group; its name is the text of the group's first child, the symbol path.
+  type NamedElement = { childAt?(index: number): NamedElement | undefined; getTextContent?(): { getBoundingRect(): { width: number; height: number } } | undefined };
+  type SeriesData = { count(): number; getId(index: number): string; getItemLayout(index: number): number[]; getItemGraphicEl(index: number): NamedElement | undefined };
+  type Model = { getSeriesByIndex(index: number): { coordinateSystem?: { type: string; dataToPoint(point: number[]): number[] }; getData(): SeriesData } | undefined };
+  const instance = chart as { getModel(): Model; getWidth(): number; getHeight(): number };
+  const model = instance.getModel();
+  const canvas: Box = [0, 0, instance.getWidth(), instance.getHeight()];
+  const meets = (a: Box, b: Box) => Math.min(a[2], b[2]) > Math.max(a[0], b[0]) && Math.min(a[3], b[3]) > Math.max(a[1], b[1]);
+  let changed = false;
+  asSeriesArray(option.series).forEach((series, index) => {
+    if (series.type !== "graph" || series.layout !== "force" || !Array.isArray(series.data)) return;
+    // Only object entries can take a per-node label without changing the layout operand.
+    if (!series.data.every(isRecord)) return;
+    const seriesModel = model.getSeriesByIndex(index);
+    const data = seriesModel?.getData();
+    const coordinateSystem = seriesModel?.coordinateSystem;
+    if (coordinateSystem?.type !== "view" || !data || data.count() !== series.data.length) return;
+    const points = series.data.map((_, item) => coordinateSystem.dataToPoint(data.getItemLayout(item)));
+    if (points.some((point) => !point || !Number.isFinite(point[0]) || !Number.isFinite(point[1]))) return;
+    const nodes = series.data.map((record, item) => {
+      const element = data.getItemGraphicEl(item);
+      const text = (element?.childAt?.(0) ?? element)?.getTextContent?.()?.getBoundingRect();
+      const radius = (typeof record.symbolSize === "number" ? record.symbolSize : 10) / 2;
+      return { record, x: points[item]![0]!, y: points[item]![1]!, radius, width: text?.width ?? 0, height: Math.max(text?.height ?? 0, 14) };
+    });
+    const at = new Map(series.data.map((_, item) => [data.getId(item), item]));
+    const curveness = isRecord(series.lineStyle) && typeof series.lineStyle.curveness === "number" ? series.lineStyle.curveness : 0;
+    // Each edge as points along its curve (ECharts draws a quadratic curve bent by curveness).
+    const edges = (Array.isArray(series.links) ? series.links : []).flatMap((link) => {
+      const from = isRecord(link) ? nodes[at.get(String(link.source)) ?? -1] : undefined;
+      const to = isRecord(link) ? nodes[at.get(String(link.target)) ?? -1] : undefined;
+      if (!from || !to) return [];
+      const control = [(from.x + to.x) / 2 - (from.y - to.y) * curveness, (from.y + to.y) / 2 - (to.x - from.x) * curveness];
+      return [Array.from({ length: 41 }, (_, step) => {
+        const t = step / 40;
+        return [(1 - t) ** 2 * from.x + 2 * (1 - t) * t * control[0]! + t ** 2 * to.x, (1 - t) ** 2 * from.y + 2 * (1 - t) * t * control[1]! + t ** 2 * to.y] as const;
+      })];
+    });
+    const centre = nodes.reduce((sum, node) => sum + node.x, 0) / nodes.length;
+    const boxOf = (node: (typeof nodes)[number], side: (typeof NAME_SIDES)[number]): Box => {
+      const gap = node.radius + 5;
+      if (side === "right") return [node.x + gap, node.y - node.height / 2, node.x + gap + node.width, node.y + node.height / 2];
+      if (side === "left") return [node.x - gap - node.width, node.y - node.height / 2, node.x - gap, node.y + node.height / 2];
+      if (side === "top") return [node.x - node.width / 2, node.y - gap - node.height, node.x + node.width / 2, node.y - gap];
+      return [node.x - node.width / 2, node.y + gap, node.x + node.width / 2, node.y + gap + node.height];
+    };
+    const placed: Box[] = [];
+    let clear = true;
+    const sides = nodes.map((node, item) => {
+      const outer = node.x < centre ? "left" : "right";
+      const cost = (side: (typeof NAME_SIDES)[number]): number => {
+        const box = boxOf(node, side);
+        let total = side === outer ? 0 : side === "left" || side === "right" ? 1 : 2;
+        if (box[0] < canvas[0] || box[1] < canvas[1] || box[2] > canvas[2] || box[3] > canvas[3]) total += 1000;
+        total += 100 * placed.filter((other) => meets(box, other)).length;
+        total += 50 * nodes.filter((other, at) => at !== item && meets(box, [other.x - other.radius, other.y - other.radius, other.x + other.radius, other.y + other.radius])).length;
+        total += 10 * edges.filter((curve) => curve.some(([x, y]) => x > box[0] && x < box[2] && y > box[1] && y < box[3])).length;
+        return total;
+      };
+      const side = [...NAME_SIDES].sort((a, b) => cost(a) - cost(b))[0]!;
+      if (cost(side) >= 100) clear = false;
+      placed.push(boxOf(node, side));
+      return side;
+    });
+    series.data = nodes.map((node, item) => ({ ...node.record, label: { ...(isRecord(node.record.label) ? node.record.label : {}), position: sides[item] } }));
+    // Names are hidden only on a graph too dense for every name to find a side clear of the others.
+    if (clear) series.labelLayout = { ...(isRecord(series.labelLayout) ? series.labelLayout : {}), hideOverlap: false };
+    changed = true;
+  });
+  return changed;
 }
 
 function hasForceSeries(option: Record<string, unknown>): boolean {

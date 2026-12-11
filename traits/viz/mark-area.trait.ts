@@ -3,62 +3,96 @@ import type { TraitDefinition } from '../../src/core/trait-definition.ts';
 const MarkAreaTrait = {
   trait: {
     name: 'MarkArea',
-    version: '0.2.2',
+    version: '0.2.3',
     description: 'Canonical area mark for cumulative totals and ranges.',
     category: 'viz.mark',
     tags: ['viz', 'mark', 'area', 'band'],
   },
 
   parameters: [
-    {"name": "chart", "type": "object", "required": false, "description": "Read-only chart rendered by public viz_render during code generation. Payment events retain the Subscription projection. Record-array charts bind a declared object array and use authored sampleRows to seed generated sample records, with no separate generated chart series. Edge-array charts bind a declared neighborhood array: sorted distinct node ids, row-ordered directed links, optional bidirectional reverse links deduplicated by ordered pair, without numeric values or groups. Static SVG assets are keyed by seed record identity; consumers can replace the typed svg prop. One distinct chart declaration is supported per generated object; repeated identical projections share the same asset."},
-    {"name": "title", "type": "string", "required": false, "description": "Title for the bound chart and its accessible figure.", "default": "Payment amounts"},
-    {"name": "description", "type": "string", "required": false, "description": "Description of the bound chart measurements and units.", "default": "Values recorded for this record."},
-    { name: 'previewSvg', type: 'string', required: false, description: 'Static SVG returned by viz_render for the authored sample.' },
-    {"name": "renderIntent", "type": "string", "required": false, "default": "{}", "description": "JSON-encoded Cartesian viz_render input fragment for the governed authoring recipes. Data rows remain a consumer operand."},
-
     {
-      name: 'curve',
-      type: 'string',
-      required: false,
-      description: 'Curve interpolation strategy applied between samples.',
-      default: 'linear',
-      validation: {
-        enum: ['linear', 'monotone', 'step'],
-      },
+      "name": "chart",
+      "type": "object",
+      "required": false,
+      "description": "A read-only chart that code generation draws with viz_render. With source payment-events, it draws each entry of the record's payment_history by its at and amount, whatever dateFields and amountField name, and its description calls them the subscription's payments. With source record-array, it draws the rows of a declared object array (dataField), and generated sample records take those rows from sampleRows. Each seed record gets its own static SVG, which an app can replace through the typed svg prop. A generated object takes one distinct chart declaration; identical declarations share one SVG."
     },
     {
-      name: 'opacity',
-      type: 'number',
-      required: false,
-      description: 'Fill opacity used for the area band.',
-      default: 0.65,
-      validation: {
-        minimum: 0.2,
-        maximum: 1,
-      },
+      "name": "title",
+      "type": "string",
+      "required": false,
+      "description": "Title for the bound chart and its accessible figure.",
+      "default": "Payment amounts"
     },
     {
-      name: 'baseline',
-      type: 'string',
-      required: false,
-      description: 'Baseline reference for filling the region (zero or min).',
-      default: 'zero',
-      validation: {
-        enum: ['zero', 'min'],
-      },
+      "name": "description",
+      "type": "string",
+      "required": false,
+      "description": "Description of the bound chart measurements and units.",
+      "default": "Values recorded for this record."
     },
     {
-      name: 'tension',
-      type: 'number',
-      required: false,
-      description: 'Curve tension applied when smoothing monotone interpolation.',
-      default: 0.3,
-      validation: {
-        minimum: 0,
-        maximum: 1,
-      },
+      "name": "previewSvg",
+      "type": "string",
+      "required": false,
+      "description": "Static SVG returned by viz_render for the authored sample."
     },
-  ] as const,
+    {
+      "name": "renderIntent",
+      "type": "string",
+      "required": false,
+      "default": "{}",
+      "description": "JSON-encoded Cartesian viz_render input fragment for the governed authoring recipes. Data rows remain a consumer operand."
+    },
+    {
+      "name": "curve",
+      "type": "string",
+      "required": false,
+      "description": "Curve interpolation strategy applied between samples.",
+      "default": "linear",
+      "validation": {
+        "enum": [
+          "linear",
+          "monotone",
+          "step"
+        ]
+      }
+    },
+    {
+      "name": "opacity",
+      "type": "number",
+      "required": false,
+      "description": "Fill opacity used for the area band.",
+      "default": 0.65,
+      "validation": {
+        "minimum": 0.2,
+        "maximum": 1
+      }
+    },
+    {
+      "name": "baseline",
+      "type": "string",
+      "required": false,
+      "description": "Baseline reference for filling the region (zero or min).",
+      "default": "zero",
+      "validation": {
+        "enum": [
+          "zero",
+          "min"
+        ]
+      }
+    },
+    {
+      "name": "tension",
+      "type": "number",
+      "required": false,
+      "description": "Default for each record's viz_area_tension field, from 0 to 1. Charts OODS Foundry draws do not use it: tension shapes only cardinal and bundle curves, and this trait's curves are linear, monotone and step.",
+      "default": 0.3,
+      "validation": {
+        "minimum": 0,
+        "maximum": 1
+      }
+    }
+  ],
 
   schema: {
     viz_mark_type: {
@@ -101,7 +135,7 @@ const MarkAreaTrait = {
     viz_area_tension: {
       type: 'number',
       required: false,
-      description: 'Curve tension applied when smoothing.',
+      description: 'Recorded curve tension from 0 to 1. Tension applies to cardinal and bundle curves. This trait supports linear, monotone and step curves.',
       default: 0.3,
       validation: {
         minimum: 0,

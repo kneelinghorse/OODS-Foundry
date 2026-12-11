@@ -17,7 +17,7 @@ export { GEO_FIELD_PATTERNS, GEO_FIELD_TYPES };
 const GeocodableTrait = {
   trait: {
     name: 'Geocodable',
-    version: '1.0.0',
+    version: '1.0.1',
     description:
       'Indicates that data contains location-resolvable information that can be mapped to coordinates or geographic boundaries.',
     category: 'viz.spatial',

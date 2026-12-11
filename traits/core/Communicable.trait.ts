@@ -1,6 +1,6 @@
 import type { TraitDefinition } from '../../src/core/trait-definition.ts';
 
-export const COMMUNICABLE_TRAIT_VERSION = '1.0.0';
+export const COMMUNICABLE_TRAIT_VERSION = '1.0.1';
 
 const CommunicableTrait = {
   trait: {
@@ -14,20 +14,26 @@ const CommunicableTrait = {
 
   parameters: [
     {
-      name: 'channelTypes',
-      type: 'string[]',
-      required: false,
-      default: ['email', 'sms', 'push', 'in_app', 'webhook'],
-      description: 'Channels enabled for the tenant. Extend to add custom transports (R20.1 Part 2.1).',
+      "name": "channelTypes",
+      "type": "string[]",
+      "required": false,
+      "default": [
+        "email",
+        "sms",
+        "push",
+        "in_app",
+        "webhook"
+      ],
+      "description": "The types of channels your product offers for messages. OODS Foundry keeps the setting."
     },
     {
-      name: 'supportConversations',
-      type: 'boolean',
-      required: false,
-      default: true,
-      description: 'Whether threaded conversations are available in addition to atomic messages.',
-    },
-  ] as const,
+      "name": "supportConversations",
+      "type": "boolean",
+      "required": false,
+      "default": true,
+      "description": "Whether your product groups messages into conversations. OODS Foundry keeps the setting."
+    }
+  ],
 
   schema: {
     channel_catalog: {

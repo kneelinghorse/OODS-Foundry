@@ -18,3 +18,9 @@ export const bareToolName = new RegExp(
 export const internalToolName = new RegExp(
   `(?<![\\w/.-])(?:${internal.map(name => name.replaceAll('.', '\\.')).join('|')})(?![\\w-]|\\.[a-zA-Z0-9_])`,
 );
+
+// s262 (next step 1953): an internal name written with a space for its dot, as in "schema load" or "repl render". Both
+// of Sprint 261's late misses were spaced, which the dotted pattern cannot see.
+export const spacedToolName = new RegExp(
+  `(?<![\\w/.-])(?:${internal.map(name => name.replaceAll('.', ' ')).join('|')})(?![\\w-])`,
+);

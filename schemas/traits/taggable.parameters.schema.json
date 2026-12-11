@@ -7,14 +7,14 @@
   "properties": {
     "maxTags": {
       "type": "integer",
-      "description": "Maximum number of tags that can be attached to an entity.",
+      "description": "Maximum number of tags that can be attached to an entity.\nGenerated tag inputs do not use this parameter: they set no limit on the number of tags.\n",
       "minimum": 1,
       "maximum": 64,
       "default": 10
     },
     "allowCustomTags": {
       "type": "boolean",
-      "description": "Whether editors may author tags outside of the approved allow list. When false,\nonly tags from allowedTags are permitted. When true with allowedTags present,\nthe allow list serves as suggestions rather than a constraint.\n",
+      "description": "Whether editors may author tags outside of the approved allow list. When false,\nonly tags from allowedTags are permitted. When true with allowedTags present,\nthe allow list serves as suggestions rather than a constraint.\nGenerated tag inputs do not use this parameter: they accept any tag.\n",
       "default": true
     },
     "allowedTags": {
@@ -35,14 +35,14 @@
     },
     "tagMinLength": {
       "type": "integer",
-      "description": "Minimum character length for a tag value. Prevents single-character or empty tags\nthat add noise to the taxonomy. Applied to both custom and allow-list tags.\n",
+      "description": "Minimum character length for a tag value. Prevents single-character or empty tags\nthat add noise to the taxonomy. Applied to both custom and allow-list tags.\nGenerated tag inputs do not use this parameter: they set no minimum length.\n",
       "minimum": 1,
       "maximum": 32,
       "default": 2
     },
     "tagMaxLength": {
       "type": "integer",
-      "description": "Maximum character length for a tag value. Prevents excessively long tags that\nbreak UI layouts and reduce readability.\n",
+      "description": "Maximum character length for a tag value. Prevents excessively long tags that\nbreak UI layouts and reduce readability.\nGenerated tag inputs do not use this parameter: they set no maximum length.\n",
       "minimum": 1,
       "maximum": 256,
       "default": 64
@@ -54,7 +54,7 @@
     },
     "synonymResolution": {
       "type": "string",
-      "description": "Controls how synonym/alias tags are handled:\n- none: No synonym resolution. Tags are stored as-is.\n- suggest: When a tag matches a known synonym, the UI suggests the canonical form\n  but allows the original.\n- auto: Tags matching known synonyms are automatically replaced with the canonical\n  form on save. Requires a synonym map in tag_metadata.\n",
+      "description": "Controls how synonym/alias tags are handled:\n- none: No synonym resolution. Tags are stored as-is.\n- suggest: When a tag matches a known synonym, the UI suggests the canonical form\n  but allows the original.\n- auto: Tags matching known synonyms are automatically replaced with the canonical\n  form on save. Requires a synonym map in tag_metadata.\nGenerated screens do not use this parameter: they neither suggest nor replace synonyms.\n",
       "enum": ["none", "suggest", "auto"],
       "default": "none"
     }

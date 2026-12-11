@@ -9,7 +9,7 @@ describe('pipeline compact + metrics', () => {
     });
 
     expect(result.error).toBeUndefined();
-    expect(result.render?.tokenCssRef).toBe('tokens.build');
+    expect(result.render?.tokenCssRef).toBe('tokens_build');
 
     // Compact removes the duplicated token stylesheet; markup size follows the
     // current renderer and is not bounded by an old fixed byte count.

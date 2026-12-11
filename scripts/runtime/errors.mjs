@@ -118,7 +118,7 @@ export async function buildErrors(root = ROOT) {
     reserved: Object.entries(RESERVED_CODES).sort(([a], [b]) => a.localeCompare(b, 'en')).map(([code, reason]) => ({ code, reason })),
     notes: [
       'Aliases list historical spellings for lookup and migration only; results emit the canonical code, never its aliases.',
-      'Tools lists which tools can return a code, by static analysis of the shipped built module graph, including transitive tool calls; shared modules may make the list broader than an individual call path. It includes the on-demand a11y_scan tool.',
+      'Tools lists the tools whose loaded code contains the code, by static analysis of the shipped built module graph, including transitive tool calls; a tool may never return a code listed for it. It includes the on-demand a11y_scan tool.',
       'Message is the canonical registry message (or accessibility rule summary); the runtime adds request-specific details at the emitting call site.',
       'Severity is error-or-warning where a code has both outcomes, including dashboard panel omission and advisory code-generation profiles; accessibility rules retain their intrinsic evaluator severity, while their returned-code severity includes panel omission.',
       'Reserved codes have no current emitter. OODS-N019 is retired and occurs only in historical tool-ledger evidence.',

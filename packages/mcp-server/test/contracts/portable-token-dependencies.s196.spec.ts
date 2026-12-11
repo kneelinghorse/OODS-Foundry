@@ -59,7 +59,7 @@ describe('s196 portable token dependencies', () => {
     await expect(apply({ brand: 'B', delta: {}, apply: shouldApply })).rejects.toMatchObject({
       opiCode: 'OODS-N020',
       message: 'brand_apply: canonical brand source is not shipped in this runtime.',
-      details: { tool: 'brand.apply', dependency: 'canonical-brand-source', path: path.join(tokenRoot, 'src/tokens/brands') },
+      details: { tool: 'brand_apply', dependency: 'canonical-brand-source', path: path.join(tokenRoot, 'src/tokens/brands') },
     });
     expect(build).not.toHaveBeenCalled();
   });

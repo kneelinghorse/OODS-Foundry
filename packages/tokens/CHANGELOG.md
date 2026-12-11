@@ -2,6 +2,10 @@
 
 `@oods/tokens` is released at the same version as `@oods/foundry`. The [`@oods/foundry` changelog](https://github.com/kneelinghorse/OODS-Foundry/blob/main/packages/foundry/CHANGELOG.md) lists what each release changed in the product.
 
+## 0.26.0
+
+- Aligned the package with OODS Foundry 0.26.0 and updated the brand preset descriptions to name the client tool actions.
+
 ## 0.25.0
 
 - Aligned the package version with OODS Foundry 0.25.0. Token values are unchanged.

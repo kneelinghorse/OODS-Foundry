@@ -135,7 +135,7 @@
     "schemaRef": {
       "type": "string",
       "minLength": 1,
-      "description": "Cached UiSchema from design_compose or schema load; missing/expired refs return a typed error."
+      "description": "Cached UiSchema from design_compose or schema_read (action: load); missing/expired refs return a typed error."
     },
     "context": {
       "type": "string",

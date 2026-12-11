@@ -21,6 +21,7 @@ export interface LabelledTraitParameters {
    * Named copy variants available for context-sensitive rendering.
    * "primary" is the default label. Additional variants (e.g., "short", "formal")
    * can be used for list truncation, exports, or formal documents.
+   * Generated screens do not use this parameter and show no copy variant.
    *
    *
    * @minItems 1

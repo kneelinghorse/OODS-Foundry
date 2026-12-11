@@ -5,7 +5,7 @@
  */
 export interface ClassifiableTraitParameters {
   /**
-   * taxonomy = hierarchical only, tag = folksonomy only, hybrid = WordPress three-table pattern.
+   * How your product classifies records: taxonomy (categories in a hierarchy), tag (freeform tags) or hybrid (both). A generated form's Mode select starts at this mode, and the form shows a category input and a tags input in every mode.
    *
    */
   classification_mode: 'taxonomy' | 'tag' | 'hybrid';

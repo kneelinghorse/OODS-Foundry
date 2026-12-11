@@ -23,6 +23,11 @@ describe('the last three retained component obligations', () => {
       await wrapper.setProps({ sortField: 'price', sortActive: true, sortDirection: 'desc', triStateSort: false }); await user.click(button); expect(wrapper.get('th').attributes('aria-sort')).toBe('ascending');
     } finally { wrapper.unmount(); }
   });
+  it('names the first sortable field when Sortable has no default sort, as a generated list passes it', () => {
+    // s262 (1943): a generated list passes defaultSortField="" from Sortable's default; the control read ": none".
+    const wrapper = mount(SortIndicator, { props: { defaultSortDirection: 'asc', defaultSortField: '', sortableFields: ['sku'], triStateSort: true } });
+    expect(wrapper.get('button').text()).toBe('sku: none'); expect(wrapper.get('button').attributes('aria-label')).toBe('Sort sku'); wrapper.unmount();
+  });
   it.each([undefined, 8, 0, 'invalid'] as const)('matches InlineLabel truncation for maxLength=%s', maxLength => {
     const label = 'A sufficiently long timeline label which needs compact truncation';
     const inline = mount(InlineLabel, { props: { label, maxLength: maxLength ?? 40 } }); const timeline = mount(TimelineEntryLabel, { props: { label, maxLength } });

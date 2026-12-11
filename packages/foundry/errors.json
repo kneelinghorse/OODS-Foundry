@@ -1,6 +1,6 @@
 {
   "schema": "oods-foundry-errors/v1",
-  "version": "0.25.0",
+  "version": "0.26.0",
   "codes": [
     {
       "code": "OODS-A11Y-R-01",
@@ -11,7 +11,7 @@
       "category": "validation",
       "severity": "error-or-warning",
       "retryable": true,
-      "message": "Color encodings must have redundant channels per RDV.4 Section 4.1.",
+      "message": "A color field requires a shape or detail encoding, or a ready table containing that field.",
       "cause": "A color field has neither a redundant shape or detail channel nor a ready table column.",
       "fix": "Add a redundant channel or a ready table fallback containing the color field.",
       "tools": [
@@ -41,7 +41,7 @@
       "category": "validation",
       "severity": "error-or-warning",
       "retryable": true,
-      "message": "Size channels must remain perceptible (Δarea ≥ 1.5×) to satisfy RDV.4 glyph guidance.",
+      "message": "A size encoding requires at least two numeric values and a maximum at least 1.5 times the smallest positive value.",
       "cause": "A size channel lacks enough numeric values or a perceptible positive magnitude range.",
       "fix": "Use a different encoding when the data cannot support a positive size range of at least 1.5 times.",
       "tools": [
@@ -1018,7 +1018,7 @@
       "severity": "error",
       "retryable": false,
       "message": "Registry snapshot payload missing",
-      "cause": "The structured-data fetch returned no components payload for a registry snapshot.",
+      "cause": "structured_data_fetch returned no components payload for registry_snapshot.",
       "fix": "Restore the components structured-data payload and retry the snapshot.",
       "tools": [
         "registry_snapshot"
@@ -3768,8 +3768,8 @@
       "severity": "error",
       "retryable": true,
       "message": "component_map (action: apply) input invalid",
-      "cause": "component_map (action: apply) received neither or both of report and reportPath.",
-      "fix": "Provide exactly one of report or reportPath.",
+      "cause": "component_map (action: apply) received no draftId and neither or both of report and reportPath.",
+      "fix": "Pass a draftId from component_map (action: draft) and the accepted proposal IDs in accept, or pass exactly one of report or reportPath.",
       "tools": [
         "component_map"
       ]
@@ -4312,7 +4312,7 @@
     },
     {
       "code": "OODS-S008",
-      "reason": "Reserved fixture-load failure; fidelity preview uses its FP codes."
+      "reason": "Reserved fixture-load failure; fidelity_preview uses its FP codes."
     },
     {
       "code": "OODS-S018",
@@ -4341,7 +4341,7 @@
   ],
   "notes": [
     "Aliases list historical spellings for lookup and migration only; results emit the canonical code, never its aliases.",
-    "Tools lists which tools can return a code, by static analysis of the shipped built module graph, including transitive tool calls; shared modules may make the list broader than an individual call path. It includes the on-demand a11y_scan tool.",
+    "Tools lists the tools whose loaded code contains the code, by static analysis of the shipped built module graph, including transitive tool calls; a tool may never return a code listed for it. It includes the on-demand a11y_scan tool.",
     "Message is the canonical registry message (or accessibility rule summary); the runtime adds request-specific details at the emitting call site.",
     "Severity is error-or-warning where a code has both outcomes, including dashboard panel omission and advisory code-generation profiles; accessibility rules retain their intrinsic evaluator severity, while their returned-code severity includes panel omission.",
     "Reserved codes have no current emitter. OODS-N019 is retired and occurs only in historical tool-ledger evidence.",

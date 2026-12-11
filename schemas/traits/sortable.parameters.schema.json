@@ -7,12 +7,12 @@
   "properties": {
     "defaultSortField": {
       "type": "string",
-      "description": "The field name to sort by on initial load. Empty means no default sort.",
+      "description": "The field name to sort by on initial load. Empty means no default sort.\nA generated sort control starts with no sort applied, whatever this says.\n",
       "default": ""
     },
     "defaultSortDirection": {
       "type": "string",
-      "description": "Default sort direction on initial load.",
+      "description": "Default sort direction on initial load. A generated sort control starts with no sort applied, whatever this says.",
       "enum": ["asc", "desc"],
       "default": "asc"
     },

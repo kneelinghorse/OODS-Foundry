@@ -106,7 +106,7 @@ describe('preview host routes', () => {
     const response = await server.inject('/preview/status');
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual(status);
-    expect(status).toMatchObject({ running: true, base: '/preview', compositionsDir, runtime: { files: 20, esbuild: '0.25.10' }, platform: { supported: true } });
+    expect(status).toMatchObject({ running: true, base: '/preview', compositionsDir, runtime: { files: 21, esbuild: '0.25.10' }, platform: { supported: true } });
   });
 
   it.each(['subscription-card', 'subscription-list'] as const)('compiles and serves the generated React and Vue %s artifacts of a version as one ESM module each', async (name) => {

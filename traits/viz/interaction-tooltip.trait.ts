@@ -3,7 +3,7 @@ import type { TraitDefinition } from '../../src/core/trait-definition.ts';
 const InteractionTooltipTrait: TraitDefinition = {
   trait: {
     name: 'InteractionTooltip',
-    version: '0.1.0',
+    version: '0.2.0',
     description: 'Shows contextual details-on-demand when focusing or hovering a datum.',
     category: 'viz.interaction',
     tags: ['viz', 'interaction', 'tooltip'],

@@ -27,6 +27,7 @@ type JsonSchema = {
   type?: string;
   required?: string[];
   anyOf?: Array<{ required?: string[] }>;
+  oneOf?: Array<{ required?: string[] }>;
   properties?: Record<string, JsonSchemaProperty>;
   additionalProperties?: boolean | object;
   items?: JsonSchemaProperty;
@@ -78,7 +79,7 @@ function buildParamsTable(schema: JsonSchema): string {
     return '_No parameters._\n';
   }
 
-  const requiredSet = new Set(schema.required ?? []);
+  const requiredSet = new Set([...(schema.required ?? []), ...(schema.oneOf?.length === 1 ? schema.oneOf[0].required ?? [] : [])]);
   // Also check anyOf required
   if (schema.anyOf) {
     for (const clause of schema.anyOf) {
@@ -143,7 +144,7 @@ function buildErrorCodes(toolName: string): string {
   const codes = glossary.codes.filter(code => code.tools.includes(advertisedName(toolName, ROOT)));
   const cell = (value: string) => value.replace(/\|/g, '\\|').replace(/\n/g, ' ');
   return [
-    'Codes this tool can return, derived from the shipped module graph in `@oods/foundry/errors.json`; that file also gives each cause and fix.',
+    'Codes found in the code this tool loads, as `@oods/foundry/errors.json` lists them; that file also gives each cause and fix. The list is wider than what the tool returns: code it shares with other tools brings their codes too.',
     '',
     '| Code | Severity | Description |',
     '|------|----------|-------------|',
@@ -165,7 +166,7 @@ function buildExampleBlock(inputSchema: JsonSchema): string {
   const example: Record<string, unknown> = {};
 
   if (inputSchema.properties) {
-    const requiredSet = new Set(inputSchema.required ?? []);
+    const requiredSet = new Set([...(inputSchema.required ?? []), ...(inputSchema.oneOf?.length === 1 ? inputSchema.oneOf[0].required ?? [] : [])]);
     // Also check anyOf required — take first clause
     if (inputSchema.anyOf?.[0]?.required) {
       inputSchema.anyOf[0].required.forEach((r) => requiredSet.add(r));

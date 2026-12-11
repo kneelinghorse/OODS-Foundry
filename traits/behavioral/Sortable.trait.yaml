@@ -1,6 +1,6 @@
 trait:
   name: Sortable
-  version: 1.0.1
+  version: 1.0.2
   description: |
     Adds column sorting controls to list and table views. Sortable injects sort indicators
     into the header region near column headers, wires sort state to the data layer, and
@@ -20,13 +20,15 @@ parameters:
   - name: defaultSortField
     type: string
     required: false
-    description: The field name to sort by on initial load. Empty means no default sort.
+    description: |
+      The field name to sort by on initial load. Empty means no default sort.
+      A generated sort control starts with no sort applied, whatever this says.
     default: ""
 
   - name: defaultSortDirection
     type: string
     required: false
-    description: Default sort direction on initial load.
+    description: Default sort direction on initial load. A generated sort control starts with no sort applied, whatever this says.
     default: asc
     validation:
       enum:

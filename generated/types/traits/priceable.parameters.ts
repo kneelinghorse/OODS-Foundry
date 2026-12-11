@@ -12,6 +12,8 @@ export interface PriceableTraitParameters {
   supportedCurrencies: [string, ...string[]];
   /**
    * Currency preselected when authoring pricing information.
+   * Generated forms do not use this parameter: they show each record's own currency.
+   *
    */
   defaultCurrency?: string;
   /**

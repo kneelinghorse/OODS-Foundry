@@ -40,8 +40,9 @@ type ProjectedOption = Record<string, unknown>;
 // (artifacts/product-reality/sprint-222/m02/charts/geometry/ holds the pinned and the new render). The edges then took the
 // opacity at which they reach 3:1 over the canvas (the s222-m02 follow-up), which the option carries into the seed too.
 // s241: phone media changes the full-option seed; before/after and repeats are retained in m02/graph-epoch.
+// s262-m01: the second pass places names over that same geometry. Keep the worker-canonical hash here for public tests.
 const CONVERGED_CANONICAL_FORCE_HASH =
-  "a917bc8387756fca735878ca08edfb40f4689193c2db6b9c208775dd010b68d2";
+  "6c0da374ca703482e75d0e9a88c9eb7b1711b47f292d83dd5117daf844724d27";
 
 const optionFor = (chartType: string): ProjectedOption => {
   const operand = ECHARTS_OPERAND_CASES.find(
@@ -523,6 +524,54 @@ describe("ECharts render worker contract", () => {
     expect(first).toContain('ecmeta_ssr_type="chart"');
     expect(option).toEqual(before);
   }, 30_000);
+
+  it.each([
+    { shape: "scalar", data: [1, 10, 30], hash: "e2d71f99b53be53da650bc6523f2965b6ad37df415587ab856445e4d13b546da" },
+    { shape: "array", data: [[1], [10], [30]], hash: "6a01ba4ff7be6bdb454c0e8a5deffd5d1c371b11ac8785dfa2639d70ae123a61" },
+  ])("keeps the seeded layout of force graphs with $shape node values", async ({ data, hash }) => {
+    // ECharts uses these node values to scale repulsion. Replacing an entry with a label object drops its value.
+    const svg = await renderEChartsToSvg({
+      animation: false,
+      series: [{
+        type: "graph",
+        layout: "force",
+        data,
+        links: [{ source: 0, target: 1 }, { source: 1, target: 2 }],
+        label: { show: true, position: "right" },
+        labelLayout: { hideOverlap: true },
+        force: { repulsion: [10, 120], layoutAnimation: false },
+      }],
+    }, { width: 600, height: 400 });
+    expect(sha256(svg)).toBe(hash);
+  });
+
+  it("keeps geographic graph labels at their configured positions", async () => {
+    const svg = await renderEChartsToSvg({
+      geo: { map: "graph-test-map" },
+      __registration: {
+        name: "graph-test-map",
+        geoJson: {
+          type: "FeatureCollection",
+          features: [{
+            type: "Feature",
+            properties: { name: "Test region" },
+            geometry: { type: "Polygon", coordinates: [[[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]]] },
+          }],
+        },
+      },
+      series: [{
+        type: "graph",
+        coordinateSystem: "geo",
+        layout: "force",
+        data: [{ name: "Hannah", value: [3, 3] }, { name: "Akira", value: [7, 7] }],
+        links: [{ source: 0, target: 1 }],
+        label: { show: true, position: "right" },
+        labelLayout: { hideOverlap: true },
+      }],
+    }, { width: 600, height: 400 });
+    // Geographic coordinates determine the positions even when the graph option also sets layout: force.
+    expect(sha256(svg)).toBe("cdf91a148d66986ccdeea49fdac9b71e6e7c45a9f83dfaa694616897ff23dfa6");
+  });
 
   it("restores the worker RNG immediately after a force render fault", async () => {
     const forcedFault = {

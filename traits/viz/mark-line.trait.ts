@@ -3,58 +3,91 @@ import type { TraitDefinition } from '../../src/core/trait-definition.ts';
 const MarkLineTrait = {
   trait: {
     name: 'MarkLine',
-    version: '0.2.2',
+    version: '0.2.3',
     description: 'Canonical line mark for trends, rates, and progressions.',
     category: 'viz.mark',
     tags: ['viz', 'mark', 'line', 'trend'],
   },
 
   parameters: [
-    {"name": "chart", "type": "object", "required": false, "description": "Read-only chart rendered by public viz_render during code generation. Payment events retain the Subscription projection. Record-array charts bind a declared object array and use authored sampleRows to seed generated sample records, with no separate generated chart series. Edge-array charts bind a declared neighborhood array: sorted distinct node ids, row-ordered directed links, optional bidirectional reverse links deduplicated by ordered pair, without numeric values or groups. Static SVG assets are keyed by seed record identity; consumers can replace the typed svg prop. One distinct chart declaration is supported per generated object; repeated identical projections share the same asset."},
-    {"name": "title", "type": "string", "required": false, "description": "Title for the bound chart and its accessible figure."},
-    {"name": "description", "type": "string", "required": false, "description": "Description of the bound chart measurements and units."},
-    {"name": "renderIntent", "type": "string", "required": false, "default": "{}", "description": "JSON-encoded Cartesian viz_render input fragment for the governed authoring recipes. Data rows remain a consumer operand."},
-    {"name": "previewSvg", "type": "string", "required": false, "description": "Static SVG returned by viz_render for the authored sample; omitted until a chart is rendered."},
-
     {
-      name: 'curve',
-      type: 'string',
-      required: false,
-      description: 'Curve interpolation strategy applied between data points.',
-      default: 'linear',
-      validation: {
-        enum: ['linear', 'monotone', 'step'],
-      },
+      "name": "chart",
+      "type": "object",
+      "required": false,
+      "description": "A read-only chart that code generation draws with viz_render. With source record-array, it draws the rows of a declared object array (dataField), and generated sample records take those rows from sampleRows. Each seed record gets its own static SVG, which an app can replace through the typed svg prop. A generated object takes one distinct chart declaration; identical declarations share one SVG."
     },
     {
-      name: 'strokeWidth',
-      type: 'number',
-      required: false,
-      description: 'Stroke width in device-independent pixels.',
-      default: 2,
-      validation: {
-        minimum: 1,
-        maximum: 8,
-      },
+      "name": "title",
+      "type": "string",
+      "required": false,
+      "description": "Title for the bound chart and its accessible figure."
     },
     {
-      name: 'join',
-      type: 'string',
-      required: false,
-      description: 'Join style applied when segments meet.',
-      default: 'round',
-      validation: {
-        enum: ['miter', 'round', 'bevel'],
-      },
+      "name": "description",
+      "type": "string",
+      "required": false,
+      "description": "Description of the bound chart measurements and units."
     },
     {
-      name: 'enableMarkers',
-      type: 'boolean',
-      required: false,
-      description: 'Adds optional point markers on line vertices.',
-      default: false,
+      "name": "renderIntent",
+      "type": "string",
+      "required": false,
+      "default": "{}",
+      "description": "JSON-encoded Cartesian viz_render input fragment for the governed authoring recipes. Data rows remain a consumer operand."
     },
-  ] as const,
+    {
+      "name": "previewSvg",
+      "type": "string",
+      "required": false,
+      "description": "Static SVG returned by viz_render for the authored sample; omitted until a chart is rendered."
+    },
+    {
+      "name": "curve",
+      "type": "string",
+      "required": false,
+      "description": "Curve interpolation strategy applied between data points.",
+      "default": "linear",
+      "validation": {
+        "enum": [
+          "linear",
+          "monotone",
+          "step"
+        ]
+      }
+    },
+    {
+      "name": "strokeWidth",
+      "type": "number",
+      "required": false,
+      "description": "Stroke width in device-independent pixels.",
+      "default": 2,
+      "validation": {
+        "minimum": 1,
+        "maximum": 8
+      }
+    },
+    {
+      "name": "join",
+      "type": "string",
+      "required": false,
+      "description": "Join style applied when segments meet.",
+      "default": "round",
+      "validation": {
+        "enum": [
+          "miter",
+          "round",
+          "bevel"
+        ]
+      }
+    },
+    {
+      "name": "enableMarkers",
+      "type": "boolean",
+      "required": false,
+      "description": "Adds optional point markers on line vertices.",
+      "default": false
+    }
+  ],
 
   schema: {
     viz_mark_type: {

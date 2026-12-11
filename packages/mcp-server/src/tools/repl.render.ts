@@ -331,7 +331,7 @@ export async function handle(input: ReplRenderInput, context: ToolContext = {}):
     }
 
     if (compact) {
-      output.tokenCssRef = 'tokens.build';
+      output.tokenCssRef = 'tokens_build';
     }
 
     output.output = { format, strict, ...(compact ? { compact } : {}) };

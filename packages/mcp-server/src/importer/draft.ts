@@ -349,7 +349,7 @@ export function draftSource(input: SourceInput): ImportResult {
     if (memory) propose(memory.trait, 'medium', memory.evidence);
     // s245-m03 (c): a table of approvals, one person's answer per row, proposes Decision on structure (approvalRecord).
     // s248-m03: where all three of a grant's facts hold, the grant rule wins over an answer enum's approval reading.
-    const approval = grant ? undefined : approvalRecord(fields, edges, originOf, stateOrigin);
+    const approval = grant ? undefined : approvalRecord(fields, edges, originOf, stateOrigin, Object.fromEntries(Object.entries(loadTrait('Decision').schema).map(([field, definition]) => [field, definition.type])));
     if (approval) { propose(approval.trait, 'medium', approval.evidence); preferLifecycle(approval.answer, 'the record keeps one answer'); }
     // s248-m03 (1868): where no record rule chose the state the record keeps, the string enum named status or state is its
     // lifecycle, or failing that one whose name ends so (consentStatus, grant_state), ahead of one that sorts first

@@ -149,13 +149,17 @@ describe('brand presets', () => {
         });
       }
 
-      it('documents HOW to use it: loaded as a starting point by brand.intake, not wrapped by hand', () => {
+      it('documents HOW to use it: loaded as a starting point by brand_read, not wrapped by hand', () => {
         // s213-m05: a preset is loaded by brand.intake's template (from.preset) and the brand made from it is validated
         // and created; nothing asks a caller to wrap it in color.brand.<id> for brand.apply any more. The description
         // must say how it is loaded, or the preset is a file nobody knows how to use.
         const id = presetFile.replace(/\.json$/, '');
-        expect(preset.$description).toContain('brand.intake');
-        expect(preset.$description).toContain('"template"');
+        // s262 (next step 1948): the description names the tools a client calls, brand_read's template and validate and
+        // brand_create, not the internal brand.intake.
+        expect(preset.$description).toContain('brand_read (action: template');
+        expect(preset.$description).toContain('brand_read (action: validate)');
+        expect(preset.$description).toContain('brand_create');
+        expect(preset.$description).not.toContain('brand.intake');
         expect(preset.$description).toContain(`"preset": "${id}"`);
         expect(preset.$description).toContain('Brand-relative');
         expect(preset.$extensions.ods.preset.themes).toBeTruthy();

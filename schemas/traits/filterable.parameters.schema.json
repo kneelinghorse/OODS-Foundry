@@ -13,19 +13,19 @@
     },
     "maxActiveFilters": {
       "type": "integer",
-      "description": "Maximum number of simultaneous active filters. 0 means unlimited.",
+      "description": "Maximum number of simultaneous active filters. 0 means unlimited.\nGenerated screens do not use this parameter: a generated list filters by at most one field.\n",
       "minimum": 0,
       "maximum": 50,
       "default": 0
     },
     "showFilterCount": {
       "type": "boolean",
-      "description": "Whether to display a badge showing the number of active filters.",
+      "description": "Whether to display a badge showing the number of active filters.\nGenerated screens do not use this parameter: a generated filter panel shows the number of\nactive filters whenever any are active.\n",
       "default": true
     },
     "collapsible": {
       "type": "boolean",
-      "description": "Whether filter panel sections can be collapsed individually.",
+      "description": "Whether filter panel sections can be collapsed individually.\nGenerated screens do not use this parameter: their filter sections cannot be collapsed.\n",
       "default": true
     }
   },

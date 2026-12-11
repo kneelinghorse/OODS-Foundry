@@ -12,21 +12,21 @@
     },
     "debounceMs": {
       "type": "integer",
-      "description": "Debounce delay in milliseconds before the search query is emitted.\nPrevents excessive re-renders or API calls while the user is typing.\n",
+      "description": "Debounce delay in milliseconds before the search query is emitted.\nPrevents excessive re-renders or API calls while the user is typing.\nGenerated screens do not use this parameter: their search boxes have no debounce delay.\n",
       "minimum": 0,
       "maximum": 2000,
       "default": 300
     },
     "minQueryLength": {
       "type": "integer",
-      "description": "Minimum number of characters before the search triggers.\nPrevents overly broad queries on large datasets.\n",
+      "description": "Minimum number of characters before the search triggers.\nPrevents overly broad queries on large datasets.\nGenerated screens do not use this parameter: their search boxes have no minimum length.\n",
       "minimum": 0,
       "maximum": 10,
       "default": 1
     },
     "clearable": {
       "type": "boolean",
-      "description": "Whether the search input shows a clear button when non-empty.",
+      "description": "Whether the search input shows a clear button when non-empty.\nGenerated screens do not use this parameter: a generated React or Vue search box always\nshows a clear button when it holds text, and an HTML one draws none of its own.\n",
       "default": true
     }
   },

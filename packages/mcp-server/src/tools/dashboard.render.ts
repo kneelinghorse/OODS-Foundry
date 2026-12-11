@@ -793,7 +793,7 @@ export async function handle(input: DashboardRenderInput): Promise<DashboardRend
   };
 
   if (compact) {
-    result.tokenCssRef = input.tokenCssRef ?? 'tokens.build';
+    result.tokenCssRef = input.tokenCssRef ?? 'tokens_build';
   }
 
   // Opt-in render-to-SVG export (seam (b)/(e)): compose a self-contained HTML doc

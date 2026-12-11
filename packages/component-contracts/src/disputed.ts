@@ -28,7 +28,9 @@ export function auditSummary({ auditLog = [], lastN = 5 }: AuditSummaryValues) {
 export interface SortState { field: string; direction: 'asc' | 'desc'; active: boolean }
 export interface SortIndicatorValues { sortField?: string; sortDirection?: string; sortActive?: boolean; triStateSort?: boolean; sortableFields?: readonly string[]; defaultSortField?: string; defaultSortDirection?: string }
 export function initialSort(values: SortIndicatorValues): SortState {
-  return { field: values.sortField ?? values.defaultSortField ?? values.sortableFields?.[0] ?? 'name', direction: (values.sortDirection ?? values.defaultSortDirection) === 'desc' ? 'desc' : 'asc', active: values.sortActive ?? false };
+  // s262 (1943): an empty field or direction is not given (Sortable's defaultSortField is "" when there is no default
+  // sort), as HTML reads it, so the control names the first sortable field.
+  return { field: values.sortField || values.defaultSortField || values.sortableFields?.[0] || 'name', direction: (values.sortDirection || values.defaultSortDirection) === 'desc' ? 'desc' : 'asc', active: values.sortActive ?? false };
 }
 export function nextSort(state: SortState, triState = true): SortState {
   if (!state.active) return { ...state, direction: 'asc', active: true };

@@ -23,7 +23,8 @@ describe('Colorized trait', () => {
   it('parses TypeScript definition exposing readonly color state tokens', () => {
     const def = ColorizedTraitModule;
 
-    expect(def.parameters?.[0]?.default).toEqual(['neutral', 'info', 'accent', 'success', 'warning', 'critical']);
+    // s262 (next step 1938): the twin carries its YAML's parameters, whose default leaves out accent (Colorized 2.0.6).
+    expect(def.parameters?.[0]?.default).toEqual(['neutral', 'info', 'success', 'warning', 'critical']);
     expect(def.tokens).toHaveProperty('status.state.badge.radius');
   });
 

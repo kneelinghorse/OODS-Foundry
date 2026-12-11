@@ -55,7 +55,7 @@ function listAllowedBrands(): string[] {
   const sourcePath = path.join(shippedTokenRoot(), 'src/tokens/brands');
   if (!fs.existsSync(sourcePath) || !fs.statSync(sourcePath).isDirectory()) {
     throw new ToolError('OODS-N020', 'brand_apply: canonical brand source is not shipped in this runtime.', {
-      tool: 'brand.apply', dependency: 'canonical-brand-source', path: sourcePath,
+      tool: 'brand_apply', dependency: 'canonical-brand-source', path: sourcePath,
     });
   }
   return [...fs

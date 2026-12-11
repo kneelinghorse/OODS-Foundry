@@ -60,7 +60,7 @@
       ]
     }
   ],
-  "head": "aa75a27ab1675e03a1da45aac477e5f0350ff068",
+  "head": "cf7fe02d8b32d7b5a3d5014fb649991b1b6689dd",
   "builderSelfCertified": false,
   "methodology": {
     "testImportLocation": "Where a spec that imports the tool's handler module lives: packages/mcp-server/test/product-reality, then test/contracts, then any other mcp-server spec. A literal runtime import is source evidence that a test reaches the handler, not proof of invocation, passing execution or browser certification. Grouped action imports roll up to their registered family. Transitive imports and constructed imports/dispatch are not followed; type-only and schema-only imports do not count.",
@@ -3117,7 +3117,7 @@
       },
       "claimHash": "sha256:882ae5d045c6b71047500beab073e3db90217684e9135ac2636f52953ddee9a0",
       "inputSchemaPath": "packages/mcp-server/src/schemas/pipeline.input.json",
-      "inputSchemaHash": "sha256:52098d04ee3b88956d005e02f498eb35cb9b1192726d51f95c348c4f818cd738",
+      "inputSchemaHash": "sha256:9c2121c855e758722d39123ba3fefe538d7fa9f72e83ed06106de722ca4e192f",
       "testImportLocation": "test/product-reality",
       "testImports": {
         "test/product-reality": [
@@ -4394,7 +4394,7 @@
       },
       "claimHash": "sha256:b8b62897c5e9ec84687c753dd35b6b3d4b672b33f017f64061cbf0f4deb89017",
       "inputSchemaPath": "packages/mcp-server/src/schemas/fidelity.preview.input.json",
-      "inputSchemaHash": "sha256:7b3166aa1c11d38c294288af6865b03ecec0583e5acdca92503472f776d02b16",
+      "inputSchemaHash": "sha256:72ba84d7fd83bb707bd60c0f73f2bf032d934fdd45f2cbae87c2e36f8f89756a",
       "testImportLocation": "test/product-reality",
       "testImports": {
         "test/product-reality": [
@@ -5876,12 +5876,12 @@
       "registration": "auto",
       "advertisedClaim": {
         "name": "object_import",
-        "description": "Draft objects from local OpenAPI, JSON Schema, Postgres SQL, Prisma, dbt, OData or GraphQL files, then apply accepted proposals. Use it when importing a schema; use object_import_read to review a staged object. Returns importId, staged files, proposal counts and re-import differences, or batch registration results. draft takes source.path or source.content; apply requires explicit objects and proposal ids. overwrite replaces team objects; confirmShipped names approved shipped replacements. No network fetch or code execution. Full schema: oods://schemas/object_import.input.json.",
+        "description": "Draft objects from local OpenAPI, JSON Schema, Postgres SQL, Prisma, dbt, OData or GraphQL files, then apply accepted proposals. Use it when importing a schema; use object_import_read to review a staged object. Returns importId, staged files, proposal counts and re-import differences, or batch registration results. Draft takes source.path or source.content. Apply requires importId and explicit objects. Supply proposal IDs for the traits or lists you accept. overwrite replaces team objects; confirmShipped names approved shipped replacements. No network fetch or code execution. Full schema: oods://schemas/object_import.input.json.",
         "inputSchemaDescription": "object_import input: draft, apply."
       },
-      "claimHash": "sha256:f9206fa173fe894b2bcc811d73bfd147048a7a66285fb1c8c6c0d52225fbfca0",
+      "claimHash": "sha256:1b0283a1da044b966fd70a5fff7df3ad3552f37b89574dddad6d2f6fc7667633",
       "inputSchemaPath": "packages/mcp-server/src/schemas/object.import.input.json",
-      "inputSchemaHash": "sha256:3ef6f8655cbc11b27a89f6c2dd565faace408e21b036457c52d89096b98d2f32",
+      "inputSchemaHash": "sha256:540beb311c81a6ccd0d2b7bb8e82422f9d0fc3b836e91276eddd9ca8408c1d75",
       "testImportLocation": "test/product-reality",
       "testImports": {
         "test/product-reality": [
@@ -6033,7 +6033,7 @@
       },
       "claimHash": "sha256:53cd3fcc4999ee0fd84478b8d355f7cf8259a432d32ffeee30bb5ca5b7e85418",
       "inputSchemaPath": "packages/mcp-server/src/schemas/object.import.read.input.json",
-      "inputSchemaHash": "sha256:f0e44570d2f9cdd8a231debdab094fc1543a3cf87bdeb2ad5f7b4902a89dc073",
+      "inputSchemaHash": "sha256:af4aea115c79a951a2a3ee43120e0547b7ab94ea2b9cd6ba950d398c58f8d82b",
       "testImportLocation": "test/product-reality",
       "testImports": {
         "test/product-reality": [

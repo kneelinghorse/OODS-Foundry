@@ -44,9 +44,15 @@ describe('Taggable v2 params visible in structured data', () => {
     const taggable = findTrait(traits, 'Taggable');
 
     // s261-m03 (decision #3166): Taggable 2.0.1 says what generated screens do with allowedTags and allowTagModeration.
-    expect(taggable.version).toBe('2.0.1');
+    // s262 (next steps 1944, 1945): Taggable 2.0.2 says the same of maxTags, allowCustomTags, tagMinLength,
+    // tagMaxLength and synonymResolution.
+    expect(taggable.version).toBe('2.0.2');
     expect(taggable.parameters.find(parameter => parameter.name === 'allowedTags')?.description).toContain('Generated tag inputs do not use this list');
     expect(taggable.parameters.find(parameter => parameter.name === 'allowTagModeration')?.description).toContain('Generated screens do not use this parameter');
+    for (const name of ['maxTags', 'allowCustomTags', 'tagMinLength', 'tagMaxLength']) {
+      expect(taggable.parameters.find(parameter => parameter.name === name)?.description).toContain('Generated tag inputs do not use this parameter');
+    }
+    expect(taggable.parameters.find(parameter => parameter.name === 'synonymResolution')?.description).toContain('Generated screens do not use this parameter');
     const paramNames = taggable.parameters.map((p) => p.name);
 
     // Original params
