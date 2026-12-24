@@ -49,6 +49,8 @@ export function billingAmountMessage(amount: number | undefined, minorUnits = BI
 export function formatBillingAmount(amount: number | undefined, currency = 'usd', minorUnits = BILLING_MINOR_UNITS): string {
   if (amount === undefined) return 'No amount';
   if (billingAmountMessage(amount, minorUnits)) return 'Invalid amount';
+  // s266-m01: a record that holds no currency says so. HTML read it as US dollars, React and Vue as an invalid currency.
+  if (!currency.trim()) return 'No currency';
   if (!/^[a-z]{3}$/i.test(currency)) return 'Invalid currency';
   // minorUnits is the explicit storage policy, including JPY's unit of 1.
   const digits = Math.min(20, Math.ceil(Math.log10(minorUnits)));
@@ -65,7 +67,7 @@ export function billingIntervalMessage(interval: string | undefined, intervals: 
   return interval !== undefined && !intervals.includes(interval) ? BILLING_INTERVAL_ERROR : undefined;
 }
 
-/** PriceSummary aliases carry stored minor units, never major-unit floats. */
+/** PriceSummary aliases carry stored minor units, never major-unit floats. An empty currency is one nobody recorded (s266-m01). */
 export function formatPriceAmount(value: unknown, currency: unknown = 'USD', minorUnits = BILLING_MINOR_UNITS): string {
   if (value == null || value === '') return 'No amount';
   const amount = typeof value === 'number' ? value : typeof value === 'string' && /^\d+(?:\.0+)?$/.test(value.trim()) ? Number(value) : Number.NaN;

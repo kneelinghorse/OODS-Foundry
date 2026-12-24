@@ -212,6 +212,28 @@ export function s255Field<T extends Record<string, unknown>>(object: string, nam
   return declared;
 }
 
+/**
+ * s266-m01 (next step 1969): Stateful's state_history says what pages do with a line: StatusTimeline prints every line, the
+ * entry's time is `at`, a line has a title, and no page shows transition_metadata. s266-m02: the
+ * paragraphs after it say in fewer words how an id is kept, so replies that carry the field stay near their size.
+ */
+const S266_STATE_HISTORY = {
+  before: 'Chronological log of state transitions. Each entry records the before/after states,\ntimestamp, and (when governance is enabled) the actor, reason, and transition metadata.\nRendered by StatusTimeline in the detail and timeline views.\n\nEntry structure:\n  - from: string (previous state)\n  - to: string (new state)\n  - timestamp: ISO 8601 datetime\n  - actor_id: string (user/system who triggered the transition, optional)\n  - reason: string (human-readable justification, required when requireTransitionReason is true)\n  - transition_metadata: Record<string, unknown> (arbitrary context, optional)',
+  after: 'Chronological log of what happened to the record. The detail page (StatusTimeline) and the timeline print every\nline.\n\nEntry structure:\n  - title: string (what the line is called, as shown, optional)\n  - from: string (previous state)\n  - to: string (new state)\n  - at: ISO 8601 datetime (when it happened; timestamp is read where at is absent)\n  - actor_id: string (user/system who triggered the transition, optional)\n  - reason: string (human-readable justification, required when requireTransitionReason is true)\n  - transition_metadata: Record<string, unknown> (your product\'s own context, optional)\n\nPages also read the names other logs use for a line\'s parts, such as label, detail, message or actor. They never\nshow transition_metadata or another key of your own, but an app and its preview hold both, so keep nothing\nprivate there. To show who gave a reason, when, or how it is known, say so in words on the line\n(OBJECTS-AND-TRAITS.md says how).',
+};
+
+/** A baseline field as Sprint 266 declares it: Sprint 255's, with the opening of state_history's description rewritten. */
+export function s266Field<T extends Record<string, unknown>>(object: string, name: string, field: T): T {
+  const declared = s255Field(object, name, field);
+  if (name !== 'state_history' || typeof declared.description !== 'string') return declared;
+  if (!declared.description.startsWith(S266_STATE_HISTORY.before)) throw new Error(`${object}'s retained state_history does not open as it did before Sprint 266.`);
+  // The rest says once that an id is a pointer kept in the record's data, and not four times that an entry without it reads as before.
+  const shorter: Array<[RegExp, string]> = [[/, and an entry that names\nno one renders as it always has:/g, ':'], [/(can also say which approval[^:]*?), and an entry without them renders as it\nalways has:/g, '$1:'],
+    [/\. Both optional; the id stays in the record's\s+data, a pointer and not a link, and an entry\s+without them renders as it always has:/g, ', both optional and kept the same way:']];
+  const description = shorter.reduce((text, [from, to]) => { if (!text.match(from)) throw new Error(`${object}'s retained state_history no longer says ${from}.`); return text.replace(from, to); }, declared.description.replace(S266_STATE_HISTORY.before, S266_STATE_HISTORY.after));
+  return { ...declared, description };
+}
+
 /** The Sprint 188 corpus now exposes its authored validation limits as field metadata. */
 export function s256FieldRules(validation: import('../../src/objects/types.js').FieldDefinition['validation']) {
   if (!validation) return {};

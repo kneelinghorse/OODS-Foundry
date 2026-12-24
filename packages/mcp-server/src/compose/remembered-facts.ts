@@ -13,10 +13,11 @@
  * a removal time also hides the words. A field the object binds elsewhere (fieldBindings) is followed
  * to its bound name.
  */
+import { recordForPages, type UnshownFields } from '@oods/component-contracts';
 import type { UiElement, UiSchema } from '../schemas/generated.js';
-import { boundField } from '../objects/field-bindings.js';
+import { boundField, historyFieldOf } from '../objects/field-bindings.js';
 import type { ComposedObject } from '../objects/trait-composer.js';
-import { STATUSES_PROP, WHEN_UNSET_PROP } from '../codegen/binding-utils.js';
+import { snakeToCamel, STATUSES_PROP, WHEN_UNSET_PROP } from '../codegen/binding-utils.js';
 
 export const REMOVED_STATE = 'removed';
 /** The names a store gives the state of a memory it no longer keeps, read as the removal. */
@@ -48,6 +49,32 @@ export function rememberedWordsGate(composed: Pick<ComposedObject, 'traits' | 's
     lifecycleField: lifecycle && boundField({ traits: [lifecycle.ref] }, 'Stateful', 'status', composed.schema),
     open: removedStates.length ? values.filter(state => !REMOVAL_STATES.includes(state)).join(' ') : undefined,
   };
+}
+
+type TypedFields = Record<string, { semanticType?: string }>;
+
+/**
+ * s266-m01 (next step 1968): where a record keeps what none of its pages shows (recordForPages): part of each line of its
+ * logs, and a removed memory's words and the places hidden with them. A binding moves a field's semantic type to the name a
+ * team gave it, so the composed fields alone say which they are, and `name` puts each in the names the record uses.
+ */
+export function unshownFields(fields: TypedFields | undefined, name: (field: string) => string = field => field): UnshownFields {
+  const typed = (type: string) => Object.keys(fields ?? {}).find(field => fields![field]!.semanticType === type);
+  const history = [historyFieldOf(fields), typed('timeline.audit')].filter((field): field is string => Boolean(field && fields?.[field]));
+  const kept = Object.keys(fields ?? {}).filter(field => {
+    const [family, place] = (fields![field]!.semanticType ?? '').split('.');
+    return family === 'remembered' && KEPT_UNTIL_REMOVED.includes(place ?? '');
+  });
+  const status = typed('status.state'), removedAt = typed('remembered.removed_at');
+  return {
+    ...(history.length ? { history: history.map(name) } : {}),
+    ...(kept.length ? { removed: { fields: kept.map(name), ...(status ? { state: name(status), states: REMOVAL_STATES } : {}), ...(removedAt ? { at: name(removedAt) } : {}) } } : {}),
+  };
+}
+
+/** A sample record as a page may hold it, whether it uses the fields' own names or the camel-case ones a model does. */
+export function pageRecord<T extends Record<string, unknown>>(record: T, fields: TypedFields | undefined): T {
+  return recordForPages(recordForPages(record, unshownFields(fields)), unshownFields(fields, snakeToCamel));
 }
 
 export function placeRememberedFacts(schema: UiSchema, composed: Pick<ComposedObject, 'traits' | 'schema'>, context?: string): void {

@@ -1,5 +1,5 @@
 {
-  "source": "0.26.0",
+  "source": "0.26.1",
   "definitions": {
     "domains/saas-billing/objects/Invoice.object.yaml": {
       "name": "Invoice",
@@ -8,8 +8,8 @@
     },
     "domains/saas-billing/objects/Plan.object.yaml": {
       "name": "Plan",
-      "version": "1.0.0",
-      "digest": "de24062217dd41c3a9cd1fb4a04c6e3a2b447d7cee8d479ce090f0ec050dbf18"
+      "version": "1.0.1",
+      "digest": "3d8ddb663214c7c38a46e4627552c0052f777a8927542a36147e76340269cbab"
     },
     "domains/saas-billing/objects/Usage.object.yaml": {
       "name": "Usage",
@@ -88,8 +88,8 @@
     },
     "objects/core/Grant.object.yaml": {
       "name": "Grant",
-      "version": "1.0.3",
-      "digest": "94bdb9e97722a041a65706b82b4680086b7e67b1959901b8ba6df7506f449edd"
+      "version": "1.0.4",
+      "digest": "9c43f45e52ce4dd0c67ffc5d2b79b019754749ad51fc4511f6debfc313de96dd"
     },
     "objects/core/Memory.object.yaml": {
       "name": "Memory",
@@ -128,8 +128,8 @@
     },
     "objects/core/User.object.yaml": {
       "name": "User",
-      "version": "1.5.2",
-      "digest": "320f2816c194cb306e06daf0e646e7072a5796548b161d2cecb147b7898baf66"
+      "version": "1.5.3",
+      "digest": "01a047b14a4af45577ee31b74edf1fc3846c9ebb9c772b67a3fb7b9039466af3"
     },
     "traits/behavioral/Filterable.trait.yaml": {
       "name": "Filterable",
@@ -258,8 +258,8 @@
     },
     "traits/lifecycle/Stateful.trait.yaml": {
       "name": "Stateful",
-      "version": "2.5.2",
-      "digest": "6ca51886e6463cda0dd44e30ea692ef7dccf0b0a6230a14506f2d436e10df3c5"
+      "version": "2.5.3",
+      "digest": "02cdb1c7b55e9ee778f93ae4e32e87cbf36bc57f7a9e159479dc2353a849f480"
     },
     "traits/lifecycle/Supersedable.trait.yaml": {
       "name": "Supersedable",

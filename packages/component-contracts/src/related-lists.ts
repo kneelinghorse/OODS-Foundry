@@ -23,6 +23,7 @@
 import { historyAttribution } from './attribution.js';
 import { formatPriceAmount } from './billing.js';
 import { formatDateTime, storedValueLabel } from './date-time.js';
+import { historyLineTime } from './history-line.js';
 import { enumOptionLabel, getStatusPresentation, type StatusDomain } from './status-registry.js';
 
 export type RelatedFinality = 'final' | 'not_final' | 'not_known';
@@ -220,7 +221,7 @@ function historyOf(record: Row, field = 'state_history'): Row[] {
 export function relatedStateAt(record: Row, at: number, historyField?: string): string | undefined {
   let state: string | undefined;
   for (const entry of historyOf(record, historyField)) {
-    const when = instant(entry.at);
+    const when = instant(historyLineTime(entry));
     if (when === undefined || when > at) continue;
     state = typeof entry.to === 'string' ? entry.to : state;
   }
@@ -231,9 +232,7 @@ export function relatedStateAt(record: Row, at: number, historyField?: string): 
 export function relatedEndedAt(record: Row, order: Readonly<Record<string, readonly string[]>> | undefined, statusField = 'status', historyField?: string): string | undefined {
   if (relatedFinality(record[statusField], order) !== 'final') return undefined;
   const entry = historyOf(record, historyField).find(line => relatedFinality(line.to, order) === 'final');
-  const at = entry?.at;
-  if (at instanceof Date && Number.isFinite(at.getTime())) return at.toISOString();
-  return typeof at === 'string' ? at : undefined;
+  return historyLineTime(entry);
 }
 
 /** A record's display label: the field that names it, else its own id. */
@@ -276,7 +275,7 @@ function lineOf(target: RelatedObject, source: RelatedListSource, record: Row): 
 
 function printed(entry: Row): RelatedLine {
   const attribution = historyAttribution(entry)?.text;
-  const at = String(entry.at);
+  const at = historyLineTime(entry) ?? '';
   const line: RelatedLine = {
     at,
     ...(typeof entry.title === 'string' ? { title: entry.title } : {}),
@@ -387,7 +386,7 @@ export function resolveRelatedListRows(list: RelatedList, subject: RelatedObject
         let lines: Row[] | undefined;
         if (entryKey !== undefined) {
           lines = historyOf(sample, target.historyField).filter(entry => same(entry[entryKey], key));
-          if (list.afterEnd) lines = lines.filter(entry => { const at = instant(entry.at); return at !== undefined && end !== undefined && at > end; });
+          if (list.afterEnd) lines = lines.filter(entry => { const at = instant(historyLineTime(entry)); return at !== undefined && end !== undefined && at > end; });
           if (!lines.length) continue;
         } else {
           if (!same(sample[via], key)) continue;

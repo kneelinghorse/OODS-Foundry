@@ -125,7 +125,8 @@ const TRACKED_BOUNDARY_COUNTS = Object.freeze({
   // The 0.24.0 refresh adds its dated component and token exports.
   // The 0.25.0 refresh adds its dated component and token exports.
   // The 0.26.0 refresh adds its dated component and token exports.
-  "artifacts/structured-data": 97,
+  // The 0.26.1 refresh adds its dated component and token exports.
+  "artifacts/structured-data": 99,
 });
 
 export const ABSOLUTE_PATH_EXEMPTIONS = new Set([

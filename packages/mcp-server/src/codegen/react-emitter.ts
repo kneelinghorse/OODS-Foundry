@@ -31,6 +31,7 @@ import {
   isReferenceField,
   referenceFieldExpression,
   statusTimelineCondition,
+  mayBeUnrecorded,
   omitEmptyCondition,
   valueSelect,
   OMIT_EMPTY_PROP,
@@ -430,7 +431,7 @@ function reactFieldExpression(
   if (node.component === 'Text' && isChildren && entry && node.meta?.intent === 'read-only-field') {
     if (isReferenceField(entry)) return referenceFieldExpression(sourceField as string, objectSchema);
     if (entry.enum?.length) {
-      if (entry.required || Object.hasOwn(entry.valueLabels ?? {}, '')) return fieldName;
+      if (!mayBeUnrecorded(entry) || Object.hasOwn(entry.valueLabels ?? {}, '')) return fieldName;
       const value = snakeToCamel(sourceField as string);
       return `(${value} == null || String(${value}) === '' ? 'Not recorded' : ${fieldName})`;
     }

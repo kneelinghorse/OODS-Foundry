@@ -93,7 +93,12 @@ export function billingPaymentRows(values: BillingPaymentValues) {
     .map((row) => ({ ...row, text: row.at ? billingDate(row.at) : row.empty }));
 }
 
+/**
+ * s266-m01 (next step 1968): a payment whose status nobody recorded says so, where it read "pending", and with no amount
+ * to pay it names only a currency the record holds, where it read "No amount USD".
+ */
 export function billingPaymentSummary(values: BillingPaymentValues): string {
-  return `${formatBillingAmount(values.amount, values.currency, values.minorUnits)} ${(values.currency ?? 'usd').toUpperCase()} · ${(values.paymentStatus ?? 'pending').replaceAll('_', ' ')}`;
+  const currency = (values.currency ?? (values.amount === undefined ? '' : 'usd')).toUpperCase();
+  return `${[formatBillingAmount(values.amount, values.currency, values.minorUnits), currency].filter(Boolean).join(' ')} · ${values.paymentStatus ? values.paymentStatus.replaceAll('_', ' ') : 'status not recorded'}`;
 }
 

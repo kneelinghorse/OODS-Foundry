@@ -369,6 +369,24 @@ describe('Sprint 186 Vue wave-2 components', () => {
     expect(authored.text()).toBe('Authored');
   });
 
+  // s266-m02 (next step 1968): it stood empty for a record that holds no status, and read as its first state in React and HTML.
+  it('StatusSelector says that a record holds no status, and never offers that as a choice', async () => {
+    const read = (wrapper: { get: (selector: string) => { element: Element } }) => { const select = wrapper.get('select[name="status"]').element as HTMLSelectElement; return [select.selectedOptions[0]?.textContent, [...select.options].map(option => [option.value, option.disabled])]; };
+    const unrecorded = ['Not recorded', [['', true], ['draft', false], ['active', false]]];
+    for (const props of [{ modelValue: '' }, { value: '' }, { status: '' }, { status: null as never }]) {
+      const wrapper = mount(StatusSelector, { props: { options: ['draft', 'active'], ...props } });
+      expect(read(wrapper), JSON.stringify(props)).toEqual(unrecorded);
+      await wrapper.setProps({ modelValue: 'active' });
+      expect(read(wrapper), JSON.stringify(props)).toEqual(['Active', [['draft', false], ['active', false]]]);
+    }
+    // A team's own word for no status is its to choose.
+    const words = [{ value: 'active', label: 'Active' }, { value: '', label: 'No status yet' }];
+    for (const props of [{ status: '' }, { value: '' }, { modelValue: '' }]) {
+      expect(read(mount(StatusSelector, { props: { options: words, ...props } })), JSON.stringify(props)).toEqual(['No status yet', [['active', false], ['', false]]]);
+    }
+    expect(mount(StatusSelector, { props: { options: ['draft', 'active'] } }).text()).not.toContain('Not recorded');
+  });
+
   it('TagInput resolves its legend from title/label/heading/name, lists normalized tags, and forwards typed text', async () => {
     const wrapper = mount(TagInput, { props: { name: 'By name', hint: 'Hint' } });
     expect(wrapper.element.tagName).toBe('FIELDSET');

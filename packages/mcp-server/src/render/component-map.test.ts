@@ -308,6 +308,13 @@ describe('component map coverage', () => {
     expect(renderMappedComponent(makeNode('ArchivePill', { isArchived: true, hideWhenFalse: true }))).toContain('Archived');
     expect(renderMappedComponent(makeNode('CancellationBadge', { cancelAtPeriodEnd: true, hideWhenFalse: true }))).toContain('Cancellation scheduled');
     expect(renderMappedComponent(makeNode('ArchivePill', { isArchived: false }))).toContain('Not archived');
+    // s266-m01: given no answer it hides too, unless it has words of its own or was drawn with no record to read.
+    for (const answer of [undefined, null, '']) {
+      expect(renderMappedComponent(makeNode('ArchivePill', { isArchived: answer, hideWhenFalse: true }))).toBe('');
+      expect(renderMappedComponent(makeNode('CancellationBadge', { cancelAtPeriodEnd: answer, hideWhenFalse: true }))).toBe('');
+    }
+    expect(renderMappedComponent(makeNode('ArchivePill', { label: 'Asked for', hideWhenFalse: true }))).toContain('Asked for');
+    expect(renderMappedComponent(makeNode('ArchivePill', { field: 'is_archived', hideWhenFalse: true }))).toContain('data-oods-component="ArchivePill"');
   });
 
   it('hides a detail summary that would only state its default when its recipe asks, as React and Vue do', () => {
@@ -320,8 +327,16 @@ describe('component map coverage', () => {
     expect(summary('ArchiveSummary', { isArchived: false, reason: 'Retention policy', hideWhenDefault: true })).toContain('<dd>Retention policy</dd>');
     expect(summary('CancellationSummary', { cancelAtPeriodEnd: true, hideWhenDefault: true })).toContain('<dd>Yes</dd>');
     expect(summary('CancellationSummary', { cancelAtPeriodEnd: false, requestedAt: '2026-09-21T16:40:00Z', hideWhenDefault: true })).toContain('Requested at');
-    // An unknown flag is not the default, and a summary not asked to hide still states the field.
+    // A card drawn with no record to read still names its field and stands, and a summary not asked to hide still states it.
     expect(summary('CancellationSummary', { hideWhenDefault: true, cancelAtPeriodEndField: 'cancel_at_period_end' })).toContain('data-oods-component="CancellationSummary"');
+    expect(summary('ArchiveSummary', { hideWhenDefault: true, archivedField: 'is_archived' })).toContain('data-oods-component="ArchiveSummary"');
+    // s266-m01: a record that was read and holds no answer shows no card; a date or words it does hold still show.
+    for (const answer of [undefined, null, '']) {
+      expect(summary('CancellationSummary', { cancelAtPeriodEnd: answer, code: '', hideWhenDefault: true })).toBe('');
+      expect(summary('ArchiveSummary', { isArchived: answer, hideWhenDefault: true })).toBe('');
+    }
+    expect(summary('CancellationSummary', { requestedAt: '2026-09-21T16:40:00Z', hideWhenDefault: true })).toContain('Requested at');
+    expect(summary('ArchiveSummary', { summary: 'Kept for seven years', hideWhenDefault: true })).toContain('data-oods-component="ArchiveSummary"');
     expect(summary('ArchiveSummary', { isArchived: false })).toContain('<dd>No</dd>');
   });
 
@@ -931,6 +946,16 @@ describe('component map coverage', () => {
     expect(html).toContain('data-summary-type="status-selector"');
     expect(html).toContain('data-form-control="select"');
     expect(html).toContain('name="status"');
+  });
+
+  // s266-m02 (next step 1968): it showed its first state for a record that holds none, as if the record held it.
+  it('says in StatusSelector that a record holds no status', () => {
+    const options = (props: Record<string, unknown>) => renderMappedComponent(makeNode('StatusSelector', { states: ['draft', 'active'], ...props })).match(/<option.*?<\/option>/g);
+    const states = ['<option value="draft">Draft</option>', '<option value="active">Active</option>'];
+    for (const props of [{ value: '' }, { status: '' }, { status: null }]) expect(options(props), JSON.stringify(props)).toEqual(['<option value="" disabled selected>Not recorded</option>', ...states]);
+    expect(options({ value: 'active' })).toEqual([states[0], '<option value="active" selected>Active</option>']);
+    expect(options({})).toEqual(states);
+    expect(options({ value: '', states: [{ value: '', label: 'No status yet' }, 'active'] })).toEqual(['<option value="" selected>No status yet</option>', states[1]]);
   });
 
   it('renders ColorSwatch as compact swatch span', () => {

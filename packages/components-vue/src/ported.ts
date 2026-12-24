@@ -443,8 +443,9 @@ export const CancellationSummary = defineComponent({
       const slotValue = slotSummaryValue(slots);
       const cancellationValue = props.cancelAtPeriodEnd ?? slotValue;
       // "Cancel at period end: No" alone only states the default, so a detail page asking to hide it shows no card; a
-      // scheduled cancellation, or one with a request time, reason, code or authored content, keeps it.
-      if (props.hideWhenDefault === true && props.cancelAtPeriodEnd === false && !props.requestedAt && !props.reason && !props.code
+      // scheduled cancellation, or one with a request time, reason, code or authored content, keeps it. s266-m01: a record
+      // that holds no answer shows no card either; it read "Cancellation Summary" over nothing.
+      if (props.hideWhenDefault === true && !props.cancelAtPeriodEnd && !props.requestedAt && !props.reason && !props.code
         && slotValue === undefined) return null;
       const rows: VNode[] = [];
       if (cancellationValue !== undefined) {

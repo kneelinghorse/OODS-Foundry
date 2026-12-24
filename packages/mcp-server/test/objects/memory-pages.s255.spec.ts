@@ -109,7 +109,7 @@ describe('a person sees what is kept about them, and what was removed, closed un
     for (const renderer of RENDERERS) {
       const dana = page('User', 'Dana Whitfield')[renderer];
       expect(dana['kept-about']!.text, renderer).toBe('What is kept about Dana Whitfield (0) No memory about Dana Whitfield is kept here now.');
-      expect(dana['removed-about']!.text, renderer).toBe('Removed memories about Dana Whitfield (0) No memory about Dana Whitfield here has been removed.');
+      expect(dana['removed-about']!.text, renderer).toBe('Removed memories about Dana Whitfield (0) No memory about Dana Whitfield here is marked as removed.');
       expect(page('User', 'Mei Chen')[renderer]['kept-about']!.text, renderer).toContain('Memory about Mei Chen, Sep 24, 2026, 2:00 AM UTC Paused');
       const tomas = page('User', 'Tomas Lindqvist')[renderer]['kept-about']!.text;
       expect(tomas, renderer).toContain('What it says: Tomas Lindqvist wants the stock counted before 06:00, Stockholm time.');

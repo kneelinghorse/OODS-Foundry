@@ -8,7 +8,7 @@
     "approvedRuntimeCensus": null,
     "classificationStatus": "proposed-awaiting-approval"
   },
-  "generatedAt": "2026-12-11T18:48:46Z",
+  "generatedAt": "2026-12-24T20:23:42Z",
   "stats": {
     "componentCount": 114,
     "traitCount": 56,
@@ -33076,7 +33076,7 @@
     },
     {
       "name": "Stateful",
-      "version": "2.5.2",
+      "version": "2.5.3",
       "description": "Normalizes lifecycle state transitions, exposes canonical status semantics, and provides\noptional transition governance for production workflows.\n\nAt its simplest, Stateful defines an ordered list of valid states and tracks the current\nstatus. With transitionRules, a product also declares which moves between states are allowed,\nfor auditable workflows where arbitrary state jumps are not permitted.\nYour product enforces that order on its own records: it checks each change against it and writes\nallowed_transitions. OODS Foundry keeps the order as data, refuses an order that names a state the\nlifecycle lacks and holds its own shipped samples to it. A generated app keeps the order in its own\nstore: a generated StatusSelector offers the record's state and the moves the order allows from it,\nand the store refuses any other move and any move out of a final state. In generated React and Vue\nscreens, Cancel is offered, and the store accepts it, only from a state the order lets move to where\ncancelling goes. With actions, a lifecycle also names the moves a person makes, such as a grant's\nRevoke, Pause and Resume: each is offered only from the states it moves from, is written as one\nchange to the app's own records, and stops nothing. Every recorded change, with an order or without one,\ncan name who made it and why.",
       "category": "lifecycle",
       "tags": [
@@ -33198,7 +33198,7 @@
         "state_history": {
           "type": "StateTransition[]",
           "required": false,
-          "description": "Chronological log of state transitions. Each entry records the before/after states,\ntimestamp, and (when governance is enabled) the actor, reason, and transition metadata.\nRendered by StatusTimeline in the detail and timeline views.\n\nEntry structure:\n  - from: string (previous state)\n  - to: string (new state)\n  - timestamp: ISO 8601 datetime\n  - actor_id: string (user/system who triggered the transition, optional)\n  - reason: string (human-readable justification, required when requireTransitionReason is true)\n  - transition_metadata: Record<string, unknown> (arbitrary context, optional)\n\nEvery recorded change can name who acted, who it acted for and who approved it. All optional,\nfollowing Relationship's source_id/source_name pattern; only a *_name names a party, and an entry that names\nno one renders as it always has:\n  - actor_name: string (who acted, as shown: \"Billing Agent\")\n  - actor_kind: string (person, agent or system: the Actor trait's kinds)\n  - on_behalf_of_name / on_behalf_of_id: string (the person or organization it acted for)\n  - approved_by_name / approved_by_id: string (who approved the change, when someone did)\nStatusTimeline then reads \"Billing Agent for Tidewater Co-op · approved by Ruth Adeyemi\".\n\nA change someone approved can also say which approval it belongs to and what level of yes it was. Both\noptional; the id stays in the record's data, a pointer and not a link, and an entry without them renders as it\nalways has:\n  - approval_id: string (the Approval record the yes is kept in)\n  - approval_level: string (the level of yes, one of the levels the product declares: \"approval\")\nStatusTimeline then reads \"Billing Agent for Tidewater Co-op · approved by Ruth Adeyemi (level: Approval)\".\n\nA change made as part of a task can also say which task it was. Both optional; the id stays in the record's\ndata, a pointer and not a link, and an entry without them renders as it always has:\n  - task_id: string (the Task record the change was made under)\n  - task_name: string (the task, as shown: \"Get INV-2026-0155 paid\")\nStatusTimeline then reads \"… · approved by Ruth Adeyemi (level: Approval) · task: Get INV-2026-0155 paid\".\n\nA change made under a grant, the standing yes an actor acts under for a person or organization, can also say\nwhich grant it was. Both optional; the id stays in the record's data, a pointer and not a link, and an entry\nwithout them renders as it always has:\n  - grant_id: string (the Grant record the change was made under)\n  - grant_name: string (the grant, as shown: \"Resend returned transfers\")\nStatusTimeline names the grant after any approval and before the task: \"Billing Agent for Tidewater Co-op ·\ngrant: Resend returned transfers\".\n",
+          "description": "Chronological log of what happened to the record. The detail page (StatusTimeline) and the timeline print every\nline.\n\nEntry structure:\n  - title: string (what the line is called, as shown, optional)\n  - from: string (previous state)\n  - to: string (new state)\n  - at: ISO 8601 datetime (when it happened; timestamp is read where at is absent)\n  - actor_id: string (user/system who triggered the transition, optional)\n  - reason: string (human-readable justification, required when requireTransitionReason is true)\n  - transition_metadata: Record<string, unknown> (your product's own context, optional)\n\nPages also read the names other logs use for a line's parts, such as label, detail, message or actor. They never\nshow transition_metadata or another key of your own, but an app and its preview hold both, so keep nothing\nprivate there. To show who gave a reason, when, or how it is known, say so in words on the line\n(OBJECTS-AND-TRAITS.md says how).\n\nEvery recorded change can name who acted, who it acted for and who approved it. All optional,\nfollowing Relationship's source_id/source_name pattern; only a *_name names a party:\n  - actor_name: string (who acted, as shown: \"Billing Agent\")\n  - actor_kind: string (person, agent or system: the Actor trait's kinds)\n  - on_behalf_of_name / on_behalf_of_id: string (the person or organization it acted for)\n  - approved_by_name / approved_by_id: string (who approved the change, when someone did)\nStatusTimeline then reads \"Billing Agent for Tidewater Co-op · approved by Ruth Adeyemi\".\n\nA change someone approved can also say which approval it belongs to and what level of yes it was. Both\noptional; the id stays in the record's data, a pointer and not a link:\n  - approval_id: string (the Approval record the yes is kept in)\n  - approval_level: string (the level of yes, one of the levels the product declares: \"approval\")\nStatusTimeline then reads \"Billing Agent for Tidewater Co-op · approved by Ruth Adeyemi (level: Approval)\".\n\nA change made as part of a task can also say which task it was, both optional and kept the same way:\n  - task_id: string (the Task record the change was made under)\n  - task_name: string (the task, as shown: \"Get INV-2026-0155 paid\")\nStatusTimeline then reads \"… · approved by Ruth Adeyemi (level: Approval) · task: Get INV-2026-0155 paid\".\n\nA change made under a grant, the standing yes an actor acts under for a person or organization, can also say\nwhich grant it was, both optional and kept the same way:\n  - grant_id: string (the Grant record the change was made under)\n  - grant_name: string (the grant, as shown: \"Resend returned transfers\")\nStatusTimeline names the grant after any approval and before the task: \"Billing Agent for Tidewater Co-op ·\ngrant: Resend returned transfers\".\n",
           "default": []
         },
         "allowed_transitions": {
@@ -36126,7 +36126,7 @@
     },
     {
       "name": "Grant",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "domain": "core.governance",
       "description": "A standing yes that one actor may act for a person or organization, on stated terms, until it ends.",
       "tags": [
@@ -36285,6 +36285,11 @@
         "maturity": "alpha",
         "changelog": [
           {
+            "version": "1.0.4",
+            "date": "2026-12-24",
+            "description": "Where no grant here replaces it, a grant's page says that none here does. A replaced grant whose successor is kept elsewhere said that no grant replaced it."
+          },
+          {
             "version": "1.0.3",
             "date": "2026-12-06",
             "description": "The Tidewater grant's last use names the memory it kept by that memory's kept name as it now reads (\"Memory about Ruth Adeyemi, Oct 6, 2026, 9:00 AM UTC\")."
@@ -36326,7 +36331,7 @@
           {
             "id": "replaced-by",
             "label": "Replaced by",
-            "empty": "No grant replaces this one.",
+            "empty": "No grant here replaces this one.",
             "sources": [
               {
                 "from": "Grant",
@@ -37439,7 +37444,7 @@
     },
     {
       "name": "Plan",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "domain": "saas.billing",
       "description": "Normalized plan definition capturing pricing, packaging, and entitlement metadata.",
       "tags": [
@@ -37528,6 +37533,13 @@
         "billing.plan.product_family": "var(--cmp-text-subtle)"
       },
       "metadata": {
+        "changelog": [
+          {
+            "version": "1.0.1",
+            "date": "2026-12-24",
+            "description": "Each sample plan names its consumed quantity, which the definition requires. It is 0, because customers' usage windows hold what is consumed."
+          }
+        ],
         "owners": [
           "Product team",
           "Pricing team"
@@ -39131,7 +39143,7 @@
     },
     {
       "name": "User",
-      "version": "1.5.2",
+      "version": "1.5.3",
       "domain": "core.identity",
       "description": "Canonical identity record representing a platform user across lifecycle contexts.",
       "tags": [
@@ -39283,6 +39295,11 @@
         "steward": "Design team",
         "maturity": "stable",
         "changelog": [
+          {
+            "version": "1.5.3",
+            "date": "2026-12-24",
+            "description": "Where no memory about the person here is marked as removed, the page says that. It said none had been removed, which was wrong once a product had deleted the record."
+          },
           {
             "version": "1.5.2",
             "date": "2026-11-27",
@@ -39725,7 +39742,7 @@
           {
             "id": "removed-about",
             "label": "Removed memories about {name}",
-            "empty": "No memory about {name} here has been removed.",
+            "empty": "No memory about {name} here is marked as removed.",
             "rowsNote": "What remains is what the product that held each memory reports.",
             "collapsed": true,
             "sources": [

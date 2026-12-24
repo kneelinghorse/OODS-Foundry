@@ -43,6 +43,14 @@ describe('@oods/components-react ported server rendering', () => {
   });
 });
 
+// s266-m02: null is no answer, as in HTML and Vue. Given a reason code beside it, the summary said "Cancel at period end No".
+it('says nothing of an unanswered cancellation, and still says a No', () => {
+  const unanswered = renderToString(<CancellationSummary cancelAtPeriodEnd={null as never} code="budget" />);
+  expect(unanswered).toContain('Budget');
+  expect(unanswered).not.toMatch(/Cancel at period end|data-cancellation-state/);
+  expect(renderToString(<CancellationSummary cancelAtPeriodEnd={false} />)).toMatch(/Cancel at period end.*No/);
+});
+
 // Storage factors are currency-specific; an explicit declared factor wins.
 it.each([{ currency: 'JPY', amountCents: 1000, minorUnits: 1000, expected: '¥1</span>' }, { currency: 'JPY', amountCents: 1200, expected: '1,200' }, { currency: 'BHD', amountCents: 1234, expected: '1.234' }, { currency: 'BHD', amountCents: 1234, minorUnits: 100, expected: '12.340' }, { currency: 'JPY', amount: 1200, expected: '1,200' }])('PriceBadge respects $currency storage units ($minorUnits)', ({ expected, ...props }) => {
   expect(renderToString(<PriceBadge {...props} />)).toContain(expected);

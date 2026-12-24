@@ -174,7 +174,7 @@ export interface Relationship {
   source_name?: string;
 
   /**
-   * Chronological log of state transitions with from, to, timestamp, actor_id, reason, and transition_metadata.
+   * Chronological log of what happened to the record: lines with title, from, to, at, actor_id, reason and transition_metadata. The detail page and the timeline print every line. No page shows transition_metadata.
    *
    * Source: Stateful (trait)
    *

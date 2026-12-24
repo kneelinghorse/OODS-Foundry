@@ -1,4 +1,4 @@
-import { enumOptionLabel, historyAttribution, recipeItemLabels, traitEventRows, type TraitEventKind, auditSummary, initialSort, ariaSort, assertStaticSvg, svgCarriesTitle, vizPreviewLayers, VIZ_THEME_SVG_PROPS, type VizPreviewLayer } from '@oods/component-contracts';
+import { enumOptionLabel, historyAttribution, historyLineTime, recipeItemLabels, traitEventRows, type TraitEventKind, auditSummary, initialSort, ariaSort, assertStaticSvg, svgCarriesTitle, vizPreviewLayers, VIZ_THEME_SVG_PROPS, type VizPreviewLayer } from '@oods/component-contracts';
 import { getStatusPresentation, resolveStatusIcon, statusIconMarkup, RELATED_SHOWN_ROWS } from '@oods/component-contracts';
 import { currencyMinorUnits, dateTimeInputValue, formatDateTime, formatReadOnlyValue, summaryValue, formatReferenceLabel, formatPriceAmount, formatPriceCode, ownerKindLabel, ownershipPhrase } from '@oods/component-contracts';
 import { billingCycle, billingPaymentRows, billingPaymentSummary, BILLING_INTERVALS, BILLING_MINOR_UNITS, billingAmountMessage, billingAmountText, billingIntervalMessage, billingSummary, formatBillingAmount } from '@oods/component-contracts';
@@ -361,10 +361,13 @@ function renderText(node: UiElement, childrenHtml = ''): string {
   return `<${tag}${attrs}>${content}</${tag}>`;
 }
 
+/** s266-m01: a currency the record leaves empty stays empty, as in React and Vue: only one never passed takes the components' default, usd. */
+const billingCurrency = (value: unknown): string | undefined => typeof value === 'string' ? value : undefined;
+
 function renderBillingSummaryBadge(node: UiElement): string {
   const props = node.props ?? {};
   const amount = typeof props.amount === 'number' ? props.amount : undefined;
-  const currency = asString(props.currency);
+  const currency = billingCurrency(props.currency);
   const minorUnits = typeof props.minorUnits === 'number' ? props.minorUnits : undefined;
   return `<span id="${escapeHtml(asString(props.id) ?? node.id)}" class="oods-billing-summary" data-oods-component="BillingSummaryBadge">${escapeHtml(props.showInterval === false ? formatBillingAmount(amount, currency, minorUnits) : billingSummary(amount, currency, minorUnits, asString(props.interval)))}</span>`;
 }
@@ -376,7 +379,7 @@ function renderBillingAmountInput(node: UiElement): string {
   const minorUnits = typeof props.minorUnits === 'number' ? props.minorUnits : BILLING_MINOR_UNITS;
   const error = billingAmountMessage(amount, minorUnits);
   const description = `${id}-currency${error ? ` ${id}-error` : ''}`;
-  return `<div class="oods-billing-field" data-oods-component="BillingAmountInput" data-state="${error ? 'invalid' : 'editing'}"><label for="${escapeHtml(id)}">${escapeHtml(asString(props.label) ?? 'Billing amount')}</label><span id="${escapeHtml(id)}-currency">${escapeHtml((asString(props.currency) ?? 'usd').toUpperCase())}</span><input id="${escapeHtml(id)}"${typeof props.name === 'string' ? ` name="${escapeHtml(props.name)}"` : ''} type="text" inputmode="decimal" value="${escapeHtml(billingAmountText(amount, minorUnits))}" data-billing-minor-units="${minorUnits}" aria-describedby="${escapeHtml(description)}"${error ? ' aria-invalid="true"' : ''}${props.disabled ? ' disabled' : ''}>${props.help ? `<p class="oods-field-help">${escapeHtml(String(props.help))}</p>` : ''}${error ? `<p id="${escapeHtml(id)}-error" role="alert">${escapeHtml(error)}</p>` : ''}</div>`;
+  return `<div class="oods-billing-field" data-oods-component="BillingAmountInput" data-state="${error ? 'invalid' : 'editing'}"><label for="${escapeHtml(id)}">${escapeHtml(asString(props.label) ?? 'Billing amount')}</label><span id="${escapeHtml(id)}-currency">${escapeHtml((billingCurrency(props.currency) ?? 'usd').toUpperCase())}</span><input id="${escapeHtml(id)}"${typeof props.name === 'string' ? ` name="${escapeHtml(props.name)}"` : ''} type="text" inputmode="decimal" value="${escapeHtml(billingAmountText(amount, minorUnits))}" data-billing-minor-units="${minorUnits}" aria-describedby="${escapeHtml(description)}"${error ? ' aria-invalid="true"' : ''}${props.disabled ? ' disabled' : ''}>${props.help ? `<p class="oods-field-help">${escapeHtml(String(props.help))}</p>` : ''}${error ? `<p id="${escapeHtml(id)}-error" role="alert">${escapeHtml(error)}</p>` : ''}</div>`;
 }
 
 function renderBillingIntervalSelector(node: UiElement): string {
@@ -400,7 +403,7 @@ function renderCycleProgressCard(node: UiElement): string {
 function renderBillingTimeline(node: UiElement, includeMethod: boolean): string {
   const props = node.props ?? {};
   const title = asString(props.title) ?? (includeMethod ? 'Payments' : 'Payment events');
-  const values = { lastPayment: asString(props.lastPayment), nextPayment: asString(props.nextPayment), paymentStatus: asString(props.paymentStatus), paymentMethod: asString(props.paymentMethod), amount: typeof props.amount === 'number' ? props.amount : undefined, currency: asString(props.currency), minorUnits: typeof props.minorUnits === 'number' ? props.minorUnits : undefined };
+  const values = { lastPayment: asString(props.lastPayment), nextPayment: asString(props.nextPayment), paymentStatus: asString(props.paymentStatus), paymentMethod: asString(props.paymentMethod), amount: typeof props.amount === 'number' ? props.amount : undefined, currency: billingCurrency(props.currency), minorUnits: typeof props.minorUnits === 'number' ? props.minorUnits : undefined };
   const rows = billingPaymentRows(values).map((row) => `<li data-payment-kind="${row.kind}"><strong>${row.label}</strong>${row.at ? `<time datetime="${escapeHtml(row.at)}">${escapeHtml(row.text)}</time>` : `<span>${escapeHtml(row.text)}</span>`}</li>`).join('');
   return `<section id="${escapeHtml(asString(props.id) ?? node.id)}" class="oods-payment-timeline" data-oods-component="${node.component}" role="log" aria-label="${escapeHtml(title)}"><h2>${escapeHtml(title)}</h2><p>${escapeHtml(billingPaymentSummary(values))}</p>${includeMethod ? `<p class="oods-billing-muted">Payment method: ${escapeHtml(values.paymentMethod ?? 'Not provided')}</p>` : ''}<ol>${rows}</ol></section>`;
 }
@@ -412,7 +415,7 @@ function renderPaymentEventTimeline(node: UiElement): string {
 }
 function renderBillingCardMeta(node: UiElement): string {
   const props = node.props ?? {};
-  return `<span id="${escapeHtml(asString(props.id) ?? node.id)}" class="oods-billing-card-meta" data-oods-component="BillingCardMeta">${escapeHtml(billingSummary(typeof props.amount === 'number' ? props.amount : undefined, asString(props.currency), typeof props.minorUnits === 'number' ? props.minorUnits : undefined, asString(props.interval)))}</span>`;
+  return `<span id="${escapeHtml(asString(props.id) ?? node.id)}" class="oods-billing-card-meta" data-oods-component="BillingCardMeta">${escapeHtml(billingSummary(typeof props.amount === 'number' ? props.amount : undefined, billingCurrency(props.currency), typeof props.minorUnits === 'number' ? props.minorUnits : undefined, asString(props.interval)))}</span>`;
 }
 function renderArchivedRowOverlay(node: UiElement, childrenHtml = ''): string {
   const props = node.props ?? {};
@@ -934,11 +937,18 @@ function renderStatusBadge(node: UiElement, childrenHtml = ''): string {
   return `<span${attrs}>${mark}<span class="oods-badge__label">${content}</span></span>`;
 }
 
+/**
+ * s266-m01: a badge that asks to hide a No and is given no answer, and no words of its own, shows nothing, as in React and
+ * Vue. One that still names its field was drawn with no record to read, so it stands for what a record will say.
+ */
+const statesNothing = (props: Record<string, unknown>, childrenHtml: string): boolean =>
+  typeof props.field !== 'string' && firstSerialized(props, ['label', 'text', 'status', 'state']) === undefined && !hasChildrenHtml(childrenHtml);
+
 function renderCancellationBadge(node: UiElement, childrenHtml = ''): string {
   const props = node.props ?? {};
   const flag = props.cancelAtPeriodEnd ?? props.value;
   // s223-m01 (#2527 ruling 7): "No cancellation scheduled" only states the default, so a card asking to hide it shows nothing.
-  if (props.hideWhenFalse === true && flag === false) return '';
+  if (props.hideWhenFalse === true && (flag === false || (flag == null || flag === '') && statesNothing(props, childrenHtml))) return '';
   if (typeof flag === 'boolean' && firstSerialized(props, ['label', 'text', 'status', 'state']) === undefined) {
     node = { ...node, props: { ...props, label: flag ? 'Cancellation scheduled' : 'No cancellation scheduled' } };
   }
@@ -955,7 +965,7 @@ function renderArchivePill(node: UiElement, childrenHtml = ''): string {
   const props = node.props ?? {};
   const flag = props.isArchived ?? props.value;
   // s223-m01 (#2527 ruling 7): "Not archived" only states the default, so a card asking to hide it shows nothing.
-  if (props.hideWhenFalse === true && flag === false) return '';
+  if (props.hideWhenFalse === true && (flag === false || (flag == null || flag === '') && statesNothing(props, childrenHtml))) return '';
   if (typeof flag === 'boolean' && firstSerialized(props, ['label', 'text', 'status', 'state']) === undefined) {
     node = { ...node, props: { ...props, label: flag ? 'Archived' : 'Not archived' } };
   }
@@ -1498,11 +1508,11 @@ function normalizeTimelineItems(raw: unknown, lifecycle: boolean, humanize: (val
   for (const entry of raw) {
     if (entry === undefined || entry === null) continue;
     if (isRecord(entry)) {
-      const from = firstSerialized(entry, ['from']), to = firstSerialized(entry, ['to']);
+      const from = firstSerialized(entry, ['from', 'from_state']), to = firstSerialized(entry, ['to', 'to_state']);
       const event = firstSerialized(entry, ['event']);
       const code = firstSerialized(entry, ['status', 'state']);
       const label = firstSerialized(entry, ['label', 'title']) ?? (event ? formatReadOnlyValue(event, 'string', true) : undefined) ?? (code ? humanize(code) : undefined) ?? firstSerialized(entry, ['text', 'name']) ?? (lifecycle && to ? (from ? `${humanize(from)} → ${humanize(to)}` : humanize(to)) : 'Event');
-      const timestamp = firstSerialized(entry, ['timestamp', 'datetime', 'time', 'at', 'createdAt', 'updatedAt']);
+      const timestamp = lifecycle ? historyLineTime(entry) : firstSerialized(entry, ['timestamp', 'datetime', 'time', 'at', 'createdAt', 'updatedAt']);
       const detail = lifecycle ? firstSerialized(entry, ['detail', 'description', 'message']) ?? (to ? (from ? `${humanize(from)} → ${humanize(to)}` : humanize(to)) : undefined) : firstSerialized(entry, ['detail', 'description', 'reason', 'message', 'from', 'to']);
       // s244-m01 (#2829): a named entry reads its attribution in place of its actor id, as in React and Vue.
       const attribution = lifecycle ? historyAttribution(entry) : undefined;
@@ -1797,13 +1807,16 @@ function renderMetaInline(node: UiElement, childrenHtml: string, options: MetaOp
 // renders nothing when a detail page asks (hideWhenDefault), as React's and Vue's do. A term with no value ("Not
 // recorded" for an empty code, the placeholder for a bound field with none) is not content, so it keeps no card.
 const summaryHasValue = (props: Record<string, unknown>, keys: string[]) => keys.some((key) => props[key] !== undefined && props[key] !== null && props[key] !== '');
-function summaryStatesOnlyDefault(props: Record<string, unknown>, flagKeys: string[], valueKeys: string[], childrenHtml: string): boolean {
+function summaryStatesOnlyDefault(props: Record<string, unknown>, flagKeys: string[], flagField: string, valueKeys: string[], childrenHtml: string): boolean {
   const flag = flagKeys.map((key) => props[key]).find((value) => value !== undefined && value !== null);
-  return props.hideWhenDefault === true && flag === false && !summaryHasValue(props, valueKeys) && !hasChildrenHtml(childrenHtml);
+  // s266-m01: nor does a summary whose record holds no answer ("Cancellation Summary" over an empty code). One that still
+  // names its field was drawn with no record to read, and keeps its card.
+  const answered = flag !== undefined && flag !== '' || typeof props[flagField] === 'string' || summaryHasValue(props, ['summary', 'text', 'description']);
+  return props.hideWhenDefault === true && (flag === false || !answered) && !summaryHasValue(props, valueKeys) && !hasChildrenHtml(childrenHtml);
 }
 
 function renderArchiveSummary(node: UiElement, childrenHtml = ''): string {
-  if (summaryStatesOnlyDefault(node.props ?? {}, ['isArchived', 'archived', 'status'], ['archivedAt', 'reason', 'archiveReason'], childrenHtml)) return '';
+  if (summaryStatesOnlyDefault(node.props ?? {}, ['isArchived', 'archived', 'status'], 'archivedField', ['archivedAt', 'reason', 'archiveReason'], childrenHtml)) return '';
   return renderSummarySection(node, childrenHtml, {
     defaultTitle: 'Archive Summary',
     summaryType: 'archive',
@@ -1816,7 +1829,7 @@ function renderArchiveSummary(node: UiElement, childrenHtml = ''): string {
 }
 
 function renderCancellationSummary(node: UiElement, childrenHtml = ''): string {
-  if (summaryStatesOnlyDefault(node.props ?? {}, ['cancelAtPeriodEnd'], ['requestedAt', 'reason', 'cancellationReason', 'code'], childrenHtml)) return '';
+  if (summaryStatesOnlyDefault(node.props ?? {}, ['cancelAtPeriodEnd'], 'cancelAtPeriodEndField', ['requestedAt', 'reason', 'cancellationReason', 'code'], childrenHtml)) return '';
   return renderSummarySection(node, childrenHtml, {
     defaultTitle: 'Cancellation Summary',
     summaryType: 'cancellation',
@@ -1854,7 +1867,7 @@ function renderPriceSummary(node: UiElement, childrenHtml = ''): string {
     defaultTitle: 'Price Summary',
     summaryType: 'price',
     fields: [
-      { term: 'Amount', keys: ['amount', 'amountCents', 'unitAmountCents', 'amountField'], format: value => value === undefined && (props.amountField || !['amount', 'amountCents', 'unitAmountCents', 'currency', 'currencyCode', 'model', 'pricingModel', 'interval', 'billingInterval'].some(key => props[key] !== undefined)) ? undefined : formatPriceAmount(value, firstSerialized(props, ['currency', 'currencyCode']), typeof props.minorUnits === 'number' ? props.minorUnits : undefined) },
+      { term: 'Amount', keys: ['amount', 'amountCents', 'unitAmountCents', 'amountField'], format: value => value === undefined && (props.amountField || !['amount', 'amountCents', 'unitAmountCents', 'currency', 'currencyCode', 'model', 'pricingModel', 'interval', 'billingInterval'].some(key => props[key] !== undefined)) ? undefined : formatPriceAmount(value, firstSerialized(props, ['currency', 'currencyCode']) ?? billingCurrency(props.currency) ?? billingCurrency(props.currencyCode), typeof props.minorUnits === 'number' ? props.minorUnits : undefined) },
       { term: 'Currency', keys: ['currency', 'currencyCode', 'currencyField'] },
       { term: 'Model', keys: ['model', 'pricingModel', 'modelField'], format: formatPriceCode },
       { term: 'Interval', keys: ['interval', 'billingInterval', 'intervalField'], format: formatPriceCode },
@@ -1953,7 +1966,10 @@ function renderStatusSelector(node: UiElement, childrenHtml = ''): string {
   const label = firstSerialized(props, ['label', 'title']) ?? displayLabel(node) ?? 'Status';
   const options = props.options ?? props.states ?? ['draft', 'active', 'inactive'];
   const selected = props.value ?? props.status;
-  const control = renderSelectControl(label, 'status', options, selected);
+  // s266-m02 (next step 1968): a record that holds no status says so. The control showed its first state as the record's.
+  const unrecorded = (props.value !== undefined || props.status !== undefined) && (selected == null || selected === '')
+    && !(Array.isArray(options) && options.some(option => isRecord(option) && option.value === ''));
+  const control = renderSelectControl(label, 'status', options, selected, unrecorded ? 'Not recorded' : undefined);
   const content = hasChildrenHtml(childrenHtml) ? childrenHtml : control;
   return `<div${attrs}>${content}${props.help ? `<p class="oods-field-help">${escapeHtml(String(props.help))}</p>` : ''}</div>`;
 }

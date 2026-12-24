@@ -1,0 +1,42 @@
+# A team's own object whose history lines are written in every way Stateful and its pages allow: dated by `at` or by
+# `timestamp`, with no date, with no state, and with the product's own context beside them.
+object:
+  name: ServiceCall
+  version: 1.0.0
+  domain: test
+  description: A visit a repair team makes, with the calls and notes that led to it.
+traits:
+  - name: lifecycle/Stateful
+    parameters:
+      states: [open, waiting, closed, cancelled]
+      initialState: open
+      transitionRules: { open: [waiting, closed, cancelled], waiting: [open, closed, cancelled], closed: [], cancelled: [] }
+      actions:
+        - { id: hold, from: [open], to: waiting, verb: Hold, event: held }
+  - name: lifecycle/Timestampable
+    parameters: { recordedEvents: [created, updated, held, cancellation_requested] }
+  - name: lifecycle/Cancellable
+    parameters: { allowedReasons: [customer_request, duplicate], requireReason: true }
+schema:
+  service_call_id: { type: string, required: true, description: Its id. }
+  name: { type: string, required: true, description: What the visit is for. }
+semantics:
+  name: { semantic_type: text.label, token_mapping: tokenMap(identity.name.primary) }
+samples:
+  - service_call_id: sc_1
+    name: Boiler at Harbour Street
+    status: open
+    created_at: '2026-11-01T08:00:00Z'
+    updated_at: '2026-11-04T08:00:00Z'
+    state_history:
+      - { title: Logged, from: null, to: open, timestamp: '2026-11-02T08:00:00Z', reason: Reported by the tenant, transition_metadata: { source: QUIETSOURCE }, risk_note: QUIETNOTE }
+      - { title: Reason added later, reason: Worked out from the meter reading }
+      - { title: Part ordered, from: open, to: open, reason: No time was written down }
+      - { event: visit_booked, at: '2026-11-04T08:00:00Z', message: Thursday morning }
+  - service_call_id: sc_2
+    name: Lift at Mill Lane
+    status: waiting
+    created_at: '2026-11-01T09:00:00Z'
+    updated_at: '2026-11-01T09:00:00Z'
+    state_history:
+      - { title: Logged, from: null, to: open, at: '2026-11-01T09:00:00Z', reason: Reported by the caretaker }

@@ -1,6 +1,6 @@
 trait:
   name: Stateful
-  version: 2.5.2
+  version: 2.5.3
   description: |
     Normalizes lifecycle state transitions, exposes canonical status semantics, and provides
     optional transition governance for production workflows.
@@ -114,21 +114,25 @@ schema:
     type: StateTransition[]
     required: false
     description: |
-      Chronological log of state transitions. Each entry records the before/after states,
-      timestamp, and (when governance is enabled) the actor, reason, and transition metadata.
-      Rendered by StatusTimeline in the detail and timeline views.
+      Chronological log of what happened to the record. The detail page (StatusTimeline) and the timeline print every
+      line.
 
       Entry structure:
+        - title: string (what the line is called, as shown, optional)
         - from: string (previous state)
         - to: string (new state)
-        - timestamp: ISO 8601 datetime
+        - at: ISO 8601 datetime (when it happened; timestamp is read where at is absent)
         - actor_id: string (user/system who triggered the transition, optional)
         - reason: string (human-readable justification, required when requireTransitionReason is true)
-        - transition_metadata: Record<string, unknown> (arbitrary context, optional)
+        - transition_metadata: Record<string, unknown> (your product's own context, optional)
+
+      Pages also read the names other logs use for a line's parts, such as label, detail, message or actor. They never
+      show transition_metadata or another key of your own, but an app and its preview hold both, so keep nothing
+      private there. To show who gave a reason, when, or how it is known, say so in words on the line
+      (OBJECTS-AND-TRAITS.md says how).
 
       Every recorded change can name who acted, who it acted for and who approved it. All optional,
-      following Relationship's source_id/source_name pattern; only a *_name names a party, and an entry that names
-      no one renders as it always has:
+      following Relationship's source_id/source_name pattern; only a *_name names a party:
         - actor_name: string (who acted, as shown: "Billing Agent")
         - actor_kind: string (person, agent or system: the Actor trait's kinds)
         - on_behalf_of_name / on_behalf_of_id: string (the person or organization it acted for)
@@ -136,21 +140,18 @@ schema:
       StatusTimeline then reads "Billing Agent for Tidewater Co-op · approved by Ruth Adeyemi".
 
       A change someone approved can also say which approval it belongs to and what level of yes it was. Both
-      optional; the id stays in the record's data, a pointer and not a link, and an entry without them renders as it
-      always has:
+      optional; the id stays in the record's data, a pointer and not a link:
         - approval_id: string (the Approval record the yes is kept in)
         - approval_level: string (the level of yes, one of the levels the product declares: "approval")
       StatusTimeline then reads "Billing Agent for Tidewater Co-op · approved by Ruth Adeyemi (level: Approval)".
 
-      A change made as part of a task can also say which task it was. Both optional; the id stays in the record's
-      data, a pointer and not a link, and an entry without them renders as it always has:
+      A change made as part of a task can also say which task it was, both optional and kept the same way:
         - task_id: string (the Task record the change was made under)
         - task_name: string (the task, as shown: "Get INV-2026-0155 paid")
       StatusTimeline then reads "… · approved by Ruth Adeyemi (level: Approval) · task: Get INV-2026-0155 paid".
 
       A change made under a grant, the standing yes an actor acts under for a person or organization, can also say
-      which grant it was. Both optional; the id stays in the record's data, a pointer and not a link, and an entry
-      without them renders as it always has:
+      which grant it was, both optional and kept the same way:
         - grant_id: string (the Grant record the change was made under)
         - grant_name: string (the grant, as shown: "Resend returned transfers")
       StatusTimeline names the grant after any approval and before the task: "Billing Agent for Tidewater Co-op ·

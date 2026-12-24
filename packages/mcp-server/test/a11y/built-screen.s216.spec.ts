@@ -101,6 +101,18 @@ describe('accessibility grades built scopes and the rendered screen', () => {
     expect(result.warnings).toContainEqual(expect.objectContaining({ code: 'A11Y_ARIA_REFERENCE' }));
   });
 
+  it('text that holds unpaired surrogates is checked and generated, which stopped both before parse5 8.1.1 (GHSA-wp8c-jm64-5g84)', async () => {
+    const broken = structuredClone(schema);
+    broken.screens[0].children![0].props = { as: 'h1', text: 'Account \uDC00\uDC00' };
+    const checked = await validate({ schema: broken, options: { checkA11y: true } });
+    expect(checked.errors).toEqual([]);
+    expect(checked.warnings).toContainEqual(expect.objectContaining({ code: 'A11Y_HEADING_ORDER' }));
+    vi.spyOn(composer, 'handle').mockResolvedValue({ status: 'ok', schema: broken, schemaRef: createSchemaRef(broken).ref, layout: 'stack' } as any);
+    const generated = await pipeline({ intent: 'Account', framework: 'html' });
+    expect(generated.error).toBeUndefined();
+    expect(generated.pipeline.steps).toContain('codegen');
+  });
+
   it('a renderer failure is reported instead of claiming the screen was checked', async () => {
     vi.spyOn(document, 'renderDocument').mockImplementation(() => { throw new Error('render fault'); });
     await expect(scan({ schema })).rejects.toThrow(/render fault/);

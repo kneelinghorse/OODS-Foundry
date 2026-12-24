@@ -1,4 +1,4 @@
-import { enumOptionLabel, formatReadOnlyValue, getStatusPresentation, historyAttribution, resolveStatusIcon, type StatusIconName } from '@oods/component-contracts';
+import { enumOptionLabel, formatReadOnlyValue, getStatusPresentation, historyAttribution, historyLineTime, resolveStatusIcon, type StatusIconName } from '@oods/component-contracts';
 import type { ComponentTone } from './types.js';
 
 export type TimelineEvent = {
@@ -81,8 +81,8 @@ export function normalizeTimelineEvents(raw: unknown, labels?: Record<string, st
     }
     const event = firstText(entry, ['event']);
     const state = firstText(entry, ['status', 'state']);
-    const from = firstText(entry, ['from']);
-    const to = firstText(entry, ['to']);
+    const from = firstText(entry, ['from', 'from_state']);
+    const to = firstText(entry, ['to', 'to_state']);
     // s244-m01 (#2829): a named entry reads its attribution in place of its actor id, as in React and HTML.
     const attribution = historyAttribution(entry);
     events.push({
@@ -92,7 +92,7 @@ export function normalizeTimelineEvents(raw: unknown, labels?: Record<string, st
         ?? firstText(entry, ['text', 'name'])
         ?? (to ? (from ? `${statusLabel(from)} → ${statusLabel(to)}` : statusLabel(to)) : undefined)
         ?? 'Event',
-      timestamp: firstText(entry, ['timestamp', 'datetime', 'time', 'at', 'createdAt', 'updatedAt']),
+      timestamp: historyLineTime(entry),
       detail: firstText(entry, ['detail', 'description', 'message']) ?? (to ? (from ? `${statusLabel(from)} → ${statusLabel(to)}` : statusLabel(to)) : undefined),
       actorId: attribution?.namesActor ? undefined : firstText(entry, ['actorId', 'actor_id', 'actor']),
       ...(attribution ? { attribution: attribution.text } : {}),

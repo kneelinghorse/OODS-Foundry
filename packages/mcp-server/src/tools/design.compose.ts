@@ -55,7 +55,7 @@ import { boundFields, dropBorrowedToolbar, dropFormFactFilters, readFormFacts, r
 import { enforceApprovalFacts } from '../compose/approval-facts.js';
 import { isLongTextField } from '../compose/long-text.js';
 import { populateRecordDisplay, recordNameField } from '../compose/record-display.js';
-import { populateObjectSchema, populateBindings, fillSlotsWithObject, wireFieldProps, applySelectionsToSchema, dropUnfilledInteractiveSlots, neutralizeUnfilledSurfaceSlots, bindCardHeadingField } from '../compose/object-slot-filler.js';
+import { populateObjectSchema, promptUnrecordedChoices, populateBindings, fillSlotsWithObject, wireFieldProps, applySelectionsToSchema, dropUnfilledInteractiveSlots, neutralizeUnfilledSurfaceSlots, bindCardHeadingField } from '../compose/object-slot-filler.js';
 import { enforceResultStateFamily } from '../compose/result-state.js';
 import { nameStatusTables } from '../compose/status-table.js';
 import { isTraitRecipe } from '../compose/trait-recipes.js';
@@ -1671,6 +1671,7 @@ export async function handle(input: DesignComposeInput): Promise<DesignComposeOu
   let readOnly = false;
   let readTab: string | undefined;
   let declaredKey: string | undefined;
+  let unsampled: ReadonlySet<string> | undefined;
   let listColumns: Array<{ field: string; label?: string }> | undefined;
   let viewState = new Set<string>();
 
@@ -2257,7 +2258,7 @@ export async function handle(input: DesignComposeInput): Promise<DesignComposeOu
       })) };
     }
     const objectSamples = kept.length ? composed.samples?.map((sample, index) => ({ ...sample, ...Object.fromEntries(kept.filter(name => Object.hasOwn(recordSamples?.[index] ?? {}, name)).map(name => [name, recordSamples![index]![name]])) })) : composed.samples;
-    populateObjectSchema(schema, objectFields, composed.semantics, composed.traits, objectSamples);
+    unsampled = populateObjectSchema(schema, objectFields, composed.semantics, composed.traits, objectSamples);
     populateRecordDisplay(schema, composed);
     if (layoutType === 'form' && formFieldGroups) {
       applyFormFieldBindingsFromGroups(
@@ -2289,7 +2290,7 @@ export async function handle(input: DesignComposeInput): Promise<DesignComposeOu
     const facts = formFactFields(composed);
     if (effectiveContext !== 'list') dropFormFactFilters(schema, facts);
     if (effectiveContext !== 'list') dropBorrowedToolbar(schema);
-    populateCollections(schema, effectiveContext, composed.object.name, composed.traits.find(trait => trait.ref.name === 'behavioral/Searchable')?.ref.parameters?.placeholder as string | undefined, listColumns, composed.semantics, declaredKey);
+    populateCollections(schema, effectiveContext, composed.object.name, composed.traits.find(trait => trait.ref.name === 'behavioral/Searchable')?.ref.parameters?.placeholder as string | undefined, listColumns, composed.semantics, declaredKey, unsampled);
     reconcileFormDetail(schema, effectiveContext, composed, input.preferences?.tabLabels, readTab, viewState, declaredKey);
     if (layoutType === 'detail' && effectiveContext !== 'detail' && effectiveContext !== 'dashboard') nameBorrowedTabs(schema, composed.schema, composed.semantics, input.preferences?.tabLabels ?? []);
     if (effectiveContext !== 'form') readFormFacts(schema, facts);
@@ -2313,6 +2314,7 @@ export async function handle(input: DesignComposeInput): Promise<DesignComposeOu
   if (composed && (effectiveContext === 'detail' || effectiveContext === 'form') && layoutType !== 'dashboard') placeEndingFields(schema, composed.object.name, effectiveContext);
   // s255-m02: a memory's removable facts are drawn while it is not removed, what remains once it is.
   if (composed && effectiveContext && layoutType !== 'dashboard') placeRememberedFacts(schema, composed, effectiveContext);
+  if (composed) promptUnrecordedChoices(schema);
   // Reconciled trait panels retain their slot identity; report the same confidence as their selection.
   const stampConfidence = (node: UiElement): void => {
     const slot = node.meta?.intent?.startsWith('slot:') ? node.meta.intent.slice(5) : undefined;

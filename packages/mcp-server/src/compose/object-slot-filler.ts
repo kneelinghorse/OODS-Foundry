@@ -1,4 +1,4 @@
-import { SUPPORTED_BINDING_DEFINITIONS } from '../codegen/binding-utils.js';
+import { leftOutBySample, SUPPORTED_BINDING_DEFINITIONS } from '../codegen/binding-utils.js';
 import { boundField } from '../objects/field-bindings.js';
 import { declaredMoney } from './declared-money.js';
 import { endsRecord, stateActionEvent, stateActionHandler, type StateAction } from '../objects/state-actions.js';
@@ -31,7 +31,7 @@ import { inferSlotPosition, type SlotPosition } from './position-affinity.js';
 import type { FieldHint } from './field-affinity.js';
 import { isTraitRecipe } from './trait-recipes.js';
 import { isChartPreview } from '../codegen/chart-declaration.js';
-import { neutralFieldValue } from '../codegen/workflow-data-emitter.js';
+import { neutralFieldValue, reportedField } from '../codegen/workflow-data-emitter.js';
 import { fieldLabel } from './label-generator.js';
 import { isProseSemantic, recordNameField } from './record-label.js';
 
@@ -463,14 +463,20 @@ export function injectTokenOverrides(
  * s222-m03 (#2502 ruling 14; #2384, #2425, #2426): an object's authored `samples` — partial records, by field name —
  * become each named field's `examples`, aligned by index, so sample i is example i of every field it names, trait fields
  * included, and no trait field is copied into the object's schema to carry them. A field no sample names keeps its own
- * authored examples. Where sample i leaves out a field another sample names, record i takes that field's own authored
- * example at index i, else the field's neutral typed value (`null` where the value is absent): never another sample's
- * value, an enum member or a default, because a sample that leaves a field out has not recorded it, and a default would
- * state a fact its author did not (a churned organization "in good standing"). A sample that names a field the object
- * does not have or never supplies, or an enum value the field does not allow, is an authoring error.
+ * authored examples. Where sample i leaves a field out, record i takes that field's own authored example at index i, else
+ * it holds nothing for it (unrecordedValue): never another sample's value, an enum member, a 0, a No or a default, because
+ * a sample that leaves a field out has not recorded it, and a default would state a fact its author did not (a churned
+ * organization "in good standing"). A sample that names a field the object does not have or never supplies, or an enum
+ * value the field does not allow, is an authoring error.
+ *
+ * s266-m01 (next step 1968): a field no sample names follows the same rule. It read as its enum members in turn, its
+ * default or 0, so a task nobody cancelled said "Cancellation requested" and an order "Last event: Deleted". One value
+ * still stands in: the default of a required field, which its definition says every record holds. Those fields are
+ * returned, because a list still offers a filter over the values such a field declares (populateCollections).
  */
-function applySamples(objectSchema: Record<string, FieldSchemaEntry>, samples: unknown, productNumbers: ReadonlySet<string> = new Set()): void {
-  if (samples === undefined) return;
+function applySamples(objectSchema: Record<string, FieldSchemaEntry>, samples: unknown): ReadonlySet<string> {
+  const unsampled = new Set<string>();
+  if (samples === undefined) return unsampled;
   if (!Array.isArray(samples) || samples.some(sample => !sample || typeof sample !== 'object' || Array.isArray(sample))) {
     throw new Error('Invalid samples: samples must be a list of records, each naming field values.');
   }
@@ -482,10 +488,7 @@ function applySamples(objectSchema: Record<string, FieldSchemaEntry>, samples: u
     if (entry.unavailable) throw new Error(`Invalid samples: sample ${naming} names "${field}", a field this object never supplies.`);
     const own = entry.examples ?? [];
     entry.examples = records.map((sample, index) => {
-      // s248-m01: a number the product writes (read-only, optional) that a sample leaves out was not written: a grant with no
-      // limit per use has none, never a limit of 0 ("$0.00"), as an optional enum a record leaves out is not recorded
-      // (s245-m02). No 0.14.0 sample leaves out such a number; an editable number still reads 0.
-      if (!Object.hasOwn(sample, field)) return structuredClone(index < own.length ? own[index] : productNumbers.has(field) ? null : neutralFieldValue(entry) ?? null);
+      if (!Object.hasOwn(sample, field)) return structuredClone(index < own.length ? own[index] : unrecordedValue(entry));
       const value = sample[field];
       if (entry.enum?.length && value != null && !entry.enum.includes(value as string)) {
         throw new Error(`Invalid samples: sample ${index + 1} gives ${field} "${String(value)}", which is not one of ${entry.enum.join(', ')}.`);
@@ -493,13 +496,51 @@ function applySamples(objectSchema: Record<string, FieldSchemaEntry>, samples: u
       return structuredClone(value);
     });
   }
+  if (records.length) for (const [field, entry] of Object.entries(objectSchema)) {
+    if (entry.unavailable || entry.examples?.length) continue;
+    unsampled.add(field);
+    const declared = entry.default !== undefined;
+    const value = entry.required && declared ? entry.default : unrecordedValue(entry);
+    // Written only where the seed policy (workflowSampleData, deriveConsumerModel) would put something else in its place.
+    const seeded = declared ? entry.default : neutralFieldValue(entry) ?? null;
+    // s266-m02: once, for every record: examples are used in turn, and a reply carries each one (sized-replies.s238).
+    if ((entry.enum?.length && !reportedField(entry)) || JSON.stringify(value) !== JSON.stringify(seeded)) entry.examples = [structuredClone(value)];
+  }
+  return unsampled;
+}
+
+/**
+ * What a record holds for a field its sample leaves out: an empty text, list or document, and otherwise nothing (`null`).
+ * s248-m01 gave a number the product writes no value, never 0 ("$0.00" for a grant with no limit per use); s266-m01 gives
+ * every number, yes or no, and choice none.
+ */
+function unrecordedValue(entry: FieldSchemaEntry): unknown {
+  return entry.enum?.length || /^(?:integer|number|boolean)\??$/.test(entry.type) ? null : neutralFieldValue(entry) ?? null;
+}
+
+/**
+ * s266-m01: a form's choice that a sample leaves out starts at "Not recorded", or at the words the field declares for no
+ * value: a select with nothing chosen shows its first option as if the record held it ("Payment status: Pending", or the
+ * first subscription on an invoice that names none).
+ */
+export function promptUnrecordedChoices(schema: UiSchema): void {
+  const visit = (node: UiElement): void => {
+    const field = node.component === 'Select' && !node.collectionControl ? node.props?.field : undefined;
+    const entry = typeof field === 'string' ? schema.objectSchema?.[field] : undefined;
+    // A reference no sample names has no examples: its sample value is the empty text the seed policy gives it.
+    const unnamed = entry && !entry.examples?.length && entry.default === undefined && !entry.enum?.length && Array.isArray(node.props?.options);
+    if (entry && (unnamed || leftOutBySample(entry)) && node.props!.placeholder === undefined) node.props = { ...node.props, placeholder: entry.valueLabels?.[''] ?? 'Not recorded' };
+    node.children?.forEach(visit);
+  };
+  schema.screens.forEach(visit);
 }
 
 /**
  * Convert ComposedObject.schema (FieldDefinition map) into a codegen-friendly
  * objectSchema on the UiSchema root. Each FieldSchemaEntry carries type, required,
  * optional enum, description, and semanticType for downstream typed prop generation.
- * The object's authored `samples`, when it has them, become aligned per-field examples (applySamples).
+ * The object's authored `samples`, when it has them, become aligned per-field examples (applySamples); the fields no
+ * sample names are returned.
  */
 export function populateObjectSchema(
   schema: UiSchema,
@@ -507,7 +548,7 @@ export function populateObjectSchema(
   semantics?: Record<string, SemanticMapping>,
   traits: ResolvedTrait[] = [],
   samples?: unknown,
-): void {
+): ReadonlySet<string> {
   const objectSchema: Record<string, FieldSchemaEntry> = {};
   const lifecycle = traits.find(trait => trait.ref.name.split('/').pop() === 'Stateful');
   const lifecycleField = lifecycle && boundField({ traits: [lifecycle.ref] }, 'Stateful', 'status', fieldSchema);
@@ -607,11 +648,12 @@ export function populateObjectSchema(
 
     objectSchema[fieldName] = entry;
   }
-  applySamples(objectSchema, samples, new Set(Object.entries(fieldSchema).filter(([, field]) => field.readOnly && !field.required && ['integer', 'number'].includes(field.type)).map(([name]) => name)));
+  const unsampled = applySamples(objectSchema, samples);
 
   if (Object.keys(objectSchema).length > 0) {
     schema.objectSchema = objectSchema;
   }
+  return unsampled;
 }
 
 /* ------------------------------------------------------------------ */

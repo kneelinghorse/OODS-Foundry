@@ -98,9 +98,11 @@ it('uses the declared approval key across list, form, detail and the generated s
 
 it('keeps the composed schemas of the unmarked approval, Note and Order', async () => {
   useFixtures('kept');
-  // SHA-256 prefixes from the 0.23.0 composer. In particular, a label or foreign key must stay on the form.
+  // SHA-256 prefixes from the 0.23.0 composer, except where a line says what moved. In particular, a label or foreign key must stay on the form.
   const baseline = {
-    SpendApprovalAuditable: { form: 'f1cb3e563e1c', detail: '1d1a134ecb4d', list: '6b25a2cbe988', workflow: '57f15d7aab10' },
+    // s266-m01: Stateful 2.5.3 rewrites state_history's description, which these four carry; nothing else in them moves (0.23.0:
+    // f1cb3e563e1c, 1d1a134ecb4d, 6b25a2cbe988, 57f15d7aab10).
+    SpendApprovalAuditable: { form: 'd32518a68622', detail: 'd4a3a559b6cd', list: 'c97d0758ba80', workflow: '49fa7056f72f' },
     Note: { form: 'c814daa0335b', detail: '0e85fcc14f3d', list: '28a7b5d1f661' },
     Order: { form: 'e025274a6521', detail: '664ddc2ee961', list: '82af8b9b6ad8' },
   };

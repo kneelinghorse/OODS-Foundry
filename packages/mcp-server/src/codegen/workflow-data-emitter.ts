@@ -10,6 +10,7 @@ import { composeObject } from '../objects/trait-composer.js';
 import { fieldLabel } from '../compose/label-generator.js';
 import { recordTitleField } from '../compose/record-label.js';
 import { recordDisplayValue } from '../compose/record-display.js';
+import { unshownFields } from '../compose/remembered-facts.js';
 import { cancellableStates, cancellationMode, cancelledStateOf } from '../objects/cancellation-mode.js';
 import { declaredCancelOrder } from '../objects/declared-order.js';
 import { relatedAppData } from '../compose/related-records.js';
@@ -54,6 +55,12 @@ export function neutralFieldValue(field: FieldSchemaEntry): unknown {
  */
 export const reportedField = (field: FieldSchemaEntry) => /^remembered\./.test(field.semanticType ?? '') || Boolean(field.valueLabels && Object.hasOwn(field.valueLabels, ''));
 
+/**
+ * s266-m01: what a record holds where its sample says there is no value (`null`): empty text in a required text or date
+ * field, which its type asks for, and otherwise nothing.
+ */
+export const absentValue = (field: FieldSchemaEntry): '' | undefined => field.required && !field.enum?.length && neutralFieldValue(field) === '' ? '' : undefined;
+
 export function workflowSampleData(schema: UiSchema): { records: Array<Record<string, unknown>>; seedTable: Array<{ recordId: string; field: string; value: unknown; rule: string }> } {
   const fields = schema.objectSchema ?? {};
   const idField = schema.workflow?.data.idField ?? Object.keys(fields).find(name => name.endsWith('_id')) ?? 'id';
@@ -78,7 +85,7 @@ export function workflowSampleData(schema: UiSchema): { records: Array<Record<st
       }
       if (field.examples?.length) {
         const example = field.examples[(index + rotation) % field.examples.length];
-        return value(example === null && !field.required && !field.type.endsWith('?') ? undefined : example, 'authored field example');
+        return value(example === null && !field.type.endsWith('?') ? absentValue(field) : example, 'authored field example');
       }
       const chart = charts.find(chart => (chart.source === 'record-array' || chart.source === 'edge-array') && chart.dataField === name);
       if (chart?.source === 'record-array' || chart?.source === 'edge-array') return value(chart.sampleRows, 'authored chart rows');
@@ -151,6 +158,9 @@ export function workflowDataFiles(schema: UiSchema): Array<{ path: string; conte
   const titleField = recordTitleField(workflow.object, fields, idField);
   const sortField = statedListSortField(schema, titleField);
   const records = workflowSampleRecords(schema);
+  // s266-m01: the list's search finds a record by what its pages may hold (recordForPages), as HTML's search does.
+  const rules = unshownFields(fields);
+  const unshown = Object.keys(rules).length ? JSON.stringify(rules) : '';
   const nodes = (elements: UiElement[]): UiElement[] => elements.flatMap(node => [node, ...nodes(node.children ?? [])]);
   const declaredFilter = nodes(schema.screens).find(node => node.collectionControl === 'filter')?.props?.field;
   const filterField = typeof declaredFilter === 'string' && Object.hasOwn(fields, declaredFilter) ? declaredFilter : statusField;
@@ -215,10 +225,18 @@ export function workflowDataFiles(schema: UiSchema): Array<{ path: string; conte
   const sameSeat = (field: string, name: string) => `String(${access('values', field, name)} ?? '').trim() !== '' && ${access('other', field, name)} === ${access('values', field, name)}`;
   const status = (target: string) => `${target}${statusField === 'status' ? '.status' : `[${JSON.stringify(statusField)}]`}`;
   const camelProps = Object.keys(fields).map((name) => `  ${snakeToCamel(name)}: record[${JSON.stringify(name)}],`).join('\n');
+  // s266-m01: a record holds nothing for a required field its sample leaves out, so the file says which. The type asks for a
+  // number, a yes or no and a choice there, so the records are read as the type only where one of those is missing.
+  const leftOut = (test: (value: unknown) => boolean) => Object.keys(fields).filter(name => fields[name]!.required && !fields[name]!.unavailable && records.some(record => test(record[name])));
+  // An object with no samples is filled in, so an empty text there is not something a sample left out (s266-m02).
+  const sampled = Boolean(definition?.samples?.length);
+  const missing = leftOut(value => value === undefined || (sampled && value === ''));
+  const untyped = leftOut(value => value === undefined).length > 0;
+  const sampleData = `${missing.length ? `// Some samples leave out ${missing.map(name => fieldLabel(name)).join(', ')}, which every ${recordNoun} must have. Nothing is made up in their place: your own records supply them.\n` : ''}export const sampleData${untyped ? '' : ': DomainRecord[]'} = ${JSON.stringify(records, null, 2)}${untyped ? ' as unknown as DomainRecord[]' : ''};\n`;
   return [
-    { path: 'src/sample-data.ts', contents: `import type { DomainRecord } from './store';\n\nexport const sampleData: DomainRecord[] = ${JSON.stringify(records, null, 2)};\n` },
+    { path: 'src/sample-data.ts', contents: `import type { DomainRecord } from './store';\n\n${sampleData}` },
     ...(related ? [{ path: 'src/related-data.ts', contents: relatedDataFile(related) }] : []),
-    { path: 'src/store.ts', contents: `import { enumOptionLabel, recordCollectionEvents, recordMatchesSearch, ${billingCycle ? 'restartedBillingPeriod, ' : ''}${order ? `${stateActions.length ? 'declaredActionRefusal, ' : ''}declaredMoveRefusal, isFinalState, ` : ''}type CollectionEvent${order ? ', type DeclaredStateOrder' : ''} } from '@oods/component-contracts';
+    { path: 'src/store.ts', contents: `import { enumOptionLabel, recordCollectionEvents, ${unshown ? 'recordForPages, ' : ''}recordMatchesSearch, ${billingCycle ? 'restartedBillingPeriod, ' : ''}${order ? `${stateActions.length ? 'declaredActionRefusal, ' : ''}declaredMoveRefusal, isFinalState, ` : ''}type CollectionEvent${order ? ', type DeclaredStateOrder' : ''} } from '@oods/component-contracts';
 import { sampleData } from './sample-data';${related ? `
 import { resolveRelatedListRows, type ResolvedRelatedList } from '@oods/component-contracts';
 import { relatedCopied, relatedLists, relatedObjects, relatedOwn } from './related-data';` : ''}
@@ -267,9 +285,10 @@ ${camelProps}
 ${chartNodes(schema.screens).length ? VIZ_SVG_PROPS.map(prop => `  ${prop}: ${chartAssetMap(prop)}[String(record[idField])],`).join('\n') : ''}
   };
 }
+/** The record's history, every line as it was written: a change adds its line and drops none. */
 export function history(record: DomainRecord): HistoryEntry[] {
   const value = ${boundAccess('(record as Record<string, unknown>)', historyField, 'state_history')};
-  return Array.isArray(value) ? value.filter((entry): entry is HistoryEntry => !!entry && typeof entry === 'object' && typeof entry.to === 'string' && typeof entry.at === 'string') : [];
+  return Array.isArray(value) ? value : [];
 }
 ${related ? `/**
  * The record's related lists (metadata.relatedLists), worked out by the same core HTML and the standalone screens use.
@@ -451,12 +470,13 @@ export function createStore(options: StoreOptions = {}) {
     },
     setFailure(value: boolean) { fail = value; },
     list(query: ListQuery = {}) {
-      // One search rule (recordMatchesSearch): any text or number at any depth, its history included; never a key name.
+      // One search rule (recordMatchesSearch): any text or number at any depth, its history included; never a key name${unshown ? `,
+      // and never what none of the record's pages shows (recordForPages)` : ''}.
       const filtered = records.filter((record) => {
         const values = record as Record<string, unknown>;
         return Boolean(${boundAccess('values', archiveField, 'is_archived')}) === (query.archived ?? false)
           && (!query.status || values${filterField === 'status' ? '.status' : `[${JSON.stringify(filterField)}]`} === query.status)
-          && recordMatchesSearch(record, query.search);
+          && recordMatchesSearch(${unshown ? `recordForPages(record, ${unshown})` : 'record'}, query.search);
       });
       const sort = query.sort ?? sortField;
       filtered.sort((a, b) => {

@@ -29,6 +29,8 @@ import {
   isReferenceField,
   referenceFieldExpression,
   statusTimelineCondition,
+  leftOutBySample,
+  mayBeUnrecorded,
   omitEmptyCondition,
   valueSelect,
   OMIT_EMPTY_PROP,
@@ -399,7 +401,7 @@ function vueFieldExpression(
   if (node.component === 'Text' && isChildren && entry && node.meta?.intent === 'read-only-field') {
     if (isReferenceField(entry)) return referenceFieldExpression(sourceField as string, objectSchema);
     if (entry.enum?.length) {
-      if (entry.required || Object.hasOwn(entry.valueLabels ?? {}, '')) return fieldName;
+      if (!mayBeUnrecorded(entry) || Object.hasOwn(entry.valueLabels ?? {}, '')) return fieldName;
       const value = snakeToCamel(sourceField as string);
       return `(${value} == null || String(${value}) === '' ? 'Not recorded' : ${fieldName})`;
     }
@@ -945,6 +947,7 @@ function fieldRefDefault(entry: FieldSchemaEntry): string {
  * s248-m01: the number fields a form reads only inside its facts (form-detail's FORM_FACT rows), where nothing edits them.
  * s248-m02: and every other field whose starting value would read as a fact the record does not hold: a choice's first
  * option ("Period: Day" on a grant with no period) or a yes/no's false. A text field starts empty, which reads as nothing.
+ * s266-m01: and a field the form edits that a sample leaves out, which read as 0, No or its first option.
  */
 function unseededFormFields(screens: readonly UiElement[], objectSchema: Record<string, FieldSchemaEntry>): Set<string> {
   const unseeded = new Set<string>();
@@ -963,6 +966,7 @@ function unseededFormFields(screens: readonly UiElement[], objectSchema: Record<
   const startsAsValue = (entry: FieldSchemaEntry | undefined): boolean => Boolean(entry && !entry.type.endsWith('?')
     && (/^(?:integer|number|boolean)$/.test(entry.type) || (entry.enum?.length ?? 0) > 0));
   for (const field of read) if (!edited.has(field) && startsAsValue(objectSchema[field])) unseeded.add(field);
+  for (const field of edited) if (startsAsValue(objectSchema[field]) && leftOutBySample(objectSchema[field]!)) unseeded.add(field);
   return unseeded;
 }
 
@@ -1291,7 +1295,8 @@ function buildScriptSetup(
       for (const [fieldName, entry] of sortedFields) {
         lines.push(`  ${snakeToCamel(fieldName)}?: ${mapFieldType(entry)};`);
       }
-      lines.push('}', 'const generatedProps = defineProps<Props>();');
+      const unanswered = sortedFields.filter(([field, entry]) => /^boolean\??$/.test(entry.type) && unseededFormFields(screens, objectSchema!).has(field)).map(([field]) => `${snakeToCamel(field)}: undefined`);
+      lines.push('}', unanswered.length ? `const generatedProps = withDefaults(defineProps<Props>(), { ${unanswered.join(', ')} });` : 'const generatedProps = defineProps<Props>();');
     } else {
       const runtimeProps = [
         ...sortedFields.map(([fieldName]) => `${snakeToCamel(fieldName)}: { default: undefined }`),
@@ -1351,9 +1356,13 @@ function buildScriptSetup(
     }
     lines.push('}');
     lines.push('');
+    // s266-m01: Vue reads a yes or no it is not given as false, so a record that holds no answer read "No". One the record
+    // may leave out is declared with no value of its own, and reads "Not recorded" as in React and HTML.
+    const unanswered = new Set(Object.entries(objectSchema!).filter(([, entry]) => /^boolean\??$/.test(entry.type) && !entry.unavailable && mayBeUnrecorded(entry)).map(([field]) => snakeToCamel(field)));
     const fieldNames = Object.keys(objectSchema!)
       .map(snakeToCamel)
-      .sort();
+      .sort()
+      .map(name => unanswered.has(name) ? `${name} = undefined` : name);
     const propNames = [
       ...(hasDomainActions ? ['actions'] : []),
       ...(hasStateBranches ? ['uiState'] : []),

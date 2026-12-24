@@ -48,6 +48,15 @@ export function mapFieldType(entry: FieldSchemaEntry): string {
   return FIELD_TYPE_MAP[entry.type] ?? 'unknown';
 }
 
+/** s266-m01: whether some sample record holds nothing for a field. */
+export const leftOutBySample = (entry: FieldSchemaEntry): boolean => Boolean(entry.examples?.some(example => example == null || example === ''));
+
+/**
+ * A choice that a record may not hold reads "Not recorded": an optional one, and a required one that a sample leaves out
+ * (s266-m01). A required choice every sample holds is printed as it is.
+ */
+export const mayBeUnrecorded = (entry: FieldSchemaEntry): boolean => !entry.required || leftOutBySample(entry);
+
 /** Resolve only fields explicitly declared by the schema, never prototype members. */
 export function ownFieldSchemaEntry(
   objectSchema: Record<string, FieldSchemaEntry> | undefined,
@@ -1520,7 +1529,10 @@ export function resolveFrameworkRecipeProps(
       ? `JSON.stringify(${snakeToCamel(sourceField)} ?? {}, null, 2)`
       : named && ['titleField', 'labelField'].includes(sourceProp)
         ? namingFieldExpression(sourceField, objectSchema)
-        : snakeToCamel(sourceField);
+        // s266-m01: a currency a sample leaves out is passed as none, so a page never supplies the component's dollars.
+        : targetProp === 'currency' && leftOutBySample(ownFieldSchemaEntry(objectSchema, sourceField)!)
+          ? `${snakeToCamel(sourceField)} ?? ''`
+          : snakeToCamel(sourceField);
     bindings.push({
       sourceProp,
       targetProp,

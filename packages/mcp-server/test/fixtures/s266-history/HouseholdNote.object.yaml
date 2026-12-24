@@ -1,0 +1,59 @@
+# A team's memory record under its own names. The second note was forgotten, and the team's store still sends its words.
+object:
+  name: HouseholdNote
+  version: 1.0.0
+  domain: test
+  description: What a home assistant keeps about the people it helps.
+traits:
+  - name: core/Remembered
+    fieldBindings: { words: note_text, source_note: where_from, persons_statement: their_side, removed_at: forgotten_on }
+  - name: lifecycle/Stateful
+    parameters: { states: [active, forgotten], initialState: active, transitionRules: { active: [forgotten], forgotten: [] } }
+  - name: lifecycle/Timestampable
+    parameters: { recordedEvents: [created, updated] }
+  - name: lifecycle/Archivable
+    parameters: { gracePeriodDays: 30, restoreWindowDays: 30 }
+schema:
+  household_note_id: { type: string, required: true, description: Its id. }
+  name: { type: string, required: true, description: What the note is called. }
+  note_text: { type: string, required: false, readOnly: true, description: What the note says. }
+  where_from: { type: string, required: false, readOnly: true, description: Where it came from. }
+  their_side: { type: string, required: false, readOnly: true, description: What the person says about it. }
+  forgotten_on: { type: datetime, required: false, readOnly: true, description: When it was forgotten. }
+semantics:
+  name: { semantic_type: text.label, token_mapping: tokenMap(identity.name.primary) }
+samples:
+  - household_note_id: hn_1
+    name: Note about Ada
+    status: active
+    about_id: p_1
+    about_name: Ada Berg
+    note_text: Prefers the heating at nineteen degrees
+    their_side: That is right in winter
+    removing_leaves: The thermostat keeps its schedule
+    created_at: '2026-11-01T08:00:00Z'
+    updated_at: '2026-11-01T08:00:00Z'
+  - household_note_id: hn_2
+    name: Forgotten note about Ada
+    status: forgotten
+    about_id: p_1
+    about_name: Ada Berg
+    note_text: HIDDENWORDS
+    where_from: HIDDENSOURCE
+    their_side: HIDDENSTATEMENT
+    removing_leaves: HIDDENLEAVES
+    forgotten_on: '2026-11-03T08:00:00Z'
+    created_at: '2026-11-01T09:00:00Z'
+    updated_at: '2026-11-03T08:00:00Z'
+  - household_note_id: hn_3
+    name: Archived note about Ada
+    status: forgotten
+    is_archived: true
+    archived_at: '2026-11-05T08:00:00Z'
+    about_id: p_1
+    about_name: Ada Berg
+    note_text: HIDDENWORDS
+    their_side: HIDDENSTATEMENT
+    forgotten_on: '2026-11-04T08:00:00Z'
+    created_at: '2026-11-01T10:00:00Z'
+    updated_at: '2026-11-05T08:00:00Z'

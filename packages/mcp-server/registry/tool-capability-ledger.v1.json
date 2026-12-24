@@ -60,7 +60,7 @@
       ]
     }
   ],
-  "head": "cf7fe02d8b32d7b5a3d5014fb649991b1b6689dd",
+  "head": "eb615fa45d9e0bfa063c1749425cc834d5ea1e1e",
   "builderSelfCertified": false,
   "methodology": {
     "testImportLocation": "Where a spec that imports the tool's handler module lives: packages/mcp-server/test/product-reality, then test/contracts, then any other mcp-server spec. A literal runtime import is source evidence that a test reaches the handler, not proof of invocation, passing execution or browser certification. Grouped action imports roll up to their registered family. Transitive imports and constructed imports/dispatch are not followed; type-only and schema-only imports do not count.",
@@ -1451,6 +1451,11 @@
             "handler": "packages/mcp-server/src/tools/code.generate.ts"
           },
           {
+            "path": "packages/mcp-server/test/compose/samples-left-out.s266.spec.ts",
+            "line": 21,
+            "handler": "packages/mcp-server/src/tools/code.generate.ts"
+          },
+          {
             "path": "packages/mcp-server/test/compose/small-fixes.s246.spec.ts",
             "line": 23,
             "handler": "packages/mcp-server/src/tools/code.generate.ts"
@@ -1508,6 +1513,11 @@
           {
             "path": "packages/mcp-server/test/importer/team-apps.s256.spec.ts",
             "line": 8,
+            "handler": "packages/mcp-server/src/tools/code.generate.ts"
+          },
+          {
+            "path": "packages/mcp-server/test/objects/absent-records.s266.spec.ts",
+            "line": 19,
             "handler": "packages/mcp-server/src/tools/code.generate.ts"
           },
           {
@@ -1593,6 +1603,11 @@
           {
             "path": "packages/mcp-server/test/objects/grant.s248.spec.ts",
             "line": 29,
+            "handler": "packages/mcp-server/src/tools/code.generate.ts"
+          },
+          {
+            "path": "packages/mcp-server/test/objects/history-lines.s266.spec.ts",
+            "line": 26,
             "handler": "packages/mcp-server/src/tools/code.generate.ts"
           },
           {
@@ -2431,6 +2446,11 @@
             "handler": "packages/mcp-server/src/tools/design.compose.ts"
           },
           {
+            "path": "packages/mcp-server/test/compose/samples-left-out.s266.spec.ts",
+            "line": 20,
+            "handler": "packages/mcp-server/src/tools/design.compose.ts"
+          },
+          {
             "path": "packages/mcp-server/test/compose/screen-meaning.s207.spec.ts",
             "line": 2,
             "handler": "packages/mcp-server/src/tools/design.compose.ts"
@@ -2526,6 +2546,11 @@
             "handler": "packages/mcp-server/src/tools/design.compose.ts"
           },
           {
+            "path": "packages/mcp-server/test/objects/absent-records.s266.spec.ts",
+            "line": 18,
+            "handler": "packages/mcp-server/src/tools/design.compose.ts"
+          },
+          {
             "path": "packages/mcp-server/test/objects/actor.s244.spec.ts",
             "line": 20,
             "handler": "packages/mcp-server/src/tools/design.compose.ts"
@@ -2613,6 +2638,11 @@
           {
             "path": "packages/mcp-server/test/objects/grant.s248.spec.ts",
             "line": 28,
+            "handler": "packages/mcp-server/src/tools/design.compose.ts"
+          },
+          {
+            "path": "packages/mcp-server/test/objects/history-lines.s266.spec.ts",
+            "line": 25,
             "handler": "packages/mcp-server/src/tools/design.compose.ts"
           },
           {
@@ -5347,6 +5377,11 @@
           {
             "path": "packages/mcp-server/test/objects/fresh-read.s250.spec.ts",
             "line": 20,
+            "handler": "packages/mcp-server/src/tools/object.validate.ts"
+          },
+          {
+            "path": "packages/mcp-server/test/objects/history-lines.s266.spec.ts",
+            "line": 27,
             "handler": "packages/mcp-server/src/tools/object.validate.ts"
           },
           {

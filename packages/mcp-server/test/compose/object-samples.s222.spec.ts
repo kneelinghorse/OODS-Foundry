@@ -32,30 +32,35 @@ describe('samples become aligned per-field examples', () => {
     expect(organization.warnings.filter(warning => /refines/.test(warning))).toEqual([]);
   });
 
-  it('fills a field a sample leaves out from that field\'s own example at the index, else its neutral value, never an enum member or default', () => {
+  it('fills a field a sample leaves out from that field\'s own example at the index, else with nothing, never an enum member, a default, a 0 or a No', () => {
     const fields: Record<string, FieldDefinition> = {
       title: { type: 'string', required: true },
       tier: { type: 'string', required: true, default: 'gold', validation: { enum: ['gold', 'silver'] } },
       note: { type: 'string', required: false, examples: ['first', 'second', 'third'] },
       closed_at: { type: 'datetime', required: false },
       seats: { type: 'number', required: false, examples: [4] },
+      paid: { type: 'boolean', required: true },
+      tags: { type: 'string[]', required: false },
       untouched: { type: 'string', required: false, examples: ['kept', 'as authored'] },
     };
     const schema = shape();
     populateObjectSchema(schema, fields, undefined, [], [
-      { title: 'A', tier: 'silver', note: 'from the sample', closed_at: '2026-09-01T00:00:00Z', seats: 2 },
+      { title: 'A', tier: 'silver', note: 'from the sample', closed_at: '2026-09-01T00:00:00Z', seats: 2, paid: false, tags: ['new'] },
       { title: 'B' },
       { title: 'C' },
     ]);
     const entry = schema.objectSchema!;
     expect(entry.title!.examples).toEqual(['A', 'B', 'C']);
-    // The sample did not record a tier: the record says nothing, rather than the default or another enum member.
-    expect(entry.tier!.examples).toEqual(['silver', '', '']);
+    // The sample did not record a tier: the record holds nothing, rather than the default or another enum member (s266-m01:
+    // nothing is null for a choice, a number and a yes or no, where it was '', 0 and false).
+    expect(entry.tier!.examples).toEqual(['silver', null, null]);
     // The field's own authored example at the same index is authored data for that record.
     expect(entry.note!.examples).toEqual(['from the sample', 'second', 'third']);
-    // An absent optional date stays absent; a number with no authored example at the index is the neutral 0.
+    // An absent optional date stays absent, and so does a number or a yes or no with no authored example at the index.
     expect(entry.closed_at!.examples).toEqual(['2026-09-01T00:00:00Z', null, null]);
-    expect(entry.seats!.examples).toEqual([2, 0, 0]);
+    expect(entry.seats!.examples).toEqual([2, null, null]);
+    expect(entry.paid!.examples).toEqual([false, null, null]);
+    expect(entry.tags!.examples).toEqual([['new'], [], []]);
     // A field no sample names keeps its own examples.
     expect(entry.untouched!.examples).toEqual(['kept', 'as authored']);
     // The object's definition is not rewritten.

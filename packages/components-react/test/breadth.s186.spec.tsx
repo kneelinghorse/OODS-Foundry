@@ -335,6 +335,23 @@ describe('Sprint 186 React wave-2 components', () => {
     expect(container.textContent).toBe('Authored');
   });
 
+  // s266-m02 (next step 1968): it showed its first state for a record that holds none, as if the record held it.
+  it('StatusSelector says that a record holds no status, and never offers that as a choice', () => {
+    const { rerender, unmount } = render(<StatusSelector options={['draft', 'active']} value="" onChange={vi.fn()} />);
+    const read = () => { const select = screen.getByLabelText('Status') as HTMLSelectElement; return [select.selectedOptions[0]?.textContent, [...select.options].map(option => [option.value, option.disabled])]; };
+    const unrecorded = ['Not recorded', [['', true], ['draft', false], ['active', false]]];
+    expect(read()).toEqual(unrecorded);
+    rerender(<StatusSelector options={['draft', 'active']} value="active" onChange={vi.fn()} />);
+    expect(read()).toEqual(['Active', [['draft', false], ['active', false]]]);
+    unmount();
+    for (const status of ['', null as never]) { const { unmount: gone } = render(<StatusSelector options={['draft', 'active']} status={status} />); expect(read()).toEqual(unrecorded); gone(); }
+    // A team's own word for no status is its to choose, and a control that was given no record starts as it did.
+    const words = [{ value: 'active', label: 'Active' }, { value: '', label: 'No status yet' }], ownWords = ['No status yet', [['active', false], ['', false]]];
+    for (const given of [{ status: '' }, { value: '', onChange: vi.fn() }]) { const own = render(<StatusSelector options={words} {...given} />); expect(read(), JSON.stringify(given)).toEqual(ownWords); own.unmount(); }
+    render(<StatusSelector options={['draft', 'active']} />);
+    expect(read()).toEqual(['Draft', [['draft', false], ['active', false]]]);
+  });
+
   it('TagInput resolves its legend from title/label/heading/name, lists normalized tags, and forwards typed text', () => {
     const onChange = vi.fn();
     const onValueChange = vi.fn();

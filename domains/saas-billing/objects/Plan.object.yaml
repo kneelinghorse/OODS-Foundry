@@ -1,6 +1,6 @@
 object:
   name: Plan
-  version: 1.0.0
+  version: 1.0.1
   domain: saas.billing
   description: Normalized plan definition capturing pricing, packaging, and entitlement metadata.
   tags:
@@ -109,6 +109,10 @@ tokens:
   billing.plan.product_family: "var(--cmp-text-subtle)"
 
 metadata:
+  changelog:
+    - version: 1.0.1
+      date: "2026-12-24"
+      description: "Each sample plan names its consumed quantity, which the definition requires. It is 0, because customers' usage windows hold what is consumed."
   owners:
     - Product team
     - Pricing team
@@ -129,7 +133,8 @@ relationships:
 
 # Eight authored sample plans: the price book the sample subscriptions are on (their plan_code), plus a deprecated, a
 # legacy and a private-beta plan. Prices are list prices in US dollars; the period is the price book the price belongs
-# to, and each plan is owned by the team that prices it.
+# to, and each plan is owned by the team that prices it. Nothing is consumed against a plan itself, so each says 0: a
+# customer's usage window (Usage) holds what they consumed.
 samples:
   - plan_id: plan_starter_monthly
     plan_code: starter-monthly
@@ -145,6 +150,7 @@ samples:
     pricing_model: flat
     meter_name: Seats
     included_quantity: 3
+    consumed_quantity: 0
     overage_rate_minor: 500
     period_start: '2026-01-01'
     period_end: '2026-12-31'
@@ -169,6 +175,7 @@ samples:
     pricing_model: flat
     meter_name: Seats
     included_quantity: 10
+    consumed_quantity: 0
     overage_rate_minor: 500
     period_start: '2026-01-01'
     period_end: '2026-12-31'
@@ -193,6 +200,7 @@ samples:
     pricing_model: flat
     meter_name: Seats
     included_quantity: 25
+    consumed_quantity: 0
     overage_rate_minor: 400
     period_start: '2026-01-01'
     period_end: '2026-12-31'
@@ -217,6 +225,7 @@ samples:
     pricing_model: flat
     meter_name: Seats
     included_quantity: 10
+    consumed_quantity: 0
     overage_rate_minor: 500
     period_start: '2025-01-01'
     period_end: '2025-12-31'
@@ -241,6 +250,7 @@ samples:
     pricing_model: flat
     meter_name: Seats
     included_quantity: 250
+    consumed_quantity: 0
     overage_rate_minor: 300
     period_start: '2026-01-01'
     period_end: '2026-12-31'
@@ -265,6 +275,7 @@ samples:
     pricing_model: flat
     meter_name: Dashboards
     included_quantity: 20
+    consumed_quantity: 0
     overage_rate_minor: 200
     period_start: '2026-01-01'
     period_end: '2026-12-31'
@@ -289,6 +300,7 @@ samples:
     pricing_model: flat
     meter_name: Seats
     included_quantity: 15
+    consumed_quantity: 0
     overage_rate_minor: 500
     period_start: '2025-01-01'
     period_end: '2025-12-31'
@@ -313,6 +325,7 @@ samples:
     pricing_model: per_unit
     meter_name: Seats
     included_quantity: 50
+    consumed_quantity: 0
     overage_rate_minor: 350
     period_start: '2026-09-01'
     period_end: '2026-12-31'

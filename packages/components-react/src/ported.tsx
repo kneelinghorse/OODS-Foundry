@@ -1,4 +1,4 @@
-import { currencyMinorUnits, enumOptionLabel, formatDateTime, formatReadOnlyValue, historyAttribution } from '@oods/component-contracts';
+import { currencyMinorUnits, enumOptionLabel, formatDateTime, formatReadOnlyValue, historyAttribution, historyLineTime } from '@oods/component-contracts';
 import * as React from 'react';
 
 import { Input } from './fields.js';
@@ -186,6 +186,8 @@ function eventText(
 ): string | undefined {
   for (const key of keys) {
     const value = record[key];
+    // s266-m02: an empty word is passed over, as in Vue and HTML; a line with an empty title was drawn with no name.
+    if (value === '') continue;
     if (typeof value === 'string') return value;
     if (typeof value === 'number' || typeof value === 'boolean') return String(value);
   }
@@ -199,8 +201,8 @@ function normalizeTimelineEvents(values: readonly unknown[], humanize: (value: s
     }
     const event = eventText(value, ['event']);
     const state = eventText(value, ['status', 'state']);
-    const from = eventText(value, ['from']);
-    const to = eventText(value, ['to']);
+    const from = eventText(value, ['from', 'from_state']);
+    const to = eventText(value, ['to', 'to_state']);
     // s244-m01 (#2829): a named entry reads "Billing Agent for Tidewater Co-op · approved by Ruth Adeyemi" in place of its
     // actor id; an entry that names no one keeps its "Actor: <id>" line.
     const attribution = historyAttribution(value);
@@ -216,7 +218,7 @@ function normalizeTimelineEvents(values: readonly unknown[], humanize: (value: s
       to,
       status: eventText(value, ['status']),
       state: eventText(value, ['state']),
-      timestamp: eventText(value, ['timestamp', 'datetime', 'time', 'at', 'createdAt', 'updatedAt']),
+      timestamp: historyLineTime(value),
       actor: attribution?.namesActor ? undefined : eventText(value, ['actorId', 'actor_id', 'actor']),
       actorId: attribution?.namesActor ? undefined : eventText(value, ['actorId', 'actor_id']),
       ...(attribution ? { attribution: attribution.text } : {}),
@@ -444,7 +446,8 @@ export const CancellationSummary = React.forwardRef<HTMLElement, CancellationSum
     const childValue = typeof children === 'boolean' ? (children ? 'Yes' : 'No') : children;
     // s224-m01 (#2542 ruling 6): "Cancel at period end: No" alone only states the default, so a detail page asking to hide
     // it shows no card; a scheduled cancellation, or one with a request time, reason, code or authored content, keeps it.
-    if (hideWhenDefault === true && cancelAtPeriodEnd === false && !requestedAt && !reason && !code
+    // s266-m01: a record that holds no answer shows no card either; it read "Cancellation Summary" over nothing.
+    if (hideWhenDefault === true && !cancelAtPeriodEnd && !requestedAt && !reason && !code
       && (childValue === undefined || childValue === null)) return null;
     return (
       <section
@@ -452,12 +455,13 @@ export const CancellationSummary = React.forwardRef<HTMLElement, CancellationSum
         className={classes('oods-cancellation-summary', className)}
         data-oods-component="CancellationSummary"
         data-summary-type="cancellation"
-        data-cancellation-state={cancelAtPeriodEnd === undefined ? undefined : String(cancelAtPeriodEnd)}
+        data-cancellation-state={cancelAtPeriodEnd == null ? undefined : String(cancelAtPeriodEnd)}
         {...rest}
       >
         <h2>{title}</h2>
         <dl>
-          {cancelAtPeriodEnd !== undefined ? (
+          {/* s266-m02 (next step 1968): null is no answer, as in HTML and Vue; it read "No". */}
+          {cancelAtPeriodEnd != null ? (
             <div data-summary-item="true">
               <dt>Cancel at period end</dt>
               <dd>{cancelAtPeriodEnd ? 'Yes' : 'No'}</dd>

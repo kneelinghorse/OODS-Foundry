@@ -1,0 +1,30 @@
+# A team's own object whose samples name only what a person would write down: an id, a title and a state. One sample also
+# names its channel and what is in the parcel. No sample names anything its traits add.
+object:
+  name: ShopOrder
+  version: 1.0.0
+  domain: test
+  description: An order a shop packs and sends.
+traits:
+  - name: lifecycle/Stateful
+    parameters: { states: [open, packed, sent], initialState: open }
+  - name: lifecycle/Timestampable
+    parameters: { recordedEvents: [deleted, created, updated] }
+  - name: lifecycle/Cancellable
+    parameters: { allowedReasons: [customer_request, out_of_stock], requireReason: true }
+  - name: structural/Ownerable
+    parameters: { ownerTypes: [user, team] }
+schema:
+  shop_order_id: { type: string, required: true, description: Its id. }
+  title: { type: string, required: true, description: What the order is called. }
+  channel: { type: string, required: true, description: Where it was placed., validation: { enum: [web_shop, phone, counter] } }
+  priority: { type: string, required: true, default: normal, description: How soon it leaves., validation: { enum: [urgent, normal, low] } }
+  item_count: { type: integer, required: false, description: How many things it holds. }
+  gift: { type: boolean, required: false, description: Whether it is wrapped as a gift. }
+semantics:
+  title: { semantic_type: text.label, token_mapping: tokenMap(identity.name.primary) }
+samples:
+  - { shop_order_id: so_1, title: Order 1041, status: open, channel: phone, item_count: 3, gift: true }
+  - { shop_order_id: so_2, title: Order 1042, status: packed }
+  - { shop_order_id: so_3, title: Order 1043, status: open }
+  - { shop_order_id: so_4, title: Order 1044, status: sent }

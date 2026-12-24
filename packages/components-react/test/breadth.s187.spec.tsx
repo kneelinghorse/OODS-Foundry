@@ -195,6 +195,11 @@ describe('form/detail value preservation', () => {
     expect(root.querySelector<HTMLTextAreaElement>('textarea')?.value).toBe('Keep this reason');
     expect(root.querySelector('form')).toBeNull();
   });
+  // s266-m02: only the status picker reads an option's empty value as no value; this form offers such a choice as it did.
+  it('still offers a team\'s own choice whose value is empty', () => {
+    const select = mountFamily('CancellationForm', { allowedReasons: [{ value: 'budget', label: 'Budget' }, { value: '', label: 'No reason given' }] }).querySelector('select')!;
+    expect([...select.options].map(option => [option.value, option.textContent])).toEqual([['', 'Choose a reason'], ['budget', 'Budget'], ['No reason given', 'No reason given']]);
+  });
   it('shows present UTC datetimes in the native datetime-local control', () => {
     const root = mountFamily('Input', { type: 'datetime-local', value: '2026-09-08T12:00:00.000Z', label: 'Requested at' });
     expect(root.querySelector<HTMLInputElement>('input')?.value).toBe('2026-09-08T12:00');

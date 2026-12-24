@@ -5,10 +5,11 @@ import { GENERATED_APP_NODE_FLOOR, GENERATED_DEPENDENCY_CATALOG } from './artifa
 import { deriveConsumerModel } from './preview-model.js';
 import { workflowSampleRecords } from './workflow-data-emitter.js';
 import { snakeToCamel } from './binding-utils.js';
+import { fieldLabel } from '../compose/label-generator.js';
 import { collectionSources } from './collection-emitter.js';
 
 /** The component API remains the boundary; this app supplies sample data and makes unwired actions visible. */
-export function screenApp(result: CodegenResult, schema: UiSchema, options: CodegenOptions, record: Record<string, unknown>): void {
+export function screenApp(result: CodegenResult, schema: UiSchema, options: CodegenOptions, record: Record<string, unknown>, samples: Array<Record<string, unknown>>): void {
   const framework = result.framework as 'react' | 'vue';
   const theme = options.theme ?? 'light', brand = options.brand ?? 'A';
   const seeded = options.sampleModel ?? deriveConsumerModel(schema, Object.fromEntries(Object.entries(record).map(([key, value]) => [snakeToCamel(key), value])));
@@ -18,12 +19,20 @@ export function screenApp(result: CodegenResult, schema: UiSchema, options: Code
   const json = (value: unknown) => JSON.stringify(value, null, 2).replaceAll('<', '\\u003c');
   const actionNames = result.actions?.map(action => action.name) ?? [];
   const actions = actionNames.map(name => `${JSON.stringify(name)}: (..._args: unknown[]) => { notice${framework === 'react' ? '(' : '.value = '}${JSON.stringify(`${name} needs your application’s data or navigation handler. No record was changed.`)}${framework === 'react' ? ')' : ''}; }`).join(',\n');
-  const props = json(model);
+  // s266-m02: a sample holds nothing for a required number, yes or no or choice it leaves out (absentValue), and the
+  // screen's type asks for one. The app names those fields, and reads its sample as the screen's props only where it must.
+  const shown = [model, ...(Array.isArray(model.rows) ? model.rows as Array<Record<string, unknown>> : [])];
+  const unfilled = Object.entries(schema.objectSchema ?? {}).filter(([name, field]) => field.required && !field.unavailable
+    && shown.some(values => values[snakeToCamel(name)] === undefined)).map(([name]) => name);
+  // A removed memory's words are in the sample and hidden here (modelForPages): the comment does not say they are left out.
+  const leftOut = unfilled.filter(name => (shown.length > 1 ? [record, ...samples] : [record]).some(held => held[name] === undefined)).map(name => fieldLabel(name));
+  const note = leftOut.length ? `// The sample leaves out required fields: ${leftOut.join(', ')}. Nothing is made up in their place: your own records supply them.\n` : '';
+  const sample = (type: string) => `${note}const model: ${type} = ${json(model)}${unfilled.length ? ` as unknown as ${type}` : ''};\n`;
   const files = result.files ?? [{ path: `src/GeneratedUI${result.fileExtension}`, contents: result.code }];
   const entry = framework === 'react' ? 'src/main.tsx' : 'src/main.ts';
   const app = framework === 'react'
-    ? `import React from 'react';\nimport { GeneratedUI } from './GeneratedUI';\nimport './app.css';\nconst model: Omit<React.ComponentProps<typeof GeneratedUI>, 'actions'> = ${props};\nexport default function App() { const [message, notice] = React.useState(''); const actions = {${actions}}; return <main className="screen-app"><p className="sample-notice">Sample data · Connect actions to your application.</p><GeneratedUI {...model} ${actionNames.length ? 'actions={actions}' : ''} /><p role="status">{message}</p></main>; }\n`
-    : `<script setup lang="ts">\nimport { ref } from 'vue';\nimport GeneratedUI from './GeneratedUI.vue';\nimport './app.css';\nconst model: Omit<InstanceType<typeof GeneratedUI>['$props'], 'actions'> = ${props};\nconst notice = ref(''); const actions = {${actions}};\n</script>\n<template><main class="screen-app"><p class="sample-notice">Sample data · Connect actions to your application.</p><GeneratedUI v-bind="model" ${actionNames.length ? ':actions="actions"' : ''} /><p role="status">{{ notice }}</p></main></template>\n`;
+    ? `import React from 'react';\nimport { GeneratedUI } from './GeneratedUI';\nimport './app.css';\n${sample("Omit<React.ComponentProps<typeof GeneratedUI>, 'actions'>")}export default function App() { const [message, notice] = React.useState(''); const actions = {${actions}}; return <main className="screen-app"><p className="sample-notice">Sample data · Connect actions to your application.</p><GeneratedUI {...model} ${actionNames.length ? 'actions={actions}' : ''} /><p role="status">{message}</p></main>; }\n`
+    : `<script setup lang="ts">\nimport { ref } from 'vue';\nimport GeneratedUI from './GeneratedUI.vue';\nimport './app.css';\n${sample("Omit<InstanceType<typeof GeneratedUI>['$props'], 'actions'>")}const notice = ref(''); const actions = {${actions}};\n</script>\n<template><main class="screen-app"><p class="sample-notice">Sample data · Connect actions to your application.</p><GeneratedUI v-bind="model" ${actionNames.length ? ':actions="actions"' : ''} /><p role="status">{{ notice }}</p></main></template>\n`;
   files.push({ path: `src/App${result.fileExtension}`, contents: app });
   files.push({ path: entry, contents: framework === 'react' ? "import React from 'react';\nimport { createRoot } from 'react-dom/client';\nimport App from './App';\ncreateRoot(document.getElementById('app')!).render(<App />);\n" : "import { createApp } from 'vue';\nimport App from './App.vue';\ncreateApp(App).mount('#app');\n" });
   if (framework === 'react') result.imports.push('react-dom/client'); else result.imports.push('vue', '@vitejs/plugin-vue');

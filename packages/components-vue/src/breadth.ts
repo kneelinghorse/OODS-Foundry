@@ -338,7 +338,7 @@ export const PriceSummary = defineComponent({
       const content = authoredContent(slots.default?.());
       const title = firstText(props.title, props.label, props.heading, props.name) ?? 'Price Summary';
       const terms = ([
-        ['Amount', [props.amount, props.amountCents, props.unitAmountCents, props.currency, props.currencyCode, props.model, props.pricingModel, props.interval, props.billingInterval].some(value => value !== undefined) ? formatPriceAmount(props.amount ?? props.amountCents ?? props.unitAmountCents, firstText(props.currency, props.currencyCode), props.minorUnits) : undefined],
+        ['Amount', [props.amount, props.amountCents, props.unitAmountCents, props.currency, props.currencyCode, props.model, props.pricingModel, props.interval, props.billingInterval].some(value => value !== undefined) ? formatPriceAmount(props.amount ?? props.amountCents ?? props.unitAmountCents, firstText(props.currency, props.currencyCode) ?? props.currency ?? props.currencyCode, props.minorUnits) : undefined],
         ['Currency', firstScalar(props.currency, props.currencyCode)],
         ['Model', formatPriceCode(props.model ?? props.pricingModel)],
         ['Interval', formatPriceCode(props.interval ?? props.billingInterval)],
@@ -461,10 +461,13 @@ function createBadgeFamily(options: BadgeFamilyOptions) {
         const content = authoredContent(slots.default?.());
         const scalar = scalarContent(content);
         const read = (key: string) => typeof record[key] === 'boolean' && options.booleanProps?.includes(key) ? String(record[key]) : record[key];
-        const label = scalar ?? firstText(...options.labelKeys.map(key =>
+        const named = scalar ?? firstText(...options.labelKeys.map(key =>
           options.booleanLabels && typeof record[key] === 'boolean' && options.booleanProps?.includes(key)
             ? options.booleanLabels[record[key] ? 0 : 1]
-            : read(key))) ?? options.defaultLabel;
+            : read(key)));
+        // s266-m01: nor is one with no answer to give: a record that holds no yes or no read "Cancellation" or "Archive".
+        if (record.hideWhenFalse === true && flag === undefined && named === undefined && !content.length) return null;
+        const label = named ?? options.defaultLabel;
         const status = firstText(...options.statusKeys.map(read));
         const variant = firstText(record.variant) ?? options.defaultVariant;
         return h(Badge, {
@@ -666,13 +669,15 @@ export const AuditEvent = defineComponent({
 type SelectChoice = { value: string; label: string };
 
 // Mirrors the HTML renderer's normalizeSelectOptions (records retain value/id and display label/name, scalars render as text).
-function normalizeSelectOptions(raw: unknown, labelFor = (value: string) => formatReadOnlyValue(value, 'string', true)): SelectChoice[] {
+function normalizeSelectOptions(raw: unknown, labelFor = (value: string) => formatReadOnlyValue(value, 'string', true), keepsEmpty = false): SelectChoice[] {
   if (!Array.isArray(raw)) return [];
   const choices: SelectChoice[] = [];
   for (const entry of raw) {
     if (isRecord(entry)) {
       const text = (key: string) => (typeof entry[key] === 'string' && (entry[key] as string).length > 0 ? entry[key] as string : undefined);
-      const value = text('value') ?? text('id') ?? text('label') ?? '';
+      // s266-m02: the status picker keeps the empty value of a team's option for no status, as in HTML; elsewhere such an
+      // option still takes its label for its value.
+      const value = keepsEmpty && entry.value === '' ? '' : text('value') ?? text('id') ?? text('label') ?? '';
       const label = text('label') ?? text('name') ?? labelFor(value);
       if (!value && !label) continue;
       choices.push({ value, label });
@@ -685,6 +690,9 @@ function normalizeSelectOptions(raw: unknown, labelFor = (value: string) => form
   }
   return choices;
 }
+
+/** Whether a team's options hold a word of their own for no value. */
+const offersNoValue = (options: unknown): boolean => Array.isArray(options) && options.some(option => isRecord(option) && option.value === '');
 
 function selectOptionNodes(choices: SelectChoice[], selected: string | undefined, prompt?: string): VNodeChild[] {
   if (!choices.length) return [h('option', { value: '' }, 'Select...')];
@@ -824,8 +832,12 @@ export const StatusSelector = defineComponent({
     return () => {
       const content = authoredContent(slots.default?.());
       const label = firstText(props.label, props.title) ?? 'Status';
-      const choices = normalizeSelectOptions(props.options ?? props.states ?? ['draft', 'active', 'inactive']);
+      const offered = props.options ?? props.states ?? ['draft', 'active', 'inactive'];
+      const choices = normalizeSelectOptions(offered, undefined, true);
       const selected = props.modelValue ?? props.value ?? firstText(props.status);
+      // s266-m02 (next step 1968): a record that holds no status says so, in the options' own words for none where they have
+      // them. The control stood empty, and showed its first state in React.
+      const empty = [props.modelValue, props.value, props.status].some(given => given !== undefined) && !selected;
       const onChange = (event: Event) => {
         const next = (event.target as HTMLSelectElement).value;
         emit('update:modelValue', next);
@@ -838,7 +850,7 @@ export const StatusSelector = defineComponent({
       }, content.length ? content : [
         h('label', { 'data-form-control': 'select' }, [
           h('span', label),
-          h('select', { name: 'status', value: selected, onChange }, selectOptionNodes(choices, selected)),
+          h('select', { name: 'status', value: empty ? '' : selected, onChange }, selectOptionNodes(choices, empty ? '' : selected, empty && !offersNoValue(offered) ? 'Not recorded' : undefined)),
         ]),
         props.help ? h('p', { class: 'oods-field-help' }, props.help) : null,
       ]);
@@ -1068,9 +1080,11 @@ export const ArchiveSummary = defineComponent({
     return () => {
       const content = authoredContent(slots.default?.());
       // "Archived: No" alone only states the default, so a detail page asking to hide it shows no card; an archived
-      // record, or one with a date, reason or authored content, keeps it.
-      if (props.hideWhenDefault === true && (props.isArchived ?? props.archived ?? props.status) === false && !props.archivedAt
-        && !firstText(props.reason, props.archiveReason) && !content.length) return null;
+      // record, or one with a date, reason or authored content, keeps it. s266-m01: a record that holds no answer shows no
+      // card either; it read "Archive Summary" over nothing.
+      const flag = props.isArchived ?? props.archived ?? props.status;
+      if (props.hideWhenDefault === true && (flag === false || ((flag === undefined || flag === '') && !firstText(props.summary, props.text, props.description)))
+        && !props.archivedAt && !firstText(props.reason, props.archiveReason) && !content.length) return null;
       const terms = ([['Archived', summaryValue(props.isArchived ?? props.archived ?? props.status)], ['Archived At', props.archivedAt ? formatDateTime(props.archivedAt) : undefined], ['Reason', firstText(props.reason, props.archiveReason)]] as Array<[string, string | undefined]>).filter((entry): entry is [string, string] => entry[1] !== undefined);
       const fallback = firstText(props.summary, props.text, props.description);
       return h('section', { class: 'oods-archive-summary', 'data-oods-component': 'ArchiveSummary', 'data-summary-type': 'archive' }, [

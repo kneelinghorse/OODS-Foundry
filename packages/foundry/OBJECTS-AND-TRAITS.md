@@ -77,10 +77,15 @@ Previews and generated apps show the object's `samples:` in order. Most shipped 
 A generated app seeds exactly the records given when there are one to four samples. Each record keeps its authored
 id when every sample supplies a distinct one. A sample names values for any of the object's fields, its traits' included (`status` above
 comes from `lifecycle/Stateful`). A field a sample leaves out shows that field's own example at the same position, or
-else an empty value of its type (empty text, 0 or false): never another sample's value or a default, which would state
-a fact the sample did not record. `validate` refuses a sample that names a field the object does not have or an enum
-value the field does not allow. An object with no `samples:` cycles through each field's `examples`, so give one per
-distinct row you want to see: a preview list shows ten.
+else nothing: no number, boolean, choice or date, and empty text or an empty list. Where no sample names the field, its
+examples are used in turn. A page never shows 0, No, the first choice, another sample's value or a default for it, which
+would state a fact the sample did not record. On a form, a Select left out, of values or of records, reads "Not
+recorded", or its field's own label for no value, until someone chooses. The status picker reads "Not recorded" too, and
+a checkbox is unticked, as for No. Two values stand in where no sample names the field: a required field holds the
+default its definition declares, and a status its lifecycle's `initialState`. A chart whose rows no sample names draws
+the `sampleRows` its declaration gives. `validate` refuses a sample that names a field the object does not have or an enum value the field
+does not allow. An object with no `samples:` cycles through each field's `examples`, so give one per distinct row you
+want to see: a preview list shows ten.
 
 In YAML definitions a quoted or unquoted timestamp keeps its spelling, including the offset and fractional seconds. You can reuse fields with YAML merge keys.
 
@@ -166,7 +171,25 @@ view_extensions:             # what the trait places on each screen: list, card,
       props: { field: units_on_hand }
 ```
 
-A trait of yours can place only the components OODS Foundry ships; `catalog_list` names them. Your own components can replace those ids through substitution; see [COMPONENTS.md](https://cdn.jsdelivr.net/npm/@oods/foundry@0.26.0/COMPONENTS.md).
+A trait of yours can place only the components OODS Foundry ships; `catalog_list` names them. Your own components can replace those ids through substitution; see [COMPONENTS.md](https://cdn.jsdelivr.net/npm/@oods/foundry@0.26.1/COMPONENTS.md).
+
+### History lines
+
+`lifecycle/Stateful` keeps a record's history in `state_history`. A line can hold a `title`, the states it moved `from`
+and `to`, when it happened (`at`; `timestamp` is read where `at` is absent), a `reason`, who acted, for whom and on whose
+yes (`actor_name`, `on_behalf_of_name`, `approved_by_name`), and your product's own context in `transition_metadata`. The
+detail page prints every line, and the timeline prints the same lines, the oldest first. In a log kept in date order, a
+line with no time stays between the lines it was written between, and reads "Unknown time" there.
+
+Pages also read the names other logs use for a line's parts, such as `label`, `detail`, `message` or `actor`. They
+never show `transition_metadata` or another key of your own, but an app and its preview hold both, so keep nothing
+private there. HTML documents, and previews of a single screen, leave both out of their source, and no list's search
+reads them. The same goes for a list or a record in place of a line's text, such as `actor: { name, email }`.
+
+To show who gave a reason, when, or how it is known, say so in words on the line. Name who acted. If the reason is
+someone else's, or nobody has confirmed it, say that in the reason. Give a reason added later its own line: the day it
+was added in `at`, the record's state that day in `to`, and a `title` such as “Reason worked out later from the edit
+log”.
 
 ## Checking and registering
 
@@ -213,7 +236,7 @@ For static sample HTML, compose your object, then call `code_generate`:
 {"schemaRef":"<from design_compose>","framework":"html","profile":"build","options":{"output":"application","brand":"Harbor","theme":"dark","payloadMode":"file"}}
 ```
 
-Open the returned `index.html` from its payload directory. The document carries styles and sample record data. Tabs, local list controls and native edits work locally; domain actions explain where to connect your application and never persist a record. HTML renders OODS Foundry's controls; a React/Vue team-component mapping does not execute that package in HTML.
+Open the returned `index.html` from its payload directory. The document carries styles and sample record data. A list keeps each sample record's fields in its page source, shown or not, because its search, filter and sort read them there. It leaves out what no page shows: a history line's `transition_metadata`, an audit line's `metadata`, any key on either that pages do not read, any list or record on either, and a removed memory's `words`, `source_note`, `persons_statement` and `removing_leaves`. Tabs, local list controls and native edits work locally; domain actions explain where to connect your application and never persist a record. HTML renders OODS Foundry's controls; a React/Vue team-component mapping does not execute that package in HTML.
 
 Static HTML has separate browser measurements; it is not covered by the React/Vue runtime sweep. Read the HTML measurement summary and its evidence identity from `health_check` before treating it as proof for your object and theme. Build validation is static; browser measurements are separate. There is no universal form-parity claim.
 

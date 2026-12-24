@@ -805,6 +805,11 @@ describe('@oods/components-vue shared scenarios', () => {
             expect(card({ cancelAtPeriodEnd: false, requestedAt: '2026-09-21T16:40:00Z', hideWhenDefault: true })).toEqual(['No', 'Sep 21, 2026, 4:40 PM UTC']);
             expect(card({ cancelAtPeriodEnd: false, code: 'budget', hideWhenDefault: true })).toEqual(['No', 'Budget']);
             expect(card({ cancelAtPeriodEnd: false })).toEqual(['No']);
+            // s266-m01: a record that holds no answer says nothing of a cancellation; a request it does hold still shows.
+            expect(card({ hideWhenDefault: true })).toBeNull();
+            expect(card({ code: '', hideWhenDefault: '' })).toBeNull();
+            expect(card({ requestedAt: '2026-09-21T16:40:00Z', hideWhenDefault: true })).toEqual(['Sep 21, 2026, 4:40 PM UTC']);
+            expect(card({})).toEqual([]);
             break;
           }
           case 'pagination-bar-navigation': {
@@ -932,6 +937,13 @@ describe('@oods/components-vue shared scenarios', () => {
           const shown = mount(implementation, { props: { [flag]: true, hideWhenFalse: true } });
           expect(shown.text()).toBe(scenario.id === 'cancellation-badge-false' ? 'Cancellation scheduled' : 'Archived');
           shown.unmount();
+          // s266-m01: given no answer it hides too, unless it has words of its own to say.
+          const unanswered = mount(implementation, { props: { hideWhenFalse: '' } });
+          expect(unanswered.find(`[data-oods-component="${scenario.oodsComponentId}"]`).exists()).toBe(false);
+          unanswered.unmount();
+          const worded = mount(implementation, { props: { label: 'Asked for', hideWhenFalse: true } });
+          expect(worded.text()).toBe('Asked for');
+          worded.unmount();
           break;
         }
         case 'archive-summary-false-and-reason': {
@@ -950,6 +962,10 @@ describe('@oods/components-vue shared scenarios', () => {
           expect(card({ isArchived: false, reason: 'Retention policy', hideWhenDefault: true })).toEqual(['No', 'Retention policy']);
           expect(card({ isArchived: true, hideWhenDefault: true })).toEqual(['Yes']);
           expect(card({ isArchived: false })).toEqual(['No']);
+          // s266-m01: a record that holds no answer shows no archive card; a date or words it does hold still show.
+          expect(card({ hideWhenDefault: '' })).toBeNull();
+          expect(card({ archivedAt: '2026-09-05T12:00:00Z', hideWhenDefault: true })).toEqual(['Sep 5, 2026, 12:00 PM UTC']);
+          expect(card({ summary: 'Kept for seven years', hideWhenDefault: true })).toEqual([]);
           break;
         }
         case 'cancellation-form-presentational-controls': {

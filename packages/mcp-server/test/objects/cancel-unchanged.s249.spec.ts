@@ -95,6 +95,25 @@ function withCustomerId(record: Record<string, unknown>) {
   return { ...record, organization_id };
 }
 
+// s266-m01 (next step 1968): a sample record holds nothing for a field its sample leaves out, where 0.15.0 wrote 0, and a
+// required field that no sample names holds its declared default, where 0.15.0 wrote its choices in turn. These are the only
+// values that move, each on a record whose own sample does not name the field; every other value still compares to 0.15.0's.
+const LEFT_OUT: Record<Object, Record<string, { was: unknown[]; now?: unknown }>> = {
+  Subscription: { proration_date: { was: [0] }, proration_amount: { was: [0] } },
+  Transaction: { tax_behavior: { was: ['exclusive', 'inclusive'], now: 'exclusive' } },
+  Task: {},
+};
+function asSampled(object: Object, record: Record<string, unknown>) {
+  const kept = { ...record }, key = `${object.toLowerCase()}_id`, samples = loadObject(object).samples!;
+  for (const [field, { was, now }] of Object.entries(LEFT_OUT[object])) {
+    if (now !== undefined) expect(samples.some(sample => Object.hasOwn(sample, field)), `${object} ${field}`).toBe(false);
+    else if (Object.hasOwn(samples.find(sample => sample[key] === record[key])!, field)) continue;
+    expect(was, `${object} ${field}`).toContain(record[field]);
+    if (now === undefined) delete kept[field]; else kept[field] = now;
+  }
+  return object === 'Subscription' ? withCustomerId(kept) : kept;
+}
+
 // Transaction and Task now use the related-row store extension already shipped on User in 0.18.0.
 const relatedStoreParts = [
   `import { resolveRelatedListRows, type ResolvedRelatedList } from '@oods/component-contracts';
@@ -127,7 +146,7 @@ function withoutStoreAdditions(object: Object, source: string) {
 // Every seeded line, actor, state code, reason and refusal still compares to the historical store.
 function expectedHistory<T>(object: Object, results: T): T {
   return JSON.parse(JSON.stringify(results, function (key, value) {
-    if (object === 'Subscription' && key === 'record' && value) return withCustomerId(value);
+    if (key === 'record' && value) return asSampled(object, value);
     if (key === 'reason' && this.at === '2026-11-20T09:00:00.000Z' && /^Edited [^:]/.test(value)) return value.replace(/^Edited /, 'Edited: ');
     if (key !== 'title' || this.at !== '2026-11-20T09:00:00.000Z') return value;
     if (this.to === 'past_due' && value === 'Past Due') return 'Past due';
@@ -200,10 +219,10 @@ process.stdout.write(JSON.stringify([attempt('  ', 'customer_request'), attempt(
       }
       for (const name of ['src/actions.ts', 'src/sample-data.ts']) {
         let expected = before(object, name);
-        if (object === 'Subscription' && name === 'src/sample-data.ts') {
+        if (name === 'src/sample-data.ts') {
           const start = expected.indexOf(' = [') + ' = '.length;
           const samples = JSON.parse(expected.slice(start).trim().slice(0, -1)) as Array<Record<string, unknown>>;
-          expected = expected.slice(0, start) + JSON.stringify(samples.map(withCustomerId), null, 2) + ';\n';
+          expected = expected.slice(0, start) + JSON.stringify(samples.map(sample => asSampled(object, sample)), null, 2) + ';\n';
         }
         for (const framework of ['react', 'vue'] as const) expect(file(apps[object][framework], name), `${object} ${framework} ${name}`).toBe(expected);
       }
@@ -276,6 +295,8 @@ process.stdout.write(JSON.stringify([attempt('  ', 'customer_request'), attempt(
         ...(relabelled ? [expect.stringMatching(/^export const fieldLabels: Record<string, string> = \{/)] : []),
         expect.stringMatching(/^export interface StoreOptions \{ empty\?: boolean; .* seed\?: DomainRecord\[\] \}$/),
         expect.stringMatching(/^export interface HistoryEntry \{ title\?: string; .* atPeriodEnd\?: boolean \}$/),
+        // s266-m01: history() returned only the lines with a `to` and an `at`, so saving a change deleted the others.
+        expect.stringMatching(/^return Array\.isArray\(value\) \? value\.filter\(\(entry\): entry is HistoryEntry => .* typeof entry\.at === 'string'\) : \[\];$/),
         expect.stringMatching(/^const entry: HistoryEntry = \{ title: moved/),
         'get, save, update,',
         "const search = (query.search ?? '').trim().toLowerCase();",
@@ -284,7 +305,7 @@ process.stdout.write(JSON.stringify([attempt('  ', 'customer_request'), attempt(
         expect.stringMatching(/^const entry: HistoryEntry = \{ title: target ===/),
       ]);
       const named: RegExp[] = [
-        /^import \{ enumOptionLabel, recordCollectionEvents, recordMatchesSearch, (?:restartedBillingPeriod, )?declaredMoveRefusal, isFinalState, type CollectionEvent, type DeclaredStateOrder \} from '@oods\/component-contracts';$/,
+        /^import \{ enumOptionLabel, recordCollectionEvents, recordForPages, recordMatchesSearch, (?:restartedBillingPeriod, )?declaredMoveRefusal, isFinalState, type CollectionEvent, type DeclaredStateOrder \} from '@oods\/component-contracts';$/,
         ...(relabelled ? [/^export const fieldLabels: Record<string, string> = \{/] : []),
         /^\/\*\* Who is acting, when the app is told: the store signs each line it writes with them\. Not a viewer: nothing is shown or hidden by it\. \*\/$/,
         /^export interface StoreActor \{ id: string; name: string; kind: 'person' \| 'agent' \| 'system'; for\?: \{ id: string; name: string \}; grant\?: \{ id: string; name: string \} \}$/,
@@ -293,6 +314,8 @@ process.stdout.write(JSON.stringify([attempt('  ', 'customer_request'), attempt(
         /^\/\*\* The order this object declares for its states/,
         /^export const stateOrder: DeclaredStateOrder = \{"/,
         /^const stateWords: \{ object: string; labels: Record<string, string> \} = \{"object":/,
+        /^\/\*\* The record's history, every line as it was written: a change adds its line and drops none\. \*\/$/,
+        /^ {2}return Array\.isArray\(value\) \? value : \[\];$/,
         /^ {2}\/\/ s249-m03 \(Interface 8\): told who is acting, the store signs every line it writes with them; told no one, a line names no one\.$/,
         /^ {2}const signature: Pick<HistoryEntry, 'actor_id' \| 'actor_name' \| 'actor_kind' \| 'on_behalf_of_id' \| 'on_behalf_of_name' \| 'grant_id' \| 'grant_name'> = options.actor \? \{$/,
         /^ {4}actor_id: options.actor.id, actor_name: options.actor.name, actor_kind: options.actor.kind,$/,
@@ -310,8 +333,10 @@ process.stdout.write(JSON.stringify([attempt('  ', 'customer_request'), attempt(
         ] : []),
         /^ {6}const entry: HistoryEntry = \{ title: moved .*, \.\.\.signature \};$/,
         /^ {4}get, update,$/,
-        /^ {6}\/\/ One search rule \(recordMatchesSearch\): any text or number at any depth, its history included; never a key name\.$/,
-        /^ {10}&& recordMatchesSearch\(record, query\.search\);$/,
+        // s266-m01: the search reads what the record's pages may show, so never a history line's transition_metadata.
+        /^ {6}\/\/ One search rule \(recordMatchesSearch\): any text or number at any depth, its history included; never a key name,$/,
+        /^ {6}\/\/ and never what none of the record's pages shows \(recordForPages\)\.$/,
+        /^ {10}&& recordMatchesSearch\(recordForPages\(record, \{"history":\["state_history"\]\}\), query\.search\);$/,
         ...(from ? [
           /^ {6}\/\/ The object's declared order decides the states a record may be cancelled from\.$/,
           /^ {6}if \(values\.is_archived \|\| !\(\["(?:active|pending)"\] as readonly string\[\]\)\.includes\(String\(values\.status\)\)\)/,

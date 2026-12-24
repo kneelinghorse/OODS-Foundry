@@ -1,6 +1,6 @@
 object:
   name: Grant
-  version: 1.0.3
+  version: 1.0.4
   domain: core.governance
   description: A standing yes that one actor may act for a person or organization, on stated terms, until it ends.
   tags:
@@ -129,6 +129,9 @@ metadata:
   steward: Design team
   maturity: alpha
   changelog:
+    - version: 1.0.4
+      date: "2026-12-24"
+      description: "Where no grant here replaces it, a grant's page says that none here does. A replaced grant whose successor is kept elsewhere said that no grant replaced it."
     - version: 1.0.3
       date: "2026-12-06"
       description: "The Tidewater grant's last use names the memory it kept by that memory's kept name as it now reads (\"Memory about Ruth Adeyemi, Oct 6, 2026, 9:00 AM UTC\")."
@@ -152,7 +155,7 @@ metadata:
         - { from: Grant, via: within_id, row: { line: [scope], time: ends_note } }
     - id: replaced-by
       label: Replaced by
-      empty: No grant replaces this one.
+      empty: No grant here replaces this one.
       sources:
         - { from: Grant, via: replaces_id, row: { line: [scope] } }
     # The records whose lines name the grant, each with its lines, beside the product's own count where the grant holds one.

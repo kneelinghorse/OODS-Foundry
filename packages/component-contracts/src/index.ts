@@ -56,6 +56,8 @@ export * from './billing-views.js';
 
 export * from './date-time.js';
 
+export * from './history-line.js';
+
 export * from './attribution.js';
 
 export * from './static-svg.js';

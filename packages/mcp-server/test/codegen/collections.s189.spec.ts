@@ -111,7 +111,9 @@ describe('collection screens own the data presentation', () => {
       { id: 'same', title: 'Updated', at: '2026-09-08T12:00:00Z', description: '', kind: 'state' as const },
       { id: 'invalid', title: 'Invalid', at: 'invalid', description: '', kind: 'state' as const },
     ];
-    expect(chronologicalEvents(events).map(event => event.id)).toEqual(['payment', 'later', 'same']);
+    // s266-m01 (next step 1968): a line whose date cannot be read keeps its place after the line before it. It was dropped.
+    expect(chronologicalEvents(events).map(event => event.id)).toEqual(['payment', 'later', 'same', 'invalid']);
+    expect(chronologicalEvents([events[3], ...events.slice(0, 3)]).map(event => event.id)).toEqual(['invalid', 'payment', 'later', 'same']);
     expect(events[0].id).toBe('later');
   });
 });

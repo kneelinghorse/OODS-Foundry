@@ -105,10 +105,14 @@ function bindTraitFields(trait: TraitDefinition, ref: TraitReference, object: Ob
   }
   const name = (field: string) => Object.hasOwn(bindings, field) ? bindings[field] : field;
   const remap = <T>(fields: Record<string, T>): Record<string, T> => Object.fromEntries(Object.entries(fields).flatMap(([field, value]) => name(field) === null ? [] : [[name(field)!, value]]));
+  // s266-m02 (next step 1968): where a product keeps no currency, a part that shows an amount is told so. With the binding
+  // gone it read its own default, so the amount said dollars; it says "No currency", as the timeline does.
+  const withoutCurrency = (extension: ViewExtension): ViewExtension => typeof extension.props?.currencyField === 'string' && name(extension.props.currencyField) === null
+    ? { ...extension, props: { currency: '', ...extension.props } } : extension;
   const supported = { ...trait, view_extensions: Object.fromEntries(Object.entries(trait.view_extensions).map(([context, extensions]) => [context, extensions.filter(extension =>
     !Object.entries(extension.props ?? {}).some(([key, value]) => ['field', 'amountField', 'statusField'].includes(key) && typeof value === 'string' && name(value) === null
       && !(extension.component === 'RelativeTimestamp' && typeof extension.props?.fallbackField === 'string' && name(extension.props.fallbackField) !== null)),
-  )])) };
+  ).map(withoutCurrency)])) };
   const filtered = withoutBindings(supported, ({ field }) => name(field) === null);
   // s245-m01: a kept name follows the binding. A reference's hint names the trait field that keeps its name
   // (displayLabelField, displayFallbackField); binding renames the trait's fields, so the hint is renamed with them, and

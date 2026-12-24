@@ -1,6 +1,6 @@
 object:
   name: User
-  version: 1.5.2
+  version: 1.5.3
   domain: core.identity
   description: Canonical identity record representing a platform user across lifecycle contexts.
   tags:
@@ -150,6 +150,9 @@ metadata:
   steward: Design team
   maturity: stable
   changelog:
+    - version: 1.5.3
+      date: "2026-12-24"
+      description: Where no memory about the person here is marked as removed, the page says that. It said none had been removed, which was wrong once a product had deleted the record.
     - version: 1.5.2
       date: "2026-11-27"
       description: Lists what is kept about the person, and the removed memories about them closed until opened.
@@ -293,7 +296,7 @@ metadata:
         - { from: Memory, via: about_id, states: [active, paused, replaced], order: created_at, row: { line: [{ field: words, says: What it says }, { field: origin, says: How it was made }, { field: kept_by_name, says: Kept by }], time: created_at } }
     - id: removed-about
       label: "Removed memories about {name}"
-      empty: "No memory about {name} here has been removed."
+      empty: "No memory about {name} here is marked as removed."
       rowsNote: "What remains is what the product that held each memory reports."
       collapsed: true
       sources:

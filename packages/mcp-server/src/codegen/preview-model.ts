@@ -4,8 +4,9 @@ import { snakeToCamel } from './binding-utils.js';
 import { archiveFieldOf, historyFieldOf } from '../objects/field-bindings.js';
 import { recordEventsProjection, recordEventAliases } from './collection-emitter.js';
 import { recordTitleField } from '../compose/record-label.js';
+import { pageRecord } from '../compose/remembered-facts.js';
 import { resolveRelatedLists } from '../compose/related-records.js';
-import { neutralFieldValue, reportedField, shownSampleRecord, sortRecordsAsStated, statedListSortField, workflowSampleRecords } from './workflow-data-emitter.js';
+import { absentValue, neutralFieldValue, reportedField, shownSampleRecord, sortRecordsAsStated, statedListSortField, workflowSampleRecords } from './workflow-data-emitter.js';
 
 /** Every element of a UiSchema in document order. */
 export function schemaNodes(schema: UiSchema): UiElement[] {
@@ -16,6 +17,12 @@ export function schemaNodes(schema: UiSchema): UiElement[] {
 }
 
 const camel = (name: string) => name.replace(/_([a-z])/g, (_match, letter: string) => letter.toUpperCase());
+
+/** s266-m01: a preview's page carries its whole model, so the model and its rows hold only what their pages may (recordForPages). */
+export function modelForPages(model: Record<string, unknown>, fields: UiSchema['objectSchema']): Record<string, unknown> {
+  const held = pageRecord(model, fields);
+  return Array.isArray(held.rows) ? { ...held, rows: held.rows.map(row => row && typeof row === 'object' ? pageRecord(row as Record<string, unknown>, fields) : row) } : held;
+}
 
 /**
  * Fill the actual public object shape, retaining established fixture values where compatible.
@@ -39,7 +46,7 @@ export function deriveConsumerModel(schema: UiSchema, established: Record<string
     else if (Object.hasOwn(established, key) && (!field.enum?.length || field.enum.includes(previous as string))) value = previous;
     else if (field.examples?.length) {
       const example = structuredClone(field.examples[0]);
-      value = example === null && !field.required && !field.type.endsWith('?') ? undefined : example;
+      value = example === null && !field.type.endsWith('?') ? absentValue(field) : example;
     }
     else if (field.default !== undefined) value = structuredClone(field.default);
     else if (field.enum?.length && !reported(field)) value = field.enum[0];
@@ -57,7 +64,7 @@ export function deriveConsumerModel(schema: UiSchema, established: Record<string
   // s249-m02: a related list needs its object's records, which only a seeded preview knows (seedPreviewModel).
   if (sources.has('related')) model.related = [];
   if (schemaNodes(schema).some(node => node.state)) model.uiState = 'success';
-  return model;
+  return modelForPages(model, schema.objectSchema);
 }
 
 export interface PreviewModelInput {
@@ -108,5 +115,5 @@ export function seedPreviewModel({ schema, context, object, workflowSchema, esta
       model.collectionQuery = { page: 1, pageSize: 10, total: records.length };
     }
   }
-  return model;
+  return modelForPages(model, { ...schema.objectSchema, ...workflowSchema?.objectSchema });
 }

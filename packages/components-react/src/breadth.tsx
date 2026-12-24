@@ -314,7 +314,7 @@ export const PriceSummary = React.forwardRef<HTMLElement, PriceSummaryProps>(
     const authored = content.authored || content.scalar !== undefined;
     const resolvedTitle = firstText(title, label, heading, name) ?? 'Price Summary';
     const entries: Array<[string, string | undefined]> = [
-      ['Amount', [amount, amountCents, unitAmountCents, currency, currencyCode, model, pricingModel, interval, billingInterval].some(value => value !== undefined) ? formatPriceAmount(amount ?? amountCents ?? unitAmountCents, firstText(currency, currencyCode), minorUnits) : undefined],
+      ['Amount', [amount, amountCents, unitAmountCents, currency, currencyCode, model, pricingModel, interval, billingInterval].some(value => value !== undefined) ? formatPriceAmount(amount ?? amountCents ?? unitAmountCents, firstText(currency, currencyCode) ?? currency ?? currencyCode, minorUnits) : undefined],
       ['Currency', firstScalar(currency, currencyCode)],
       ['Model', formatPriceCode(model ?? pricingModel)],
       ['Interval', formatPriceCode(interval ?? billingInterval)],
@@ -445,10 +445,13 @@ function createBadgeFamily<Props extends object>(options: BadgeFamilyOptions) {
       return typeof value === 'string' && value.trim().length > 0 ? value : undefined;
     };
     const content = childContent(children);
-    const label = content.scalar ?? firstText(...options.labelKeys.map(key =>
+    const named = content.scalar ?? firstText(...options.labelKeys.map(key =>
       options.booleanLabels && typeof record[key] === 'boolean' && options.booleanProps?.includes(key)
         ? options.booleanLabels[record[key] ? 0 : 1]
-        : scalar(key))) ?? options.defaultLabel;
+        : scalar(key)));
+    // s266-m01: nor is one with no answer to give: a record that holds no yes or no read "Cancellation" or "Archive".
+    if (record.hideWhenFalse === true && flag === undefined && named === undefined && !content.authored) return null;
+    const label = named ?? options.defaultLabel;
     const status = firstText(...options.statusKeys.map(scalar));
     const variant = scalar('variant') ?? options.defaultVariant;
     const tone = record.tone as ComponentTone | undefined;
@@ -681,13 +684,15 @@ AuditEvent.displayName = 'OODS.AuditEvent';
 type SelectChoice = { value: string; label: string };
 
 // Mirrors the HTML renderer's normalizeSelectOptions (records retain value/id and display label/name, scalars render as text).
-const normalizeSelectOptions = (raw: unknown, labelFor = (value: string) => formatReadOnlyValue(value, 'string', true)): SelectChoice[] => {
+const normalizeSelectOptions = (raw: unknown, labelFor = (value: string) => formatReadOnlyValue(value, 'string', true), keepsEmpty = false): SelectChoice[] => {
   if (!Array.isArray(raw)) return [];
   const choices: SelectChoice[] = [];
   for (const entry of raw) {
     if (isRecord(entry)) {
       const text = (key: string) => (typeof entry[key] === 'string' && (entry[key] as string).length > 0 ? entry[key] as string : undefined);
-      const value = text('value') ?? text('id') ?? text('label') ?? '';
+      // s266-m02: the status picker keeps the empty value of a team's option for no status, as in HTML; elsewhere such an
+      // option still takes its label for its value.
+      const value = keepsEmpty && entry.value === '' ? '' : text('value') ?? text('id') ?? text('label') ?? '';
       const label = text('label') ?? text('name') ?? labelFor(value);
       if (!value && !label) continue;
       choices.push({ value, label });
@@ -700,6 +705,9 @@ const normalizeSelectOptions = (raw: unknown, labelFor = (value: string) => form
   }
   return choices;
 };
+
+/** Whether a team's options hold a word of their own for no value. */
+const offersNoValue = (options: unknown): boolean => Array.isArray(options) && options.some(option => isRecord(option) && option.value === '');
 
 const selectOptionsMarkup = (choices: SelectChoice[], prompt?: string): React.ReactNode => {
   if (!choices.length) return <option value="">Select...</option>;
@@ -849,7 +857,8 @@ export const StatusSelector = React.forwardRef<HTMLDivElement, StatusSelectorPro
     const content = childContent(children);
     const authored = content.authored || content.scalar !== undefined;
     const resolvedLabel = firstText(label, title) ?? 'Status';
-    const choices = normalizeSelectOptions(options ?? states ?? ['draft', 'active', 'inactive']);
+    const offered = options ?? states ?? ['draft', 'active', 'inactive'];
+    const choices = normalizeSelectOptions(offered, undefined, true);
     const handleChange: React.ChangeEventHandler<HTMLSelectElement> = (event) => {
       onChange?.(event);
       if (!event.defaultPrevented) {
@@ -858,6 +867,10 @@ export const StatusSelector = React.forwardRef<HTMLDivElement, StatusSelectorPro
       }
     };
     const controlled = value !== undefined;
+    const held = controlled ? value : firstText(status);
+    // s266-m02 (next step 1968): a record that holds no status says so, in the options' own words for none where they have
+    // them. The control showed its first state as the record's.
+    const empty = (controlled || status !== undefined) && !held;
     return (
       <div
         ref={ref}
@@ -871,10 +884,10 @@ export const StatusSelector = React.forwardRef<HTMLDivElement, StatusSelectorPro
             <span>{resolvedLabel}</span>
             <select
               name="status"
-              {...(controlled ? { value } : { defaultValue: firstText(status) })}
+              {...(controlled ? { value: value ?? '' } : { defaultValue: empty ? '' : held })}
               onChange={handleChange}
             >
-              {selectOptionsMarkup(choices)}
+              {selectOptionsMarkup(choices, empty && !offersNoValue(offered) ? 'Not recorded' : undefined)}
             </select>
           </label>
         )}
@@ -1110,8 +1123,10 @@ export const ArchiveSummary = React.forwardRef<HTMLElement, ArchiveSummaryProps>
   ({ title, label, heading, name, isArchived, archived, status, archivedAt, reason, archiveReason, summary, text, description, hideWhenDefault, children, className, ...rest }, ref) => {
     const content = childContent(children);
     // s224-m01 (#2542 ruling 6): "Archived: No" alone only states the default, so a detail page asking to hide it shows no
-    // card; an archived record, or one with a date, reason or authored content, keeps it.
-    if (hideWhenDefault === true && (isArchived ?? archived ?? status) === false && !archivedAt && !firstText(reason, archiveReason)
+    // card; an archived record, or one with a date, reason or authored content, keeps it. s266-m01: a record that holds no
+    // answer shows no card either; it read "Archive Summary" over nothing.
+    const flag = isArchived ?? archived ?? status;
+    if (hideWhenDefault === true && (flag === false || ((flag === undefined || flag === '') && !firstText(summary, text, description))) && !archivedAt && !firstText(reason, archiveReason)
       && !content.authored && content.scalar === undefined) return null;
     const terms = ([['Archived', summaryValue(isArchived ?? archived ?? status)], ['Archived At', archivedAt ? formatDateTime(archivedAt) : undefined], ['Reason', firstText(reason, archiveReason)]] as Array<[string, string | undefined]>).filter((entry): entry is [string, string] => entry[1] !== undefined);
     const fallback = firstText(summary, text, description);

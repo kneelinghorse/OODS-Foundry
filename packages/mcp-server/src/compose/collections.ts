@@ -22,7 +22,7 @@ const ROW_TEXT_PROPS: Record<string, readonly string[]> = {
 const scalarType = (type: string) => /^(?:string|uuid|email|url|integer|number|boolean|date|datetime)\??$/.test(type);
 const valueBearingField = (entry: FieldSchemaEntry | undefined): boolean => {
   if (!entry) return false;
-  if (scalarType(entry.type)) return Boolean(entry.required || entry.examples?.length || entry.default !== undefined || entry.enum?.length);
+  if (scalarType(entry.type)) return Boolean(entry.required || entry.examples?.some(example => example != null) || entry.default !== undefined || entry.enum?.length);
   return Boolean(entry.examples?.length || (Array.isArray(entry.default) && entry.default.length));
 };
 /**
@@ -65,7 +65,7 @@ export function populateListStates(schema: UiSchema): void {
 }
 
 /** Collection data belongs to the screen; objectSchema still describes one record. */
-export function populateCollections(schema: UiSchema, context: string, objectName: string, searchPlaceholder?: string, listColumns?: Array<{ field: string; label?: string }>, semantics?: Record<string, { ui_hints?: Record<string, unknown> }>, declaredKey?: string): void {
+export function populateCollections(schema: UiSchema, context: string, objectName: string, searchPlaceholder?: string, listColumns?: Array<{ field: string; label?: string }>, semantics?: Record<string, { ui_hints?: Record<string, unknown> }>, declaredKey?: string, unsampled?: ReadonlySet<string>): void {
   if (!schema.objectSchema || !['list', 'timeline', 'inline'].includes(context)) return;
   const fields = schema.objectSchema;
   const keyField = Object.keys(fields).find(name => name === 'id')
@@ -152,7 +152,8 @@ export function populateCollections(schema: UiSchema, context: string, objectNam
       const search = (searchSlot ? walk([searchSlot]).find(node => node.component === 'SearchInput') : undefined)
         ?? { id: `${toolbar.id}-search`, component: 'SearchInput' };
       const filter = toolbar.children?.find(node => node.meta?.intent === 'slot:filters');
-      const enums = Object.keys(fields).filter(name => new Set(fields[name]!.examples?.length ? fields[name]!.examples!.slice(0, 10) : fields[name]!.enum?.slice(0, 10)).size > 1 && fields[name]!.enum?.length);
+      // s266-m01: a choice no sample names is offered by the values it declares; its examples say only that nothing is recorded.
+      const enums = Object.keys(fields).filter(name => new Set(fields[name]!.examples?.length && !unsampled?.has(name) ? fields[name]!.examples!.slice(0, 10) : fields[name]!.enum?.slice(0, 10)).size > 1 && fields[name]!.enum?.length);
       // Classifiable may project a domain enum into primary_category_id. Keep the
       // domain field as the filter when it declares the same vocabulary.
       const classification = enums.find(name => name !== 'primary_category_id' && fields.primary_category_id?.enum?.length && JSON.stringify(fields[name]!.enum) === JSON.stringify(fields.primary_category_id.enum))

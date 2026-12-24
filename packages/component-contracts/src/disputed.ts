@@ -1,5 +1,6 @@
 import { historyAttribution } from './attribution.js';
 import { formatDateTime } from './date-time.js';
+import { historyLineTime } from './history-line.js';
 
 export interface AuditSummaryValues {
   auditLog?: readonly unknown[];
@@ -13,10 +14,10 @@ export interface AuditSummaryValues {
  * of input order; invalid dates never become a plausible "latest" timestamp. */
 export function auditSummary({ auditLog = [], lastN = 5 }: AuditSummaryValues) {
   const records = auditLog.filter((entry): entry is Record<string, unknown> => Boolean(entry) && typeof entry === 'object' && !Array.isArray(entry));
-  const dated = records.map((entry, index) => ({ entry, index, time: Date.parse(String(entry.transitioned_at ?? '')) }))
+  const dated = records.map((entry, index) => ({ entry, index, time: Date.parse(historyLineTime(entry) ?? '') }))
     .filter(row => Number.isFinite(row.time)).sort((a, b) => b.time - a.time || a.index - b.index);
   const latest = dated[0]?.entry;
-  const at = latest ? String(latest.transitioned_at) : undefined;
+  const at = historyLineTime(latest);
   // s244-m01 (#2829): the last actor is named as every history line names it; an entry that names no one keeps its id.
   const attribution = historyAttribution(latest);
   const id = typeof latest?.actor_id === 'string' && latest.actor_id.trim() ? latest.actor_id : 'Not recorded';

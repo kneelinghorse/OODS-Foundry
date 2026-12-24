@@ -494,7 +494,7 @@ export async function handle(
       errors: [{ code: 'OODS-N016', message: error instanceof Error ? error.message : String(error) }] };
   }
   const result = emitter(prepared.schema, options);
-  if (application && framework !== 'html' && !schema.workflow && result.status === 'ok') screenApp(result, prepared.schema, options, sample!);
+  if (application && framework !== 'html' && !schema.workflow && result.status === 'ok') screenApp(result, prepared.schema, options, sample!, seed!.samples);
   let substitutions: EmittedSubstitution[] = [];
   try { substitutions = substituteGeneratedComponents(result, prepared.schema, options.typescript); }
   catch (error) {

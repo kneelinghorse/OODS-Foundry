@@ -286,7 +286,9 @@ describe('the eight Task samples tell true stories about the shipped samples the
       // samples give them, as Northwind Traders' and Summit Outfitters' owner (0.15.0: 9f9ee86cf12d29fc).
       User: 'c46b7b8b2503dff1', Organization: '6042ad7979d3659b', Product: 'b9743dd806f97cf8', Subscription: '3ea11bcf91188e07', Transaction: '8613e5416546e7e0',
       // s248-m02: Relationship's two delegation samples are Grant samples now (0.14.0: ebfe1de18c636fee).
-      Relationship: '8ddf3066c141d66e', Article: '9194b50293de1fae', Media: 'b659b30bae5d5093', Invoice: '5b755a0663efb6f5', Plan: '421f7fd719870b01',
+      Relationship: '8ddf3066c141d66e', Article: '9194b50293de1fae', Media: 'b659b30bae5d5093', Invoice: '5b755a0663efb6f5',
+      // s266-m01: Plan 1.0.1's samples name the consumed quantity its definition requires, 0 (0.26.0: 421f7fd719870b01).
+      Plan: '547039fbff237476',
       // s248-m02 (next step 1870): the resend approval's first line says why it was created (0.14.0: 0eaf67ca99658d7f).
       // s249-m01: Northwind customer replies was revoked on 8 Oct, so the Support Agent's acts_for reads None and its last
       // change moves to then; two lines move a minute earlier, so no one acts at the instant their own account closes

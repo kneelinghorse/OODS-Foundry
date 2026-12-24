@@ -2,8 +2,9 @@ import { archiveFieldOf, statusFieldOf } from '../objects/field-bindings.js';
 import { addressCollectionSummary, formatDateTime, formatReadOnlyValue, formatRecordLabel, formatReferenceLabel, selectOptionsWithValue, statusOptionsInOrder } from '@oods/component-contracts';
 import type { UiElement, UiSchema } from '../schemas/generated.js';
 import type { CodegenOptions } from '../codegen/types.js';
-import { holdsValue, isReferenceField, OMIT_EMPTY_PROP, omitEmptyFields, OPENED_STATUSES_PROP, orderedStatusSelect, RECORD_STATE_PROPS, resolveFieldProps, resolveFrameworkChildContent, resolveFrameworkRecipeProps, snakeToCamel, STATUSES_PROP, valueSelect, WHEN_UNSET_PROP } from '../codegen/binding-utils.js';
+import { holdsValue, isReferenceField, leftOutBySample, mayBeUnrecorded, OMIT_EMPTY_PROP, omitEmptyFields, OPENED_STATUSES_PROP, orderedStatusSelect, RECORD_STATE_PROPS, resolveFieldProps, resolveFrameworkChildContent, resolveFrameworkRecipeProps, snakeToCamel, STATUSES_PROP, valueSelect, WHEN_UNSET_PROP } from '../codegen/binding-utils.js';
 import { recordDisplayValue } from '../compose/record-display.js';
+import { pageRecord } from '../compose/remembered-facts.js';
 import { fieldLabel } from '../compose/label-generator.js';
 import { collectionSources } from '../codegen/collection-emitter.js';
 import { withHtmlActions, htmlInteractions } from './html-interactions.js';
@@ -71,6 +72,8 @@ export function bindRecordSchema(schema: UiSchema, model: Record<string, unknown
       if (typeof field === 'string' && binding.sourceProp === 'ownerIdField' && ['label', 'ownerLabel'].includes(binding.targetProp)) value = formatReferenceLabel(value, raw(fields[field]?.displayLabelField, row) ?? fields[field]?.referenceLabels?.[String(raw(field, row))], fieldLabel(field.replace(/_ids?$/, '')));
       // s223-m02 (#2527 ruling 13i): the address panel prints the record's addresses as React and Vue do.
       if (node.component === 'AddressCollectionPanel' && binding.targetProp === 'summary') value = addressCollectionSummary(value);
+      // s266-m01: a currency a sample leaves out is passed as none, so a page never supplies the component's dollars.
+      if (binding.targetProp === 'currency' && value == null && typeof field === 'string' && fields[field] && leftOutBySample(fields[field]!)) value = '';
       props[binding.targetProp] = value;
     }
     const field = authored.field;
@@ -86,7 +89,7 @@ export function bindRecordSchema(schema: UiSchema, model: Record<string, unknown
           if (isReferenceField(entry)) {
             value = formatReferenceLabel(stored, raw(entry.displayLabelField, row) ?? entry.referenceLabels?.[String(stored)], fieldLabel(field.replace(/_ids?$/, '')));
           } else if (entry.enum?.length) {
-            const usesDefault = !entry.required && !Object.hasOwn(entry.valueLabels ?? {}, '');
+            const usesDefault = mayBeUnrecorded(entry) && !Object.hasOwn(entry.valueLabels ?? {}, '');
             value = usesDefault && (stored == null || stored === '') ? 'Not recorded' : display(field, row);
           } else {
             value = formatReadOnlyValue(stored, entry.type, false, entry.format, entry.valueLabels);
@@ -96,7 +99,7 @@ export function bindRecordSchema(schema: UiSchema, model: Record<string, unknown
           else if (typeof value === 'boolean') value = value ? 'Yes' : 'No';
           else if (Array.isArray(value)) value = value.join(', ');
         }
-        if (!node.children?.length || !content.isChildren) props[content.isChildren ? (['CardHeader', 'DetailHeader'].includes(node.component) ? 'title' : 'text') : content.propName!] = value ?? '';
+        if (!node.children?.length || !content.isChildren) props[content.isChildren ? (['CardHeader', 'DetailHeader'].includes(node.component) ? 'title' : 'text') : content.propName!] = value ?? (content.propName === 'checked' ? false : '');
       }
       if (node.component === 'StatusTimeline') props.status = raw(field, row);
     }
@@ -112,7 +115,8 @@ export function bindRecordSchema(schema: UiSchema, model: Record<string, unknown
     delete props.field;
     delete props.fallbackField;
     if (node.component === 'StatusTimeline' && !source.children?.length && !['events', 'history', 'entries', 'stateHistory'].some(key => Array.isArray(props[key]) && (props[key] as unknown[]).length)) return [];
-    if (node.component === 'StatusBadge' && props.status !== undefined) props.label = props.content ?? formatReadOnlyValue(props.status, 'string', true);
+    // s266-m02: a badge with no status is named by the status table ("Unknown"), as in React and Vue and on the other pages.
+    if (node.component === 'StatusBadge' && props.status !== undefined) props.label = props.content ?? (props.status === null || props.status === '' ? undefined : formatReadOnlyValue(props.status, 'string', true));
     if (source.collectionControl) props['data-oods-control'] = source.collectionControl;
     if (source.collectionControl === 'open') {
       props.className = [props.className, 'oods-collection-row'].filter(Boolean).join(' '); props['data-oods-action'] = 'handleRowClick';
@@ -142,11 +146,14 @@ export function bindRecordSchema(schema: UiSchema, model: Record<string, unknown
       const records = Array.isArray(values) ? values : [];
       props['data-oods-collection'] = source.collection.source;
       const template = (source.children ?? []).filter(child => child.collectionControl !== 'empty');
+      // s266-m01 (next step 1968): the list's search, filter and sort read each row's data in the page source, so a record's
+      // row holds the record without what none of its pages shows. It held all of it.
+      const held = (record: unknown) => source.collection!.source === 'rows' && record && typeof record === 'object' ? pageRecord(record as Record<string, unknown>, fields) : record;
       const outerLabelField = rowLabelField;
       rowLabelField = source.collection.source === 'rows' ? source.collection.labelField : undefined;
       // s222-m03 (#2502 ruling 13): the records are the list React and Vue write (an ordered list of items), so the list's
       // container, dividers and timeline rail are the same in every renderer.
-      node.children = [{ id: `${node.id}-list`, component: 'Stack', props: { 'data-oods-collection-list': source.collection.source, ...(records.length ? {} : { hidden: true }) }, children: records.map((record, index): UiElement => ({ id: `${node.id}-row-${index + 1}`, component: 'Stack', props: { 'data-oods-row': JSON.stringify(record) }, children: template.flatMap(child => walk(child, { ...row, ...record, collectionEvent: record }, `${suffix}-row-${index + 1}`)) })) }];
+      node.children = [{ id: `${node.id}-list`, component: 'Stack', props: { 'data-oods-collection-list': source.collection.source, ...(records.length ? {} : { hidden: true }) }, children: records.map((record, index): UiElement => ({ id: `${node.id}-row-${index + 1}`, component: 'Stack', props: { 'data-oods-row': JSON.stringify(held(record)) }, children: template.flatMap(child => walk(child, { ...row, ...record, collectionEvent: record }, `${suffix}-row-${index + 1}`)) })) }];
       rowLabelField = outerLabelField;
       node.children.push({ id: `${node.id}-empty-container`, component: 'Stack', props: { 'data-oods-empty': true, ...(records.length ? { hidden: true } : {}) }, children: (source.children ?? []).filter(child => child.collectionControl === 'empty').flatMap(child => walk({ ...child, state: undefined }, row, suffix)) });
       delete node.collection;

@@ -27,6 +27,7 @@ import { historyKey, relatedListProblems, sourceNames, type RelatedShape } from 
 import type { ObjectDefinition, RelatedList } from '../objects/types.js';
 import type { FieldSchemaEntry } from '../schemas/generated.js';
 import { recordNameField } from './record-label.js';
+import { pageRecord } from './remembered-facts.js';
 import { fieldLabel } from './label-generator.js';
 import { declaredMoney } from './declared-money.js';
 import { historyFieldOf, statusFieldOf } from '../objects/field-bindings.js';
@@ -40,7 +41,7 @@ type Row = Record<string, unknown>;
 
 const short = (name: unknown) => String(name).split('/').pop();
 const bare = (type: unknown) => String(type ?? '').replace(/\?$/, '');
-type Described = { definition: ObjectDefinition; shape: RelatedShape; composed: ComposedObject; object: RelatedObject; labels: Record<string, string> };
+type Described = { definition: ObjectDefinition; shape: RelatedShape; composed: ComposedObject; object: RelatedObject; labels: Record<string, string>; fields: Record<string, FieldSchemaEntry> };
 const cache = new WeakMap<ObjectDefinition, Omit<Described, 'definition'>>();
 
 /** The shape related-list checks read: the composed fields, the lifecycle's states and declared order, and the own id. */
@@ -85,7 +86,7 @@ function described(name: string): Described | undefined {
       const label = composed.semantics[field]?.ui_hints?.label;
       return [field, typeof label === 'string' ? label : fieldLabel(field)];
     }));
-    known = { shape, composed, labels, object: {
+    known = { shape, composed, labels, fields, object: {
       name: definition.object.name, ...(shape.key ? { key: shape.key } : {}), ...(titleField ? { titleField } : {}), ...(shape.order ? { order: shape.order } : {}),
       ...(statusLabels && typeof statusLabels === 'object' && !Array.isArray(statusLabels) ? { statusLabels } : {}),
       ...(statusField === 'status' ? {} : { statusField }),
@@ -175,7 +176,8 @@ export function resolveRelatedList(subjectName: string, record: Row, list: Relat
   const objects: Record<string, RelatedObject> = {};
   for (const source of fit?.sources ?? []) for (const from of sourceNames(source.from)) {
     const found = described(from);
-    if (found) objects[from] = { ...withRowDisplay(found, [fit!]), records: (found.definition.samples ?? []) as Row[] };
+    // s266-m02: a list here shows no more of a record than the record's own pages do, as in a generated app (relatedAppData).
+    if (found) objects[from] = { ...withRowDisplay(found, [fit!]), records: ((found.definition.samples ?? []) as Row[]).map(sample => pageRecord(sample, found.fields)) };
   }
   const resolved = resolveRelatedListRows((fit ?? { ...list, sources: [] }) as CoreList, subject.object, record, objects);
   return { ...resolved, warnings };
@@ -236,7 +238,8 @@ export function relatedAppData(subjectName: string): { lists: RelatedList[]; own
       if (!found) continue;
       const shape = withRowDisplay(found, lists);
       const fields = copiedFields(shape, lists, from);
-      const records = ((found.definition.samples ?? []) as Row[]).map(sample => Object.fromEntries(fields.filter(field => Object.hasOwn(sample, field)).map(field => [field, structuredClone(sample[field])])));
+      // s266-m01: a copy holds only what the record's pages may (pageRecord), so a removed memory's words are not copied either.
+      const records = ((found.definition.samples ?? []) as Row[]).map(sample => pageRecord(sample, found.fields)).map(sample => Object.fromEntries(fields.filter(field => Object.hasOwn(sample, field)).map(field => [field, structuredClone(sample[field])])));
       objects[from] = { ...shape, records };
     }
   }

@@ -9,7 +9,7 @@ export type TransitionRules = Record<string, string[]>;
 const StatefulTrait = {
   trait: {
     name: 'Stateful',
-    version: '2.5.2',
+    version: '2.5.3',
     description:
       'Normalizes lifecycle state transitions, exposes canonical status semantics, and provides ' +
       'optional transition governance for production workflows.',
@@ -77,7 +77,8 @@ const StatefulTrait = {
       type: 'StateTransition[]',
       required: false,
       description:
-        'Chronological log of state transitions with from, to, timestamp, actor_id, reason, and transition_metadata.',
+        'Chronological log of what happened to the record: lines with title, from, to, at, actor_id, reason and transition_metadata. ' +
+        'The detail page and the timeline print every line. No page shows transition_metadata.',
       default: [],
     },
     allowed_transitions: {
